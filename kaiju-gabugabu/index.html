@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>怪獣ガブガブ島</title>
+<meta name="claude:search" content="怪獣になってサイコロで殴り合うボードゲーム。サイコロ6個を3回まで振り、★を20個集めるか、最後の1匹になれば勝ち。島のまんなかの街を取り合う。2〜4匹、コンピューター対戦か1台を回してみんなで遊べる。手描き風の怪獣コマ、転がるサイコロ、進化カード、効果音とBGM付き。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#231a33;--sea:#23a6a8;--paper:#fff8e6;--y:#ffd21f;--r:#e8385a;--pan:#5a3585}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:500 16px/1.45 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+h1,h2,#msg,.big{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400;line-height:1.25;margin:0}
+p{margin:0}svg{display:block}.ic{width:1.25em;height:1.25em;display:inline-block;vertical-align:-.28em;flex:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid #1261c9;outline-offset:2px}
+.b{min-height:52px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);font-weight:800;padding:6px 12px;box-shadow:0 4px 0 var(--ink);font-size:17px;line-height:1.25}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.b.p{background:var(--y)}.b.r{background:var(--r);color:#fff}.b small{display:block;font-weight:500;font-size:13px}.b:disabled{opacity:.45}
+.row{display:flex;gap:10px}.row>*{flex:1}
+#game{height:100%;display:flex;flex-direction:column}#game[hidden]{display:none}
+.w{padding-left:max(10px,calc(50vw - 330px));padding-right:max(10px,calc(50vw - 330px))}
+#top{flex:none;display:flex;gap:8px;align-items:center;padding-top:5px;padding-bottom:5px;background:var(--ink);color:#fff}#top b{flex:1;font-size:15px}
+#top button{height:44px;min-width:44px;border:2px solid #fff;border-radius:10px;background:none;color:#fff;font-weight:800;font-size:14px;padding:0 8px}
+#ppl{flex:none;display:flex;gap:6px;padding-top:7px;padding-bottom:3px}
+.pl{flex:1;max-width:230px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);padding:0 0 4px;overflow:hidden;text-align:center;position:relative;line-height:1.3}
+.pl .nm{background:var(--c);display:block;font-weight:800;font-size:13px;white-space:nowrap;border-bottom:3px solid var(--ink);color:#fff;text-shadow:0 1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink)}
+.pl.on{box-shadow:0 0 0 4px var(--y)}.pl.dead{filter:grayscale(1);opacity:.6}
+.hp b{position:relative;display:block;font-size:14px;line-height:17px}.hp b .ic{width:14px;height:14px;vertical-align:-2px}.hp{display:block;height:21px;margin:5px 6px 2px;border:2px solid var(--ink);border-radius:6px;background:#fff;position:relative;overflow:hidden}.hp i{position:absolute;inset:0 auto 0 0;background:#ff9db0;transition:width .3s}
+.pl .v{display:flex;justify-content:center;gap:7px;font-weight:800;font-size:15px;flex-wrap:wrap}.pl .v span{white-space:nowrap}.pl .v .ic{width:1.05em;height:1.05em;vertical-align:-.15em}
+#mid{flex:1;min-height:0;display:grid;place-items:center;padding:4px 6px;overflow:hidden}
+#bd{position:relative;aspect-ratio:360/340;height:100%;max-width:100%;max-height:660px}@supports(width:1cqw){#mid{container-type:size}#bd{height:auto;width:min(100cqw,calc(100cqh*360/340),700px)}}
+#bd>svg{width:100%;height:100%;overflow:visible}
+.kj{transition:transform .55s cubic-bezier(.4,-.3,.5,1.2)}.kj .in{animation:br 1.6s ease-in-out infinite alternate}@keyframes br{to{transform:scale(1.03,.96)}}.kj.dead{filter:grayscale(1);opacity:.75}.kj.dead .in{animation:none;transform:rotate(86deg) scale(.8)}
+.fl{transition:transform .45s ease-in-out}
+#bd.sh{animation:sh .35s}@keyframes sh{20%{transform:translate(-7px,4px)}40%{transform:translate(7px,-4px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,3px)}}
+.pop{position:absolute;transform:translate(-50%,-50%);font:400 26px/1 "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;white-space:nowrap;pointer-events:none;animation:up 1.1s forwards;z-index:4}.pop .ic{-webkit-text-stroke:0}
+@keyframes up{0%{opacity:0;margin-top:16px;scale:.4}25%{opacity:1;scale:1.25;margin-top:0}70%{opacity:1;scale:1}100%{opacity:0;margin-top:-34px}}
+#ban{position:absolute;left:0;right:0;top:36%;background:var(--r);color:#fff;border-block:4px solid var(--ink);text-align:center;padding:10px;font-size:24px;z-index:5;animation:bn .3s}@keyframes bn{from{transform:scaleY(0)}}#ban[hidden]{display:none}
+#pan{flex:none;height:268px;background:var(--pan);color:#fff;border-top:4px solid var(--ink);padding-top:9px;padding-bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+#msg{font-size:18px}#sub{font-size:15px;line-height:1.4}
+#dice{display:flex;gap:8px;justify-content:center;height:78px;align-items:flex-start;padding-top:8px}
+.die{width:var(--d);height:calc(var(--d) + 18px);border:0;background:none;padding:0;position:relative;perspective:420px;transition:translate .15s}
+.die .cu{display:block;width:var(--d);height:var(--d);position:relative;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.7,.35,1)}
+.die .cu svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:2.5px solid var(--ink);border-radius:9px}
+.die.k .cu svg{background:var(--y)}.die.k{translate:0 -6px}.die em{position:absolute;left:0;right:0;bottom:-3px;font:800 13px/1 "M PLUS Rounded 1c",sans-serif;color:var(--y);text-align:center;white-space:nowrap;opacity:0}.die.k em{opacity:1}
+.die.go{animation:thr .85s}@keyframes thr{0%{transform:translateY(60px)}40%{transform:translateY(-34px)}75%{transform:translateY(0)}88%{transform:translateY(-7px)}}
+#pre{font-weight:800;font-size:15px;min-height:23px;text-align:center}
+#shop{display:flex;gap:7px}.cd{flex:1;border:3px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);padding:4px 3px;text-align:center;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.25;box-shadow:0 4px 0 var(--ink);min-height:136px}
+.cd .ic{width:34px;height:34px}.cd b{font-weight:800;font-size:13px}.cd .co{margin-top:auto;font-weight:800;font-size:16px}.cd .co .ic{width:19px;height:19px}.cd:disabled{background:#cfc6da;box-shadow:none}.cd.ok .co{background:var(--y);border-radius:8px;padding:0 10px;border:2px solid var(--ink)}
+.ov{position:fixed;inset:0;z-index:20;overflow:auto;-webkit-overflow-scrolling:touch}.ov[hidden]{display:none}
+#ttl{background:linear-gradient(#ffb347 0 0) 0 0/100% 46% no-repeat,var(--sea);display:flex;flex-direction:column;align-items:center}
+#ttl h1{font-size:clamp(38px,12vw,56px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-align:center;line-height:1.05;margin-top:22px}
+#art{width:100%;max-width:560px;height:auto;margin-top:-6px}
+.box{background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:14px;width:calc(100% - 24px);max-width:480px;margin:0 auto 18px;display:grid;gap:12px}
+.box h2{font-size:17px;margin-bottom:6px}.sg{display:flex;gap:6px}.sg button{flex:1;min-height:46px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-weight:800;font-size:15px;padding:2px}.sg button[aria-pressed=true]{background:var(--y)}.sg svg{height:46px;width:100%}.sg small{display:block;font-size:13px;white-space:nowrap}
+.dim{background:#231a33d9;display:grid;place-items:center;padding:14px}.dim .box{margin:auto;max-height:none}
+.how{display:grid;gap:10px}.how div{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;font-size:15px}.how .ic,.how>div>svg{width:46px;height:46px;justify-self:center}.how b{font-weight:800}
+#win .box{text-align:center;justify-items:center}#win .box>svg{width:150px;height:150px}.rk{width:100%;display:grid;gap:4px;font-weight:800}.rk div{display:flex;gap:8px;align-items:center;border-bottom:2px solid #231a3322}.rk svg:first-child{width:32px;height:32px}.rk span{flex:1;text-align:left}
+@media(max-height:620px){#pan{height:246px}#msg{font-size:16px}#ttl h1{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.kj .in,#bd.sh,.die.go{animation:none}}
+</style></head><body>
+<div id="game" hidden>
+  <div id="top" class="w"><b id="rd"></b><button id="spd" aria-label="はやさを変える">はやさ×1</button><button id="snd">音あり</button><button id="hlp" aria-label="遊び方">?</button></div>
+  <div id="ppl" class="w"></div>
+  <div id="mid"><div id="bd"></div></div>
+  <div id="pan" class="w"></div>
+</div>
+<div id="ttl" class="ov"><h1>怪獣<br>ガブガブ島</h1><svg id="art" viewBox="0 0 400 170" role="img" aria-label="4匹の怪獣が街に集まっている絵"></svg>
+  <div class="box"><div id="cont"></div>
+    <div><h2>遊び方</h2><div class="sg" id="s-mode"></div></div><div><h2>怪獣の数</h2><div class="sg" id="s-n"></div></div><div id="pick"><h2>自分の怪獣</h2><div class="sg" id="s-me"></div></div>
+    <p style="font-size:14px">どの怪獣も強さは同じ。最初の番はくじ引きで決まり、早い番の不利は稲妻でうめ合わせます。</p>
+    <button class="b p" id="start" style="font-size:21px">はじめる</button><button class="b" id="hlp2">ルールを見る</button></div></div>
+<div id="how" class="ov dim" hidden></div><div id="info" class="ov dim" hidden></div><div id="win" class="ov dim" hidden></div>
+<script src="game.js"></script><script src="art.js"></script><script src="sound.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), { K, F, icon: ic } = Art, C = Game.CARDS;
+let S = null, V, cfg = { n: 4, mode: 'solo', me: 0 }, chars = [], humans = [], keep = [], gid = 0, speed = 1, hintN = 0, spin = [];
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } } };
+Object.assign(cfg, store.get('gabu-cfg') || {}); speed = store.get('gabu-spd') || 1;
+const pack = () => S && S.phase !== 'over' ? { S, chars, humans, hintN, cfg } : null, save = () => store.set('gabu-save', pack());
+const wait = ms => { const g = gid; return new Promise((ok, no) => setTimeout(() => g === gid ? ok() : no('stop'), ms / speed)) };
+const nm = i => K[chars[i]].n, hum = i => humans[i], solo = () => humans.filter(Boolean).length === 1, who = i => hum(i) && solo() ? 'あなた' : nm(i);
+const play = (k, a) => Snd.play(k, a);
+
+// ---- 盤 ----
+const SLOT = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
+const den = i => Art.DEN[SLOT[S.n][i]], at = i => V.center === i ? Art.CITY : den(i);
+function buildBoard() {
+  const ids = S.ps.map((_, i) => i);
+  $('bd').innerHTML = `<svg viewBox="0 0 360 340">${Art.board(ids.map(i => [...den(i), K[chars[i]].c]))}<g id="kjs">${ids.map(i => `<g class="kj" id="kj${i}"><g class="in">${Art.kaiju(chars[i])}</g></g>`).join('')}</g><g pointer-events="none">${Art.front}</g>${ids.map(i => `<g class="fl" id="fl${i}"><circle r="12" fill="${K[chars[i]].c}" stroke="${Art.ink}" stroke-width="2.5"/><g transform="translate(0 9) scale(.19)">${Art.kaiju(chars[i])}</g></g>`).join('')}</svg><div id="ban" class="big" hidden></div>`;
+  $('ppl').innerHTML = ids.map(i => `<button class="pl" id="pl${i}" style="--c:${K[chars[i]].c}"></button>`).join('');
+  ids.forEach(i => $('pl' + i).onclick = () => info(i));
+}
+function draw() {
+  $('rd').textContent = V.last ? '最後の1周!' : `${V.round}周目`;
+  V.ps.forEach((p, i) => {
+    const [x, y] = at(i), c = V.center === i, k = $('kj' + i); k.style.transform = `translate(${x}px,${y}px) scale(${c ? .92 : .66})`; k.classList.toggle('dead', p.hp <= 0);
+    const [tx, ty] = Art.mid(p.star), same = V.ps.filter((q, j) => j < i && Math.min(q.star, 20) === Math.min(p.star, 20)).length; $('fl' + i).style.transform = `translate(${tx + [-8, 9, -3, 14][same] * (p.star >= 20 ? 2.4 : 1)}px,${ty + [3, 5, -6, -4][same]}px)`;
+    const m = p.cards.includes('sinz') ? 12 : 10, el = $('pl' + i); el.className = 'pl' + (V.turn === i ? ' on' : '') + (p.hp <= 0 ? ' dead' : '');
+    el.innerHTML = `<span class="nm">${hum(i) && solo() ? 'あなた' : nm(i)}</span><span class="hp"><i style="width:${p.hp / m * 100}%"></i><b>${ic.hp}${p.hp}</b></span><span class="v"><span>${ic.star}${p.star}</span><span>${ic.en}${p.en}</span></span>`;
+    el.setAttribute('aria-label', `${who(i)} 体力${p.hp} 星${p.star} 稲妻${p.en}`);
+  });
+}
+function pop(i, html, dy = 0) { const [x, y] = at(i), d = document.createElement('div'); d.className = 'pop'; d.innerHTML = html; d.style.left = Math.max(16, Math.min(84, x / 3.6)) + '%'; d.style.top = (y - 46 + dy) / 3.4 + '%'; $('bd').append(d); setTimeout(() => d.remove(), 1100) }
+const quake = () => { const b = $('bd'); b.classList.remove('sh'); void b.offsetWidth; b.classList.add('sh') };
+async function banner(t, ms = 1000) { const b = $('ban'); b.textContent = t; b.hidden = false; try { await wait(ms) } finally { b.hidden = true } }
+
+// ---- 出来事を順番に見せる ----
+async function show(ev) {
+  for (const e of ev) {
+    const p = V.ps[e.p];
+    if (e.t === 'dice') { await rollAnim(e.keep); }
+    else if (e.t === 'star') { p.star += e.v; play('star'); pop(e.p, `${ic.star}+${e.v}`); if (e.why === 'center') say(`${who(e.p)}は街を守った! ★+${e.v}`); draw(); await wait(650) }
+    else if (e.t === 'en') { p.en += e.v; play('en'); pop(e.p, `${ic.en}+${e.v}`); draw(); await wait(550) }
+    else if (e.t === 'heal') { p.hp += e.v; play('heal'); pop(e.p, `${ic.hp}+${e.v}`); draw(); await wait(550) }
+    else if (e.t === 'noheal') { pop(e.p, '街では回復できない'); await wait(700) }
+    else if (e.t === 'punch') {
+      say(`${who(e.p)}の攻撃! ${e.to.map(who).join('と')}に${e.v}ダメージ`); play('roar', chars[e.p]); await wait(450); const [x, y] = at(e.p), [a, b] = e.to.length > 1 ? [x, y - 34] : at(e.to[0]), k = $('kj' + e.p), z = V.center === e.p ? .92 : .66;
+      k.animate([{ transform: `translate(${x}px,${y}px) scale(${z})` }, { transform: `translate(${x + (a - x) * .6}px,${y + (b - y) * .6 - 14}px) scale(${z * 1.25})` }, { transform: `translate(${x}px,${y}px) scale(${z})` }], { duration: 460 / speed, easing: 'ease-in-out' }); await wait(230);
+    }
+    else if (e.t === 'hurt') { p.hp = Math.max(0, p.hp - e.v); play('punch'); quake(); pop(e.p, `<span style="color:#ff8fa3">−${e.v}</span>`, [0, -8, 8][e.p % 3]); draw(); await wait(480) }
+    else if (e.t === 'block') { play('block'); pop(e.p, 'カチーン!'); await wait(500) }
+    else if (e.t === 'ko') { if (V.center === e.p) V.center = -1; p.cards = []; play('ko'); draw(); await banner(`${who(e.p)}、ダウン!`, 1300) }
+    else if (e.t === 'enter') { V.center = e.p; $('kjs').append($('kj' + e.p)); draw(); say(`${who(e.p)}が街に入った!`); await wait(480); play('stomp'); quake(); await wait(420) }
+    else if (e.t === 'flee') { V.center = -1; say(`${who(e.p)}は街から${e.push ? '押し出された' : '逃げた'}`); draw(); await wait(600) }
+    else if (e.t === 'stay') { say(`${who(e.p)}は街に残った!`); pop(e.p, '残る!'); await wait(700) }
+    else if (e.t === 'buy') { p.en -= C[e.k].c; if (C[e.k].keep) p.cards.push(e.k); play('buy'); draw(); cardShow(e.p, e.k); await wait(hum(e.p) ? 800 : 1500) }
+    else if (e.t === 'sweep') { p.en -= 2; play('dice'); draw(); await wait(250) }
+    else if (e.t === 'last') { V.last = true; draw(); play('warn'); await banner('★20到達! この周で終わり', 1600) }
+    else if (e.t === 'turn') { V.turn = e.p; V.round = S.round; draw(); spin = []; if (hum(e.p)) { play('turn'); await banner(solo() ? 'あなたの番' : `${nm(e.p)}の番`, 750) } }
+  }
+  V = JSON.parse(JSON.stringify(S)); draw();
+}
+// ---- 下のパネル ----
+const say = t => { const m = $('msg'); if (m) m.textContent = t };
+const FACE = [[0, 0], [0, 180], [0, -90], [0, 90], [-90, 0], [90, 0]], PUT = ['rotateY(0deg)', 'rotateY(180deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'], FN = ['1', '2', '3', '稲妻', 'パンチ', 'ハート'];
+function diceHTML(n, act) {
+  const d = n > 6 ? Math.min(50, (innerWidth - 20 - 6 * 8) / 7) : Math.min(54, (innerWidth - 20 - 5 * 8) / 6);
+  return `<div id="dice" style="--d:${d}px">${Array.from({ length: n }, (_, i) => `<button class="die${keep[i] ? ' k' : ''}" data-i="${i}" ${act ? `aria-pressed="${!!keep[i]}"` : 'disabled'} ${S.dice.length ? `aria-label="${FN[S.dice[i]]}"` : ''}><span class="cu" style="transform:${rot(i)}">${F.map((f, j) => `<svg viewBox="0 0 50 50" style="transform:${PUT[j]} translateZ(${d / 2 - 1}px)">${f}</svg>`).join('')}</span><em>残す</em></button>`).join('')}</div>`;
+}
+const rot = i => { const q = spin[i] || [0, 0], f = S.dice.length ? FACE[S.dice[i]] : FACE[i % 6]; return `rotateX(${q[0] * 360 + f[0]}deg) rotateY(${q[1] * 360 + f[1]}deg)` };
+async function rollAnim(kept) {
+  play('dice'); const els = document.querySelectorAll('.die');
+  els.forEach((el, i) => { if (kept[i]) return; const q = spin[i] || [0, 0]; spin[i] = [q[0] + 1 + (i % 2), q[1] + 1 + (i % 3 === 0)]; el.classList.remove('k', 'go'); void el.offsetWidth; el.classList.add('go'); el.firstChild.style.transform = rot(i) }); await wait(950);
+}
+const nDice = () => Game.has(S.ps[S.turn], 'kubi') ? 7 : 6;
+function preview() {
+  const c = Game.count(S.dice), p = S.ps[S.turn], o = [], st = Game.starsOf(c, p); if (st) o.push(`${ic.star}+${st}`); if (c[3]) o.push(`${ic.en}+${c[3] + (Game.has(p, 'shipo') ? 1 : 0)}`);
+  if (c[5]) { const h = Math.min(c[5], Game.maxHp(p) - p.hp); o.push(S.center === S.turn ? `${ic.hp}街では回復なし` : h ? `${ic.hp}+${h}` : `${ic.hp}満タン`) }
+  if (c[4]) o.push(S.center < 0 ? '街に入る ' + ic.star + '+1' : `${ic.punch}${S.center === S.turn ? '外の全員' : who(S.center)}に${c[4] + (Game.has(p, 'toge') ? 1 : 0)}`);
+  return '今の結果: ' + (o.join('  ') || 'なにもなし');
+}
+function panel(h) { $('pan').innerHTML = h }
+const T = i => solo() ? 'あなたの番' : `${nm(i)}の番`;
+function cpuPanel(t, sub = '') { panel(`<div id="msg">${t}</div>${diceHTML(nDice(), 0)}<div id="pre">${S.dice.length && S.phase === 'roll' ? preview() : ''}</div><div id="sub">${sub}</div>`) }
+function cardShow(i, k) { const c = C[k]; panel(`<div id="msg">${who(i)}が「${c.n}」を${c.keep ? '手に入れた' : '使った'}!</div><div id="shop" style="justify-content:center"><div class="cd" style="max-width:190px;font-size:15px">${Art.card(k)}<b style="font-size:15px">${c.n}</b>${c.d}</div></div><div></div>`) }
+const tip = t => hintN < 7 ? t : '';
+function ask() { // 人の番: 状態に合わせてボタンを出し、手を1つ返す
+  const g = gid; return new Promise((ok, no) => {
+    const go = a => { if (g !== gid) return no('stop'); hintN++; ok(a) };
+    if (S.phase === 'roll' && !S.dice.length) {
+      const c = S.center, t = c < 0 ? '街は空っぽ。パンチが1つでも出れば、街に入って★がもらえるよ。' : c === S.turn ? '今は街の中。パンチは外の全員に当たる。ハートの回復はできない。' : `街に${who(c)}がいる。パンチで殴れるよ。`;
+      panel(`<div id="msg">${T(S.turn)}! サイコロを振ろう</div>${diceHTML(nDice(), 0)}<div id="sub">${t}</div><button class="b p" id="a">サイコロを振る</button>`); $('a').onclick = () => { play('tap'); go({ t: 'roll' }) };
+    } else if (S.phase === 'roll') {
+      const R = () => {
+        const f = keep.filter(Boolean).length, n = S.dice.length, more = S.left > 0;
+        panel(`<div id="msg">${more ? tip('残すサイコロをタップ') || `あと${S.left}回振れる` : 'これで決まり!'}</div>${diceHTML(n, more)}<div id="pre">${preview()}</div>
+<div class="row">${more ? `<button class="b" id="h" style="flex:none;font-size:15px;padding:6px 9px">おすすめ</button><button class="b p" id="a" ${f === n ? 'disabled' : ''}>${n - f}個振り直す<small>あと${S.left}回</small></button>` : ''}<button class="b ${more ? '' : 'p'}" id="o" style="${more ? 'flex:none;padding:6px 18px' : ''}">${more ? '決定' : 'これで決定'}</button></div>`);
+        if (more) { document.querySelectorAll('.die').forEach(e => e.onclick = () => { const i = +e.dataset.i; keep[i] = !keep[i]; play(keep[i] ? 'keep' : 'tap'); R() }); $('a').onclick = () => go({ t: 'roll', keep: [...keep] }); $('h').onclick = () => { keep = Game.keepBest(S); play('keep'); R() } }
+        $('o').onclick = () => { play('tap'); go({ t: 'ok' }) };
+      }; R();
+    } else if (S.phase === 'flee') {
+      const i = S.center, p = S.ps[i], v = S.n === 2 ? 1 : 2; panel(`<div id="msg">${solo() ? '' : nm(i) + '、'}殴られた! 街から逃げる?</div><div id="sub" style="font-size:16px">残りの体力は<b>${p.hp}</b>。逃げると、かわりに${who(S.turn)}が街に入って★+1。</div><button class="b p" id="s">残る<small>次の自分の番まで守れば★+${v}。でも外から殴られる</small></button><button class="b" id="f">逃げる<small>外に出れば、ハートで回復できる</small></button>`);
+      $('s').onclick = () => go({ t: 'flee', yes: false }); $('f').onclick = () => go({ t: 'flee', yes: true });
+    } else {
+      const p = S.ps[S.turn], can = S.shop.some(k => C[k].c <= p.en); panel(`<div id="msg">進化ショップ ${ic.en}${p.en}</div><div id="shop">${S.shop.map((k, i) => `<button class="cd ${C[k].c <= p.en ? 'ok' : ''}" data-i="${i}" ${C[k].c <= p.en ? '' : 'disabled'}>${Art.card(k)}<b>${C[k].n}</b><span>${C[k].d}</span><span class="co">${ic.en}${C[k].c}</span></button>`).join('')}</div><div class="row"><button class="b" id="w" ${p.en < 2 || S.swept ? 'disabled' : ''}>並べかえ ${ic.en}2</button><button class="b ${can ? '' : 'p'}" id="e">番を終わる</button></div>`);
+      document.querySelectorAll('.cd').forEach(e => e.onclick = () => go({ t: 'buy', i: +e.dataset.i })); $('w').onclick = () => go({ t: 'sweep' }); $('e').onclick = () => { play('tap'); go({ t: 'end' }) };
+    }
+  });
+}
+async function step(a) { if (a.t === 'roll') keep = a.keep || []; const ev = Game.act(S, a); if (!ev) throw Error('不正な手 ' + JSON.stringify(a)); save(); await show(ev) }
+async function loop() {
+  const g = ++gid; V = JSON.parse(JSON.stringify(S)); buildBoard(); draw();
+  try {
+    while (S.phase !== 'over') {
+      const i = S.phase === 'flee' ? S.center : S.turn;
+      if (S.phase === 'roll' && !S.dice.length) keep = [];
+      if (hum(i)) { const a = await ask(); if (a.t === 'ok') cpuPanel(solo() ? 'あなたの結果' : `${nm(i)}の結果`); await step(a); continue }
+      if (S.phase === 'roll') {
+        if (!S.dice.length) { cpuPanel(`${nm(i)}の番`); await wait(500); await step({ t: 'roll' }); continue }
+        const a = Game.cpu(S); if (a.t === 'roll') { keep = a.keep; cpuPanel(`${nm(i)}の番`, `あと${S.left}回`); await wait(650) } else { keep = S.dice.map(() => false); cpuPanel(`${nm(i)}の結果`); await wait(650) } await step(a);
+      } else if (S.phase === 'flee') { say(`${nm(i)}は逃げる?残る?`); await wait(700); await step(Game.cpu(S)) }
+      else { const a = Game.cpu(S); await wait(a.t === 'end' ? 250 : 350); await step(a) }
+    }
+    if (g === gid) { await wait(500); finish() }
+  } catch (e) { if (e !== 'stop') { console.error(e); if (g === gid) panel(`<div id="msg">エラーで止まりました</div><div id="sub">${String(e.message || e).replace(/</g, '&lt;')}</div><button class="b p" onclick="location.reload()">読みこみ直す</button>`) } }
+}
+function finish() {
+  store.set('gabu-save', null); const w = S.win, me = w.some(hum), t = !w.length ? '全員ダウン! 引き分け' : w.length > 1 ? '同点優勝!' : solo() && hum(w[0]) ? 'あなたの勝ち!' : `${nm(w[0])}の勝ち!`; play(me || !solo() ? 'win' : 'lose');
+  const o = S.ps.map((p, i) => i).sort((a, b) => w.includes(b) - w.includes(a) || (S.ps[b].hp > 0) - (S.ps[a].hp > 0) || S.ps[b].star - S.ps[a].star);
+  $('win').innerHTML = `<div class="box">${w.length ? Art.face(chars[w[0]]) : ''}<h2 style="font-size:28px">${t}</h2><p>${S.why === 'star' ? '★20に到達! 全員同じ回数の番が終わったところで、★が一番多い怪獣の勝ち。' : S.why === 'ko' ? '最後まで立っていた怪獣の勝ち!' : ''}</p><div class="rk">${o.map(i => `<div>${Art.face(chars[i])}<span>${who(i)}</span>${S.ps[i].hp > 0 ? ic.hp + S.ps[i].hp : 'ダウン'} ${ic.star}${S.ps[i].star}</div>`).join('')}</div><button class="b p" id="ag" style="width:100%">もう1回</button><button class="b" id="bk" style="width:100%">タイトルへ</button></div>`;
+  $('win').hidden = false; $('ag').onclick = () => { $('win').hidden = true; start() }; $('bk').onclick = () => { $('win').hidden = true; title() };
+}
+function info(i) { const p = S.ps[i]; $('info').innerHTML = `<div class="box"><h2 style="font-size:22px">${who(i)}の進化</h2><div class="how">${p.cards.map(k => `<div>${Art.card(k)}<span><b>${C[k].n}</b><br>${C[k].d}</span></div>`).join('') || '<p>まだ進化していない。稲妻を集めて、ショップでカードを買おう。</p>'}</div><button class="b p">とじる</button></div>`; $('info').hidden = false; $('info').onclick = () => $('info').hidden = true }
+function how() {
+  $('how').innerHTML = `<div class="box"><h2 style="font-size:22px">★を20個集めるか、最後の1匹になれば勝ち!</h2><div class="how"><div><svg viewBox="0 0 50 50"><rect x="2" y="2" width="46" height="46" rx="9" fill="#fff" stroke="#231a33" stroke-width="3"/>${F[2]}</svg><span>サイコロは<b>3回まで</b>振れる。残したい目は残しておける。</span></div><div>${ic.star}<span><b>同じ数字を3つ</b>そろえると、その数だけ★。4つ目からは1個につき★+1。</span></div><div>${ic.punch}<span><b>パンチ</b>は、街の外からは街の怪獣に、街の中からは外の<b>全員</b>に当たる。</span></div><div>${ic.hp}<span><b>ハート</b>で体力を回復。でも街の中では回復できない。</span></div><div>${ic.en}<span><b>稲妻</b>をためると、進化カードが買える。</span></div><div>${Art.face(0)}<span><b>街</b>に入ると★+1。自分の番までいられたら★+2(2匹のときは+1)。殴られたら逃げてもいい。</span></div></div><p style="font-size:15px">だれかが★20になっても、その周は最後まで。全員同じ回数だけ番が回るので、先に始めた人だけが得をしません。</p><button class="b p" id="hc">わかった!</button></div>`;
+  $('how').hidden = false; $('hc').onclick = () => $('how').hidden = true;
+}
+function start() {
+  const { n, mode, me } = cfg, first = Math.floor(Math.random() * n), rest = [0, 1, 2, 3].filter(i => i !== me); chars = mode === 'solo' ? [me, ...rest].slice(0, n) : [0, 1, 2, 3].slice(0, n); humans = chars.map((_, i) => mode !== 'solo' || i === 0);
+  S = Game.create(n, first); hintN = 0; spin = []; keep = []; $('ttl').hidden = true; $('game').hidden = false; intro();
+}
+async function intro() { const g = ++gid; V = JSON.parse(JSON.stringify(S)); buildBoard(); draw(); panel(`<div id="msg">★20か、最後の1匹をめざせ!</div><div id="sub">最初の番: ${who(S.first)}<br>${S.n > 2 ? '早い番の人は、稲妻を少し持って始まるよ。' : ''}</div><div></div>`); try { play('roar', chars[S.first]); await banner(`${solo() && hum(S.first) ? 'あなた' : nm(S.first)}からスタート!`, 1700); if (g === gid) loop() } catch { } }
+function title() {
+  gid++; $('game').hidden = true; $('ttl').hidden = false; const sv = store.get('gabu-save'); $('cont').innerHTML = sv ? '<button class="b r" id="cn" style="width:100%">つづきから遊ぶ</button>' : ''; if (sv) $('cn').onclick = () => { Snd.unlock(); resume(sv) };
+  const seg = (id, a, k) => { $(id).innerHTML = a.map(([v, t]) => `<button aria-pressed="${cfg[k] === v}">${t}</button>`).join('');[...$(id).children].forEach((b, i) => b.onclick = () => { cfg[k] = a[i][0]; store.set('gabu-cfg', cfg); play('tap'); title() }) };
+  seg('s-mode', [['solo', 'ひとりで<small>相手はコンピューター</small>'], ['pass', 'みんなで<small>1台を回して遊ぶ</small>']], 'mode'); seg('s-n', [[2, '2匹'], [3, '3匹'], [4, '4匹']], 'n'); seg('s-me', K.map((k, i) => [i, Art.face(i) + `<small>${k.n}</small>`]), 'me'); $('pick').hidden = cfg.mode !== 'solo';
+}
+function resume(d) { ({ S, chars, humans, hintN, cfg } = d); spin = []; keep = []; $('ttl').hidden = true; $('game').hidden = false; loop() }
+$('art').innerHTML = `<ellipse cx="200" cy="158" rx="190" ry="26" fill="#f7dc9a" stroke="${Art.ink}" stroke-width="3"/>${[[96, 60, '#8fb7d8'], [122, 84, '#f08a5d'], [184, 96, '#b98fd0'], [226, 70, '#e8cf6a'], [268, 88, '#8fb7d8']].map(([x, h, c]) => `<rect x="${x}" y="${142 - h}" width="28" height="${h}" fill="${c}" stroke="${Art.ink}" stroke-width="3"/>` + Array.from({ length: Math.floor(h / 16) }, (_, j) => `<path d="M${x + 6} ${152 - h + j * 15}h6m5 0h6" stroke="#fff3b8" stroke-width="6"/>`).join('')).join('')}${[[1, 128, 140, 1], [3, 268, 140, 1], [0, 60, 162, 1.15], [2, 200, 168, 1.05], [-1]].filter(a => a[0] >= 0).map(([i, x, y, z]) => Art.kaiju(i, `transform="translate(${x + (i === 3 ? 60 : 0)} ${y + (i === 3 ? 20 : 0)}) scale(${z})"`)).join('')}`;
+$('start').onclick = () => { Snd.unlock(); play('tap'); start() }; $('hlp').onclick = $('hlp2').onclick = how;
+const sp = () => $('spd').textContent = `はやさ×${speed}`; sp(); $('spd').onclick = () => { speed = { 1: 2, 2: 4, 4: 1 }[speed]; store.set('gabu-spd', speed); sp() };
+const sn = () => $('snd').textContent = Snd.on ? '音あり' : '音なし'; sn(); $('snd').onclick = () => { Snd.toggle(); sn() };
+document.addEventListener('pointerdown', () => Snd.unlock(), true);
+const boot = d => { title(); if (d && d.S) resume(d) };
+const hot = window.claude?.hot; hot?.snapshot?.(() => pack() || {}); hot?.ready ? hot.ready(boot) : boot(hot?.data);
+window.__k = { get S() { return S }, set speed(v) { speed = v } };
+}
+</script></body></html>

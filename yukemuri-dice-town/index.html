@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>湯けむりダイスタウン</title>
+<meta name="claude:search" content="サイコロを振って雪の温泉町を育てるボードゲーム。1〜12の番号がついた土地にお店を建て、その目が出るとコインが入る。名所を4つ建てたら勝ち。コンピューターや、同じ端末の友だちと2〜4人で対戦する。露天風呂に落ちるサイコロ、飛ぶコイン、動物のコマ、効果音とBGM付き。街づくり、ダイスゲーム、拡大再生産系。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17323a;--snow:#fff;--sh:#d5ebe8;--bath:#22aaa3;--deep:#0f7f80;--red:#d93a24;--y:#ffc93c;--b:#2470c4;--g:#22814a;--r:#d93a24;--p:#7a3fb0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:700 16px/1.45 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+h1,h2,.d{font-family:"RocknRoll One","Hiragino Maru Gothic ProN",sans-serif;font-weight:400;line-height:1.15;margin:0}
+p{margin:0}svg{display:block}[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;padding:0;background:none}
+button:focus-visible{outline:4px solid #0b4fd1;outline-offset:2px}
+.btn{min-height:50px;padding:6px 14px;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(15,35,45,.45);font-weight:900;font-size:17px;line-height:1.2}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(15,35,45,.45)}.btn.y{background:var(--y)}.btn small{display:block;font-size:13px;font-weight:700}.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+#game{height:100%;max-width:620px;margin:auto;display:flex;flex-direction:column;background:var(--sh)}
+#top{flex:none;display:flex;align-items:center;gap:6px;padding:3px 10px;background:var(--ink);color:#fff}#top .d{flex:1;font-size:16px;white-space:nowrap}
+#top button{min-width:44px;height:38px;padding:0 9px;border-radius:10px;background:#2d4f59;font-size:14px;color:#fff}
+#opp{flex:none;display:flex;gap:6px;padding:6px 6px 0}
+.town{border-radius:14px;background:var(--snow);position:relative;box-shadow:0 3px 0 #a9ceca}
+.opp{flex:1;padding:4px;max-width:300px;margin:auto}.town.now{box-shadow:0 0 0 4px var(--y)}
+.who{display:flex;align-items:center;gap:4px;font-size:14px;line-height:1;white-space:nowrap}.who .f{width:28px;height:28px;flex:none}.who b{flex:1;overflow:hidden;font-weight:900}
+.cash{display:flex;align-items:center;gap:3px;font-size:19px;font-weight:900}.cash svg{width:20px;height:20px}.who.up .cash{animation:pop .35s}
+.opp .who{height:28px;font-size:13px}.opp .cash{font-size:16px}.opp .cash svg{width:16px;height:16px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.mini i{height:22px;border-radius:5px;background:var(--sh);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;color:#5b7f82;position:relative}
+.mini i.l{background:#ffe3d9;color:#b0553f}.mini i.l.on{background:var(--y)}.mini svg{height:22px;width:26px}.mini i.on.two::after{content:"2";position:absolute;right:0;bottom:0;background:var(--ink);color:#fff;font-size:13px;line-height:1;border-radius:4px;padding:0 2px}
+.lit{animation:lit .5s 2;z-index:2}@keyframes lit{50%{transform:scale(1.16) translateY(-3px);background-color:var(--y)}}
+#bath{flex:3 1 74px;min-height:66px;max-height:230px;position:relative;margin:6px 0;background:linear-gradient(#5fd3c8,var(--bath));display:flex;align-items:center;justify-content:center;gap:14px}
+#bath::before,#bath::after{content:"";position:absolute;left:0;right:0;height:9px;background:radial-gradient(ellipse 13px 9px at 50% 100%,#617680 96%,#0000) 0 0/27px 9px;bottom:-2px}#bath::before{top:-2px;bottom:auto;transform:scaleY(-1)}
+#say{position:relative;z-index:3;text-align:center;font-size:16px;line-height:1.3;color:#062d30;max-width:62%}#say .d{font-size:21px;display:block}
+.st{position:absolute;bottom:10px;width:46px;height:46px;border-radius:50%;background:#fff;opacity:0;animation:st 5s infinite linear}@keyframes st{0%{transform:translateY(10px) scale(.4);opacity:0}30%{opacity:.4}100%{transform:translateY(-70px) scale(1.5);opacity:0}}
+.die{width:52px;height:52px;perspective:420px;position:relative;z-index:4;flex:none}.die>div{width:52px;height:52px;transform-style:preserve-3d}.die svg{position:absolute;inset:0;width:52px;height:52px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ring{position:absolute;left:50%;top:60%;width:80px;height:30px;margin:-15px -40px;border:4px solid #fff;border-radius:50%;opacity:0;z-index:1}
+#me{flex:none;margin:0 6px;padding:5px}#me .who{height:32px;font-size:16px}#me .who small{font-size:13px;color:#46686d;font-weight:700}
+#plots{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.pl{height:clamp(46px,6.9vh,66px);border-radius:10px;background:var(--sh);position:relative;overflow:visible;display:block}
+.pl svg{position:absolute;left:50%;bottom:13px;height:calc(100% - 13px);width:60px;margin-left:-24px}.pl svg.s2{margin-left:-45px;transform:scale(.8);transform-origin:50% 100%}.pl.two svg.s1{margin-left:-14px}
+.pl:not(.on) svg{opacity:.3;filter:grayscale(.7)}.pl.on{background:#bfe6cf}
+.pl em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:13px;line-height:15px;text-align:center;white-space:nowrap;letter-spacing:-.04em;background:#fffd;border-radius:0 0 10px 10px}
+.pl u{position:absolute;left:-2px;top:-2px;min-width:21px;height:21px;border-radius:8px;background:var(--k);color:#fff;text-decoration:none;font-size:15px;line-height:21px;text-align:center;padding:0 3px;z-index:1}
+.pl s{position:absolute;right:2px;top:1px;text-decoration:none;font-size:13px;line-height:16px;display:flex;align-items:center;gap:1px;z-index:1;background:#fffd;border-radius:6px;padding:0 2px}.pl s svg{position:static;width:13px;height:13px;margin:0;opacity:1!important;filter:none!important}
+.pl.l{background:#ffe3d9}.pl.l.on{background:var(--y)}.pl.can{box-shadow:0 0 0 3px var(--y);background:#fff3c4}.pl.sel{box-shadow:0 0 0 4px var(--red)}.pl.new svg{animation:grow .5s cubic-bezier(.3,1.7,.5,1)}@keyframes grow{from{transform:scaleY(0)}}.pl svg{transform-origin:50% 100%}
+#pan{flex:1 0 156px;max-height:240px;margin-top:6px;padding:10px 14px 12px;background:var(--red);color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:auto}
+#pan .d{font-size:20px}#pan p{font-size:15px;line-height:1.4}.det{display:flex;gap:10px;align-items:center}.det>svg{width:66px;height:58px;flex:none;background:#fff;border-radius:10px;padding:3px}
+.chip{display:inline-block;background:var(--k);color:#fff;border-radius:7px;padding:0 7px;font-size:13px;box-shadow:0 0 0 2px #fff;margin:3px 0 3px 2px}
+.fly{position:fixed;left:0;top:0;width:22px;height:22px;z-index:20;pointer-events:none}.num{position:fixed;z-index:21;pointer-events:none;font-weight:900;font-size:22px;color:#0d6b37;-webkit-text-stroke:5px #fff;paint-order:stroke fill}.num.m{color:var(--red)}
+@keyframes pop{40%{transform:scale(1.35)}}
+.ov{position:fixed;inset:0;z-index:30;overflow:auto;background:linear-gradient(#8fded4,#22aaa3 45%,#0f7f80);-webkit-overflow-scrolling:touch}.in{max-width:560px;margin:auto;padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+.in h1{font-size:clamp(32px,9.6vw,48px);text-align:center}.pic{position:relative;height:clamp(150px,27vh,230px);overflow:hidden;border-radius:18px;background:linear-gradient(#cdf3ee,#fff)}
+.pic svg{position:absolute}.card{background:#fff;border-radius:16px;padding:14px}.card h2{font-size:19px;margin-bottom:8px}
+.how{display:grid;gap:10px}.how div{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:center;font-size:15px}.how div>svg{width:58px;height:46px}.how .die,.how .die svg{width:44px;height:44px}.how .die{margin:auto}.how b{font-weight:900}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:46px;border-radius:12px;background:var(--sh);font-weight:900}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}.lab{font-size:14px;margin:10px 0 4px}
+.list div{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:2px solid var(--sh);font-size:14px;line-height:1.35}.list svg{width:52px;height:44px}.list .c{display:flex;align-items:center;gap:2px;font-weight:900}.list .c svg{width:16px;height:16px}.list u{text-decoration:none;color:#fff;background:var(--k);border-radius:6px;padding:0 5px;margin-right:4px}
+.res{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:var(--sh);margin-top:6px}.res.w{background:var(--y)}.res>svg{width:42px;height:42px}.res b{flex:1}.res span{display:flex;gap:3px}.res span svg{width:26px;height:24px}.res span svg.no{opacity:.18}.res .cash{min-width:46px}
+.fw{position:fixed;width:8px;height:8px;border-radius:50%;z-index:40;pointer-events:none}
+#ban{position:fixed;left:0;right:0;top:36%;z-index:25;background:var(--y);padding:16px;text-align:center;font-size:24px;box-shadow:0 5px 0 rgba(15,35,45,.4);pointer-events:none}
+@media(max-height:640px){.pl{height:39px}.mini i,.mini svg{height:19px}#pan{flex-basis:138px;padding:7px 12px 9px}#pan p{font-size:14px;line-height:1.3}.det>svg{height:50px}#top button{height:34px}#bath{min-height:54px;flex-basis:54px;margin:4px 0}.die,.die>div,.die svg{width:44px;height:44px}}
+@media(max-width:380px){.pl em{font-size:13px;letter-spacing:-.09em}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="defs"></div>
+<main id="game">
+<div id="top"><span class="d" id="round"></span><button id="fast" aria-label="はやさを変える"></button><button id="snd"></button><button id="help">遊び方</button><button id="quit">やめる</button></div>
+<div id="opp"></div>
+<div id="bath"><i class="st" style="left:8%"></i><i class="st" style="left:42%;animation-delay:1.7s"></i><i class="st" style="left:78%;animation-delay:3.1s"></i><i class="ring"></i><div class="die"><div></div></div><div class="die"><div></div></div><div id="say" aria-live="polite"></div></div>
+<section id="me" class="town"></section>
+<section id="pan"></section>
+</main>
+<div id="ban" class="d" hidden></div>
+<div id="ov" class="ov"></div>
+<script src="game.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="ui.js"></script>
+</body></html>

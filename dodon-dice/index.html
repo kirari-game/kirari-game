@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ドドンとダイス花火</title>
+<meta name="claude:search" content="サイコロ5個で役を作って花火を打ち上げるボードゲーム。全員が同時にふって、決めた役を一斉にオープンし、取った点だけ神社の石段をコマがのぼる。コンピューター1〜3人と対戦するブラウザゲーム。転がる立体サイコロ、花火、効果音とお祭りの曲付き。ヨット、ヤッツィー、ダイスポーカー系。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#33133f;--cream:#fff3dc;--paper:#ffe3b0;--red:#e33d2e;--teal:#0f8f88;--y:#ffd13b;--sky:#4a1a5e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+h1,h2,.d{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400;line-height:1.2;margin:0}
+svg{display:block}button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #1c6fe0;outline-offset:2px}
+[hidden]{display:none!important}
+.b{min-height:54px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:800;padding:6px 12px;box-shadow:0 4px 0 var(--ink);font-size:17px;line-height:1.25}
+.b:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.b.p{background:var(--y)}.b.r{background:var(--red);color:#fff}.b:disabled{opacity:.45;cursor:default}.b small{display:block;font-size:13px;font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+#game{height:100%;display:flex;flex-direction:column}
+#top{flex:none;display:flex;gap:8px;align-items:center;padding:5px max(10px,calc(50vw - 340px));background:var(--ink);color:var(--cream)}
+#rd{flex:1;font-size:17px}#tm{font-weight:800;color:var(--y)}
+.q{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:#ffffff24;color:var(--cream);font-weight:800;font-size:18px;padding:0;display:grid;place-items:center}.q svg{width:24px;height:24px}
+#sc{flex:1;min-height:130px;position:relative;overflow:hidden;background:linear-gradient(#3b1553,#8a2a6d 55%,#f0705a)}
+#sc>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tk{transition:transform .13s linear}
+#ban{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:3px 14px 3px 6px;white-space:nowrap;font-weight:800;animation:pp .2s}#ban>svg{width:38px;height:38px}#ban .d{font-size:22px;color:var(--red)}#ban.y{background:var(--y)}
+@keyframes pp{from{transform:translateX(-50%) scale(.3)}}
+#ppl{flex:none;display:flex;gap:5px;padding:5px max(6px,calc(50vw - 340px));background:var(--ink)}
+#ppl button{flex:1;max-width:200px;display:flex;align-items:center;gap:3px;border:0;border-radius:10px;background:var(--c);color:#fff;font-weight:800;font-size:13px;line-height:1.15;padding:3px 5px;min-height:44px;text-align:left}#ppl svg{width:30px;height:30px;flex:none}#ppl b{display:block;font-size:19px}#ppl span{flex:1;overflow:hidden;white-space:nowrap}#ppl button.ok{box-shadow:inset 0 0 0 3px var(--y)}
+#pan{flex:none;background:var(--cream);padding:8px max(8px,calc(50vw - 340px)) max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px}
+#msg{min-height:42px;display:flex;align-items:center;font-weight:800;line-height:1.3;font-size:16px}#msg small{display:block;font-weight:500;font-size:14px}
+#dice{display:flex;justify-content:center;gap:clamp(8px,2.6vw,16px);height:78px;align-items:end;border-radius:14px;background:var(--teal);border:3px solid var(--ink);padding-bottom:7px}
+.die{width:52px;height:52px;border:0;background:none;padding:0;position:relative;transition:transform .15s;perspective:400px}
+.die.k{transform:translateY(-10px)}.die.k::after{content:"のこす";position:absolute;left:-4px;right:-4px;bottom:-16px;font-weight:800;font-size:13px;line-height:15px;color:var(--y);text-align:center}
+.die i{pointer-events:none;display:block;width:52px;height:52px;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.35,1)}.die svg{position:absolute;inset:0;width:52px;height:52px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.die.k rect{fill:var(--y)}.die.t{animation:th .8s cubic-bezier(.2,.7,.4,1)}@keyframes th{0%{transform:translate(var(--x),70px)}45%{transform:translate(0,-46px)}75%{transform:translate(0,4px)}88%{transform:translate(0,-8px)}}
+#dice.off .die{opacity:.35}
+#cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.cd{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:3px 0;min-height:52px;font-weight:800;font-size:13px;line-height:1.2;text-align:center;letter-spacing:-.05em;white-space:nowrap}
+.cd b{display:block;font:400 19px/1.3 "Dela Gothic One",sans-serif;letter-spacing:0}.cd.g{background:#ffe89a}.cd.z b{color:#33133f70}.cd.u{background:var(--paper);border-color:#33133f30;color:#33133f99}.cd.s{background:var(--red);color:#fff;box-shadow:0 0 0 3px var(--y)}.cd.s b{color:#fff}
+#bn{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;white-space:nowrap}#bn div{flex:1;height:10px;border-radius:9px;background:#33133f26;overflow:hidden}#bn i{display:block;height:100%;background:var(--red)}
+#act{display:flex;gap:8px}#act .b{flex:1}#act .h{flex:0 0 74px;font-size:14px;padding:4px}
+.home{height:100%;overflow-y:auto;display:flex;flex-direction:column}
+.home .art{flex:1 1 250px;min-height:230px;position:relative;overflow:hidden;background:linear-gradient(#3b1553,#8a2a6d 55%,#f0705a)}.home .art>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.home .art canvas{position:absolute;inset:0;width:100%;height:100%}
+.home h1{position:absolute;left:0;right:0;top:20px;text-align:center;color:#fff;white-space:nowrap;font-size:clamp(28px,9.4vw,54px);line-height:1.08;text-shadow:0 4px 0 var(--ink);z-index:2}
+.go{background:var(--cream);padding:14px max(16px,calc(50vw - 260px)) 20px}.go p{margin:0 0 8px}.go .row{margin-bottom:12px}
+.three{display:grid;gap:8px;margin:0 0 14px}.three div{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:center;line-height:1.35}.three svg{width:58px;height:46px;border-radius:10px;background:var(--teal)}
+.seg{display:flex;border:3px solid var(--ink);border-radius:14px;overflow:hidden;margin-bottom:12px}.seg button{flex:1;min-height:46px;border:0;background:#fff;font-weight:800}.seg button+button{border-left:3px solid var(--ink)}.seg button.on{background:var(--teal);color:#fff}
+input{width:100%;min-height:50px;border:3px solid var(--ink);border-radius:14px;padding:4px 14px;font-size:18px;font-weight:800;background:#fff;-webkit-user-select:text;user-select:text}
+.code{font-size:46px;text-align:center;letter-spacing:.12em;color:var(--red)}
+dialog{border:4px solid var(--ink);border-radius:18px;background:var(--cream);color:var(--ink);padding:16px;width:min(94vw,520px);max-height:90vh;overflow:auto}dialog::backdrop{background:#33133fc0}dialog h2{font-size:22px;margin-bottom:8px}dialog p{margin:0 0 10px}
+.tb{display:grid;gap:7px;margin:8px 0 14px}.tb div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border-bottom:2px dotted #33133f40;padding-bottom:6px;line-height:1.3;font-size:14px}.tb b{font-size:16px;display:block}.tb span{display:flex;gap:3px}.tb svg{width:25px;height:25px}.tb .n{font-size:20px}
+.rank{display:grid;gap:8px;margin:12px 0 16px}.rank div{display:grid;grid-template-columns:34px 44px 1fr auto;gap:8px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 12px;font-weight:800;line-height:1.25}.rank div.w{background:var(--y)}.rank svg{width:42px;height:42px}.rank .d{font-size:24px}.rank small{display:block;font-weight:500;font-size:13px}
+@media(max-height:640px){#dice{height:70px}.cd{min-height:47px}#msg{min-height:38px;font-size:15px}#pan{gap:5px}.b{min-height:48px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app" style="height:100%"></div>
+<dialog id="dlg"></dialog>
+<script src="game.js"></script><script src="sound.js"></script><script src="net.js"></script><script src="ui.js"></script>
+</body></html>
