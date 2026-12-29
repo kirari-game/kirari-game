@@ -184,11 +184,11 @@ async function reveal(rev) {
   banner(); G.shown = null; people();
 }
 function finish() {
-  G.over = true; clearInterval(clock); store.set('save', null); const t = G.seats.map(Rule.total), r = t.map(x => 1 + t.filter(y => y > x).length), win = r[G.me] === 1, tie = win && r.filter(x => x === 1).length > 1;
+  G.over = true; RM?.over(); clearInterval(clock); store.set('save', null); const t = G.seats.map(Rule.total), r = t.map(x => 1 + t.filter(y => y > x).length), win = r[G.me] === 1, tie = win && r.filter(x => x === 1).length > 1;
   Snd.play(win ? 'win' : 'lose'); if (win) for (let k = 0; k < 6; k++) setTimeout(() => $('#fw') && burst($('#fw').clientWidth * Math.random(), $('#fw').clientHeight * (.1 + Math.random() * .4), k * 60, 40, 2.6), k * 260);
   const best = Math.max(t[G.me], store.get('best') || 0), rec = best > (store.get('best') || 0); store.set('best', best);
-  open(`<h2>${tie ? '同点で1位!' : win ? 'あなたの勝ち!' : `${r[G.me]}位でした`}</h2><p>${rec ? '自分の最高点を更新!' : `自分の最高点は${best}点`}</p><div class="rank">${G.seats.map((s, i) => i).sort((a, b) => t[b] - t[a]).map(i => { const s = G.seats[i]; return `<div class="${r[i] === 1 ? 'w' : ''}"><span class="d">${r[i]}</span>${face(s.k)}<span>${esc(s.name)}<small>一番大きい花火 ${s.prize / PRIZE}回${Rule.bonus(s.sheet) ? `・上の段+${BONUS}` : ''}</small></span><span class="d">${t[i]}</span></div>` }).join('')}</div><div class="row"><button class="b" id="x1">タイトルへ</button>${host ? '<button class="b p" id="x2">もう一回</button>' : ''}</div>${host ? '' : '<p style="margin-top:12px">部屋を作った人が「もう一回」を押すと、次が始まるよ。</p>'}`, true);
-  $('#x1').onclick = home; if (host) $('#x2').onclick = () => { dlg.close(); if (!G.net) { gen++; return startSolo() } again() };
+  open(`<h2>${tie ? '同点で1位!' : win ? 'あなたの勝ち!' : `${r[G.me]}位でした`}</h2><p>${rec ? '自分の最高点を更新!' : `自分の最高点は${best}点`}</p><div class="rank">${G.seats.map((s, i) => i).sort((a, b) => t[b] - t[a]).map(i => { const s = G.seats[i]; return `<div class="${r[i] === 1 ? 'w' : ''}"><span class="d">${r[i]}</span>${face(s.k)}<span>${esc(s.name)}<small>一番大きい花火 ${s.prize / PRIZE}回${Rule.bonus(s.sheet) ? `・上の段+${BONUS}` : ''}</small></span><span class="d">${t[i]}</span></div>` }).join('')}</div><div class="row"><button class="b" id="x1">${!RM ? 'タイトルへ' : host ? 'ほかのゲーム' : '部屋にもどる'}</button>${host ? '<button class="b p" id="x2">もう一回</button>' : ''}</div>${host ? '' : `<p style="margin-top:12px">${RM ? '部屋を作った人が次をえらぶのを待っているよ。' : '部屋を作った人が「もう一回」を押すと、次が始まるよ。'}</p>`}`, true);
+  $('#x1').onclick = out; if (host) $('#x2').onclick = () => { if (RM) return RM.again(); dlg.close(); if (!G.net) { gen++; return startSolo() } again() };
 }
 function again() { G.seats.forEach(s => { s.sheet = Array(12).fill(null); s.prize = 0 }); G.round = 1; G.over = false; screenGame(); hostRound() }
 
@@ -199,8 +199,8 @@ function sheet(i) {
   open(`<h2>${esc(s.name)}の表</h2><div class="tb">${CATS.map((c, j) => `<div><span style="display:block"><b>${c.name}</b></span><span class="n d">${s.sheet[j] ?? 'まだ'}</span></div>`).join('')}<div><b>上の段のボーナス</b><span class="n d">${Rule.bonus(s.sheet)}</span></div><div><b>一番大きい花火</b><span class="n d">${s.prize}</span></div><div><b>合計</b><span class="n d">${Rule.total(s)}</span></div></div><button class="b p" style="width:100%" id="x1">とじる</button>`); $('#x1').onclick = () => dlg.close();
 }
 function rules(inGame) {
-  open(`<h2>遊び方</h2><p>12回ふって、合計点が一番高い人の勝ち。毎回、全員が同時にふって役を1つ使います。役は1回ずつしか使えません。</p><div class="tb">${CATS.map((c, i) => i && i < 6 ? '' : `<div><span style="display:block"><b>${i ? c.name : '1だけ〜6だけ'}</b>${i ? c.how : 'その目だけを足した点(例は「3だけ」で9点)'}</span><span>${(i ? c.ex : [3, 3, 3, 5, 1]).map(d => pip(d)).join('')}</span></div>`).join('')}</div><p><b>上の段のボーナス:</b> 「1だけ〜6だけ」の合計が${BONUS_AT}点になると+${BONUS}点。</p><p><b>一番大きい花火:</b> その回で一番高い点を出した人は+${PRIZE}点。同点なら全員もらえます。</p><p>音が出ないときは、iPhoneのマナーモードを切ってみてね。</p><div class="row">${inGame ? '<button class="b" id="x2">タイトルへ</button>' : ''}<button class="b p" id="x1">とじる</button></div>`);
-  $('#x1').onclick = () => dlg.close(); if (inGame) $('#x2').onclick = home;
+  open(`<h2>遊び方</h2><p>12回ふって、合計点が一番高い人の勝ち。毎回、全員が同時にふって役を1つ使います。役は1回ずつしか使えません。</p><div class="tb">${CATS.map((c, i) => i && i < 6 ? '' : `<div><span style="display:block"><b>${i ? c.name : '1だけ〜6だけ'}</b>${i ? c.how : 'その目だけを足した点(例は「3だけ」で9点)'}</span><span>${(i ? c.ex : [3, 3, 3, 5, 1]).map(d => pip(d)).join('')}</span></div>`).join('')}</div><p><b>上の段のボーナス:</b> 「1だけ〜6だけ」の合計が${BONUS_AT}点になると+${BONUS}点。</p><p><b>一番大きい花火:</b> その回で一番高い点を出した人は+${PRIZE}点。同点なら全員もらえます。</p><p>音が出ないときは、iPhoneのマナーモードを切ってみてね。</p><div class="row">${inGame ? `<button class="b" id="x2">${RM ? '部屋にもどる' : 'タイトルへ'}</button>` : ''}<button class="b p" id="x1">とじる</button></div>`);
+  $('#x1').onclick = () => dlg.close(); if (inGame) $('#x2').onclick = out;
 }
 
 // ---- タイトル ----
@@ -220,11 +220,33 @@ function home() {
 }
 
 // ---- ネット対戦 ----
+const RM = Net.room, out = () => { if (!RM) return home(); if (dlg.open) dlg.close(); RM.exit() };
 const clean = s => String(s ?? '').trim().slice(0, 6) || 'ゲスト';
 function lobby(note) {
   gen++; Net.close(); const q = /^\d{5}$/.test(new URLSearchParams(location.search).get('room') || '') ? new URLSearchParams(location.search).get('room') : '';
   open(`<h2>友だちとネット対戦</h2>${note ? `<p><b>${esc(note)}</b></p>` : ''}<p>なまえ(6文字まで)</p><input id="nm" maxlength="6" value="${esc(myName)}" autocomplete="off"><p style="margin-top:14px"><b>部屋を作る人</b></p><button class="b p" style="width:100%" id="mk">部屋を作る</button><p style="margin-top:16px"><b>部屋に入る人</b></p><div class="row"><input id="cdn" inputmode="numeric" maxlength="5" placeholder="5けたの番号" value="${q}" autocomplete="off"><button class="b" id="en">入る</button></div><button class="b" style="width:100%;margin-top:14px" id="x1">もどる</button>`, true);
   $('#x1').onclick = home; const nm = () => store.set('name', myName = clean($('#nm').value)); $('#mk').onclick = () => { nm(); safe(make()) }; $('#en').onclick = () => { nm(); const c = $('#cdn').value.replace(/[\uff10-\uff19]/g, x => String.fromCharCode(x.charCodeAt(0) - 65248)).trim(); /^\d{5}$/.test(c) ? safe(enter(c)) : lobby('番号は5けたの数字だよ') };
+}
+function begin(ppl, cpus) {
+  conns = ppl.map(p => p.c || null); G = { me: 0, round: 1, net: true, seats: [...ppl.map((p, i) => ({ ...seat(i, i ? 'net' : 'me', p.name), away: i > 0 && !p.c?.open })), ...Array.from({ length: cpus }, (_, i) => seat(ppl.length + i, 'cpu'))] }; ppl.forEach((p, i) => i && p.c?.open && p.c.send({ t: 'start', me: i, G: pub() })); screenGame(); hostRound()
+}
+function hostMsg(ppl, list, c, d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'hi') {
+    const i = ppl.findIndex((p, j) => j && p.id === d.id);
+    if (i > 0) { const o = ppl[i].c; ppl[i].c = c; if (o && o !== c) o.close(); if (G) { conns[i] = c; G.seats[i].away = false; c.send({ t: 'start', me: i, G: pub() }); if (G.picks) c.send({ t: 'round', G: pub() }); else if (G.last && (G.over || G.round >= ROUNDS)) c.send({ t: 'reveal', rev: G.last }) } else list(); return }
+    if (G || ppl.length > 3) return c.send({ t: 'no', why: G ? 'もう始まっている部屋だよ' : 'この部屋は満員だよ' });
+    ppl.push({ name: clean(d.name), id: String(d.id), c }); Snd.play('keep'); list();
+  }
+  if (d.t === 'pick' && G) { const i = conns.indexOf(c); if (i > 0 && d.round === G.round) submit(i, d.p) }
+}
+function hostLeave(ppl, list, c) { const i = ppl.findIndex(p => p.c === c); if (i < 1) return; if (!G) { ppl.splice(i, 1); list() } else { G.seats[i].away = true; if (G.picks && !G.picks[i]) awayPick(i) } }
+// ゲーム広場の部屋から始まったとき。全員の画面が開いたら始める(来ない人の席は、来るまでコンピューターが代わる)
+function roomGame() {
+  app.innerHTML = '<div class="home"><div class="go" style="flex:1"><h2>みんなの準備を待っているよ…</h2></div></div>'; host = RM.host; G = null;
+  if (!host) { send = RM.up; const g = gen; return RM.start({ up() { send({ t: 'hi' }) }, msg: d => guestMsg(g, d), down() { } }) }
+  const ppl = RM.ppl.map(p => ({ name: clean(p.name), id: p.id, c: null })), go = late => { if (G || !late && !ppl.every((p, i) => !i || p.c)) return; clearTimeout(t); begin(ppl, RM.cpus) }, t = setTimeout(go, 9000, true);
+  RM.start({ msg(c, d) { if (d.t === 'hi') d.id = c.id; hostMsg(ppl, go, c, d) }, down(c) { if (G) return hostLeave(ppl, go, c); const p = ppl.find(p => p.c === c); if (p) p.c = null } }); go();
 }
 async function make() {
   const g = gen; open('<h2>部屋を作っています…</h2><button class="b" id="x1">やめる</button>', true); $('#x1').onclick = home;
@@ -233,44 +255,35 @@ async function make() {
     open(`<h2>部屋の番号</h2><div class="code d">${code}</div><p>友だちに番号かリンクを送ってね。</p><button class="b" style="width:100%" id="cp">入るためのリンクをコピー</button><div class="rank">${ppl.map((p, i) => `<div><span class="d">${i + 1}</span>${face(i)}<span>${esc(p.name)}</span></div>`).join('')}</div><p>コンピューターを足す: ${cpus}人 <button class="b" id="cm">−</button> <button class="b" id="cu">+</button></p><div class="row"><button class="b" id="x1">やめる</button><button class="b p" id="st" ${ppl.length + cpus < 2 ? 'disabled' : ''}>はじめる</button></div>`, true);
     $('#x1').onclick = home; $('#cm').onclick = () => { cpus = Math.max(0, cpus - 1); list() }; $('#cu').onclick = () => { cpus = Math.min(max, cpus + 1); list() };
     $('#cp').onclick = () => { const u = `${location.origin}${location.pathname}?room=${code}`; navigator.clipboard.writeText(u).then(() => $('#cp').textContent = 'コピーしたよ!', () => $('#cp').textContent = u) };
-    $('#st').onclick = () => { dlg.close(); conns = ppl.map(p => p.c || null); G = { me: 0, round: 1, net: true, seats: [...ppl.map((p, i) => ({ ...seat(i, i ? 'net' : 'me', p.name), away: i > 0 && !p.c.open })), ...Array.from({ length: cpus }, (_, i) => seat(ppl.length + i, 'cpu'))] }; ppl.forEach((p, i) => i && p.c.open && p.c.send({ t: 'start', me: i, G: pub() })); screenGame(); hostRound() } };
+    $('#st').onclick = () => { dlg.close(); begin(ppl, cpus) } };
   try {
     code = await Net.host({
-      msg(c, d) {
-        if (!d || typeof d !== 'object') return;
-        if (d.t === 'hi') {
-          const i = ppl.findIndex((p, j) => j && p.id === d.id);
-          if (i > 0) { const o = ppl[i].c; ppl[i].c = c; if (o !== c) o.close(); if (G) { conns[i] = c; G.seats[i].away = false; c.send({ t: 'start', me: i, G: pub() }); if (G.picks) c.send({ t: 'round', G: pub() }); else if (G.over) c.send({ t: 'reveal', rev: G.last }) } else list(); return }
-          if (G || ppl.length > 3) return c.send({ t: 'no', why: G ? 'もう始まっている部屋だよ' : 'この部屋は満員だよ' });
-          ppl.push({ name: clean(d.name), id: String(d.id), c }); Snd.play('keep'); list();
-        }
-        if (d.t === 'pick' && G) { const i = conns.indexOf(c); if (i > 0 && d.round === G.round) submit(i, d.p) }
-      },
-      leave(c) { const i = ppl.findIndex(p => p.c === c); if (i < 1) return; if (!G) { ppl.splice(i, 1); list() } else { G.seats[i].away = true; if (G.picks && !G.picks[i]) awayPick(i) } }
+      msg: (c, d) => hostMsg(ppl, list, c, d), leave: c => hostLeave(ppl, list, c)
     });
     if (g !== gen) return; list();
   } catch (e) { if (g === gen) lobby(e.message) }
+}
+function guestMsg(g, d, code) {
+  if (g !== gen) return;
+  if (d.t === 'no') lobby(d.why);
+  if (d.t === 'lobby' && !G) { open(`<h2>部屋 ${code}</h2><p>部屋を作った人が始めるのを待っています。</p><div class="rank">${d.names.map((n, i) => `<div><span class="d">${i + 1}</span>${face(i)}<span>${esc(n)}</span></div>`).join('')}</div><button class="b" id="x1">やめる</button>`, true); $('#x1').onclick = home }
+  if (d.t === 'start' && !G) { dlg.close(); G = { ...d.G, me: d.me }; screenGame() }
+  if (d.t === 'round') queue(() => { const same = cur && G.round === d.G.round && !G.over && G.live; if (same) { G.done = d.G.done; people(); if (!cur.open && !d.G.done[G.me]) send({ t: 'pick', round: G.round, p: { dice: cur.dice, cat: cur.sel } }); return } if (G.over || dlg.open && d.G.round === 1) dlg.close(); const fresh = G.over; G = { ...d.G, me: G.me, live: true }; if (fresh) screenGame(); else G.seats.forEach((s, i) => place(i, Math.floor(Rule.total(s) / STEP))); const done = d.G.done; beginTurn(); if (done[G.me]) { cur.open = false; paint() } G.done = done; people() });
+  if (d.t === 'done') queue(() => { G.done = d.done; people() });
+  if (d.t === 'reveal') queue(async () => { if (G.over) return; G.live = false; await reveal(d.rev); if (G.round >= ROUNDS) finish() });
 }
 async function enter(code) {
   const g = gen; open('<h2>部屋に入っています…</h2><button class="b" id="x1">やめる</button>', true); $('#x1').onclick = home; host = false; G = null;
   const id = Math.random().toString(36).slice(2) + Date.now().toString(36);
   try {
     send = await Net.join(code, { t: 'hi', id, name: myName }, {
-      msg(d) {
-        if (g !== gen) return;
-        if (d.t === 'no') lobby(d.why);
-        if (d.t === 'lobby' && !G) { open(`<h2>部屋 ${code}</h2><p>部屋を作った人が始めるのを待っています。</p><div class="rank">${d.names.map((n, i) => `<div><span class="d">${i + 1}</span>${face(i)}<span>${esc(n)}</span></div>`).join('')}</div><button class="b" id="x1">やめる</button>`, true); $('#x1').onclick = home }
-        if (d.t === 'start' && !G) { dlg.close(); G = { ...d.G, me: d.me }; screenGame() }
-        if (d.t === 'round') queue(() => { const same = cur && G.round === d.G.round && !G.over && G.live; if (same) { G.done = d.G.done; people(); if (!cur.open && !d.G.done[G.me]) send({ t: 'pick', round: G.round, p: { dice: cur.dice, cat: cur.sel } }); return } if (G.over || dlg.open && d.G.round === 1) dlg.close(); const fresh = G.over; G = { ...d.G, me: G.me, live: true }; if (fresh) screenGame(); else G.seats.forEach((s, i) => place(i, Math.floor(Rule.total(s) / STEP))); const done = d.G.done; beginTurn(); if (done[G.me]) { cur.open = false; paint() } G.done = done; people() });
-        if (d.t === 'done') queue(() => { G.done = d.done; people() });
-        if (d.t === 'reveal') queue(async () => { if (G.over) return; G.live = false; await reveal(d.rev); if (G.round >= ROUNDS) finish() });
-      },
+      msg: d => guestMsg(g, d, code),
       lost(dead) { if (g !== gen) return; if (dead) return lobby('部屋との通信が切れてしまいました'); if (G && $('#msg')) banner('<span>&nbsp;つなぎ直しています…</span>', 1) },
       back() { if (g === gen && G) banner() }
     });
   } catch (e) { if (g === gen) lobby(e.message) }
 }
 
-const start = () => { home(); if (Net.ok() && /[?&]room=\d{5}/.test(location.search)) lobby() };
+const start = () => { if (RM) return roomGame(); home(); if (Net.ok() && /[?&]room=\d{5}/.test(location.search)) lobby() };
 start();
 }

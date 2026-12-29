@@ -2,8 +2,10 @@
 const $ = i => document.getElementById(i), app = $('app'), { chara, die, dieG, cup, lamp, leaf, CH } = Art, KS = Object.keys(CH);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), copy = o => JSON.parse(JSON.stringify(o));
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem('bakekurabe-' + k)) } catch { return null } }, set(k, v) { try { v == null ? localStorage.removeItem('bakekurabe-' + k) : localStorage.setItem('bakekurabe-' + k, JSON.stringify(v)) } catch { } } };
+// ゲーム広場の中で開かれたときは広場の部屋を使う。RM=部屋の席(ひとり用で開かれたら null)
+const HUB = (() => { try { return window.parent !== window && window.parent.Hiroba || null } catch { return null } })(), RM = HUB && HUB.enter(window);
 // Claudeのページの中では通信が止められているので、オンラインの入口を出さない
-const CANNET = !window.claude && !window.parent.claude && 'RTCPeerConnection' in window;
+const CANNET = !HUB && !window.claude && 'RTCPeerConnection' in window;
 const U = Object.assign({ n: 4, lv: 0, ch: 'tanuki', name: '', tok: Math.random().toString(36).slice(2) + Date.now().toString(36) }, LS.get('user')); LS.set('user', U);
 const SEEN = LS.get('seen') || {};
 const nameOf = (p, i) => i === V.me ? 'あなた' : p.name;
@@ -17,7 +19,7 @@ function sendTo(i, ev) {
   const s = H.seats[i]; if (s.cpu) return; const m = { t: 's', v: Game.view(H.G, i), ev, left: H.dl ? H.dl - Date.now() : 0 };
   s.conn ? Net.send(s.conn, m) : s.me && recv(copy(m));
 }
-const keep = () => LS.set(H.net ? 'host' : 'solo', H.G.phase === 'over' ? null : { G: H.G, lv: H.lv, code: H.code, at: Date.now(), seats: H.seats.map(s => ({ tok: s.tok, cpu: s.cpu, me: s.me })) });
+const keep = () => RM || LS.set(H.net ? 'host' : 'solo', H.G.phase === 'over' ? null : { G: H.G, lv: H.lv, code: H.code, at: Date.now(), seats: H.seats.map(s => ({ tok: s.tok, cpu: s.cpu, me: s.me })) });
 const auto = i => H.G.P[i].cpu || H.G.P[i].away;
 function later(f, ms) { clearTimeout(H.tm); const h = H; h.tm = setTimeout(() => H === h && f(), ms) }
 function plan(dur) {
@@ -164,9 +166,10 @@ function ctl() {
 }
 const act = a => { if (busy) return; $('ctl').innerHTML = ''; document.querySelectorAll('.stn').forEach(e => e.classList.remove('ok', 'sel')); mine({ t: 'act', a, r: V.round }) };
 function end() {
+  RM?.over();
   const R = V.rank, w = R[0] === V.me; Snd.play(w ? 'win' : 'lose'); Q = [];
   const solo = H && !H.net; if (H) { clearTimeout(H.tm); LS.set(H.net ? 'host' : 'solo', null) }
-  app.innerHTML = `<div class="page"><div><h2 style="text-align:center;font-size:36px;color:var(--y);margin-top:12px">${w ? 'あなたの勝ち!' : `${esc(V.P[R[0]].name)}の勝ち!`}</h2><div style="height:150px;display:flex;justify-content:center">${chara(V.P[R[0]].ch, 'g')}</div>${R.map((i, k) => `<div class="seat ${k ? '' : 'w'}"><b class="d" style="font-size:24px">${k + 1}</b>${chara(V.P[i].ch, k ? 'n' : 'g')}<span>${esc(nameOf(V.P[i], i))}</span></div>`).join('')}<div class="row">${solo ? '<button class="b" id="home">表紙へ</button><button class="b p" id="start">もう一回</button>' : H ? '<button class="b" id="leave">部屋をとじる</button><button class="b p" id="lob">みんなで もう一回</button>' : '<button class="b" id="leave">部屋を出る</button>'}</div>${!H ? '<p style="text-align:center;margin:0">部屋の親が「もう一回」を押すのを待っているよ</p>' : ''}</div></div>`;
+  app.innerHTML = `<div class="page"><div><h2 style="text-align:center;font-size:36px;color:var(--y);margin-top:12px">${w ? 'あなたの勝ち!' : `${esc(V.P[R[0]].name)}の勝ち!`}</h2><div style="height:150px;display:flex;justify-content:center">${chara(V.P[R[0]].ch, 'g')}</div>${R.map((i, k) => `<div class="seat ${k ? '' : 'w'}"><b class="d" style="font-size:24px">${k + 1}</b>${chara(V.P[i].ch, k ? 'n' : 'g')}<span>${esc(nameOf(V.P[i], i))}</span></div>`).join('')}<div class="row">${solo ? '<button class="b" id="home">表紙へ</button><button class="b p" id="start">もう一回</button>' : RM ? H ? '<button class="b" id="leave">ほかのゲーム</button><button class="b p" id="more">もう一回</button>' : '<button class="b" id="leave">部屋にもどる</button>' : H ? '<button class="b" id="leave">部屋をとじる</button><button class="b p" id="lob">みんなで もう一回</button>' : '<button class="b" id="leave">部屋を出る</button>'}</div>${!H ? `<p style="text-align:center;margin:0">${RM ? '部屋を作った人が次をえらぶのを待っているよ' : '部屋の親が「もう一回」を押すのを待っているよ'}</p>` : ''}</div></div>`;
 }
 
 /* ---- オンラインの部屋 ---- */
@@ -190,27 +193,42 @@ function makeRoom(old) {
       L.code = code;
       if (old) { L.seats = old.G.P.map((p, i) => ({ name: p.name, ch: p.ch, tok: old.seats[i].tok, cpu: old.seats[i].cpu, me: old.seats[i].me })); old.G.P.forEach((p, i) => p.away = !L.seats[i].cpu && !L.seats[i].me); H = { G: old.G, seats: L.seats, net: 1, lv: old.lv, code, ok: new Set() }; old = null; push({ t: 'sync' }); plan(500) } else lobAll();
     },
-    msg(c, m) {
-      if (!L) return;
-      const i = L.seats.findIndex(s => s.conn === c);
-      if (m.t === 'hi') {
-        const tok = String(m.tok).slice(0, 40), k = L.seats.findIndex(s => s.tok === tok && !s.me && !s.cpu);
-        if (k >= 0) { L.seats[k].conn = c; if (H) { H.G.P[k].away = false; sendTo(k, { t: 'sync' }); if (H.G.phase === 'bid') { H.dl = 0; plan(300) } } else lobAll(); return }
-        if (H) return Net.send(c, { t: 'no', why: 'もうゲームが始まっているよ' }); if (L.seats.length >= 5) return Net.send(c, { t: 'no', why: '部屋がいっぱいだよ' });
-        L.seats.push({ tok, conn: c, name: cleanName(m.name), ch: freeCh(m.ch, L.seats) }); Snd.play('turn'); return lobAll();
-      }
-      if (i < 0) return; if (m.t === 'bye') return this.gone(c, true);
-      if (H && m.t === 'act' && N(m.r) === H.G.round) doAct(i, m.a); else if (H && m.t === 'ok') doOk(i);
-    },
-    gone(c, bye) {
-      const i = L ? L.seats.findIndex(s => s.conn === c) : -1; if (i < 0) return; L.seats[i].conn = null;
-      if (!H) { L.seats.splice(i, 1); return lobAll() }
-      H.G.P[i].away = true; H.seats.forEach((_, j) => sendTo(j, { t: 'time' })); if (H.G.phase === 'bid' && H.G.turn === i) plan(1500); else if (H.G.phase === 'show') { if (H.ok.size) doOk(i) }
-    },
+    msg: hostMsg, gone: hostGone,
     fail(w) { note = w; leave() }
   });
 }
+function hostMsg(c, m) {
+  if (!L) return;
+  const i = L.seats.findIndex(s => s.conn === c);
+  if (m.t === 'hi') {
+    const tok = String(m.tok).slice(0, 40), k = L.seats.findIndex(s => s.tok === tok && !s.me && !s.cpu);
+    if (k >= 0) { L.seats[k].conn = c; if (H) { H.G.P[k].away = false; sendTo(k, { t: 'sync' }); if (H.G.phase === 'bid') { H.dl = 0; plan(300) } } else if (RM) roomReady(); else lobAll(); return }
+    if (H) return Net.send(c, { t: 'no', why: 'もうゲームが始まっているよ' }); if (L.seats.length >= 5) return Net.send(c, { t: 'no', why: '部屋がいっぱいだよ' });
+    L.seats.push({ tok, conn: c, name: cleanName(m.name), ch: freeCh(m.ch, L.seats) }); Snd.play('turn'); return lobAll();
+  }
+  if (i < 0) return; if (m.t === 'bye') return hostGone(c);
+  if (H && m.t === 'act' && N(m.r) === H.G.round) doAct(i, m.a); else if (H && m.t === 'ok') doOk(i);
+}
+function hostGone(c) {
+  const i = L ? L.seats.findIndex(s => s.conn === c) : -1; if (i < 0) return; L.seats[i].conn = null;
+  if (!H) { if (RM) return; L.seats.splice(i, 1); return lobAll() }
+  H.G.P[i].away = true; H.seats.forEach((_, j) => sendTo(j, { t: 'time' })); if (H.G.phase === 'bid' && H.G.turn === i) plan(1500); else if (H.G.phase === 'show') { if (H.ok.size) doOk(i) }
+}
 function startNet() { const P = L.seats.map(s => ({ name: s.name, ch: s.ch, cpu: !!s.cpu })); reset(); hostStart(P, L.seats, 1, U.lv, L.code) }
+// ---- ゲーム広場の部屋から始まったとき ----
+let ready = 0;
+function roomGame() {
+  page('<h2>みんなの準備を待っているよ…</h2>');
+  if (!RM.host) return RM.start({ up() { up = RM.up; up({ t: 'hi', ch: U.ch }) }, msg(m) { if (m.t === 's') recv(m) }, down() { } });
+  L = { code: '', seats: [] }; RM.ppl.forEach(p => L.seats.push({ tok: 'r' + p.id, name: cleanName(p.name), ch: freeCh(p.id === RM.me ? U.ch : '', L.seats), conn: null, me: p.id === RM.me ? 1 : undefined }));
+  for (let i = 0; i < RM.cpus; i++) { const c = freeCh('', L.seats); L.seats.push({ cpu: 1, ch: c, name: CH[c].n }) }
+  ready = setTimeout(roomReady, 9000, 1);
+  RM.start({ msg(c, m) { if (m.t === 'hi') { m.tok = 'r' + c.id; const s = L.seats.find(s => s.tok === m.tok); if (s && !H && CH[m.ch] && !L.seats.some(x => x.ch === m.ch)) s.ch = m.ch } hostMsg(c, m) }, down: hostGone }); roomReady();
+}
+function roomReady(late) { // 全員の画面が開いたら始める。来ない人の席は、来るまでコンピューターが代わる
+  if (H || !late && !L.seats.every(s => s.me || s.cpu || s.conn)) return; clearTimeout(ready); startNet();
+  if (H.G.P.filter((p, i) => p.away = !(L.seats[i].me || L.seats[i].cpu || L.seats[i].conn)).length) { H.seats.forEach((_, i) => sendTo(i, { t: 'time' })); plan(T.deal) }
+}
 function joinRoom(code) {
   code = String(code).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 4) { note = 'あいことばは4文字だよ'; return online() }
   reset(); L = null; note = ''; page('<h2>部屋をさがしているよ…</h2><button class="b" id="leave">やめる</button>');
@@ -224,7 +242,7 @@ function joinRoom(code) {
     fail(w) { note = w; leave() }
   });
 }
-function leave() { $('off')?.remove(); up?.({ t: 'bye' }); up = null; if (L) { L.seats.forEach(s => s.conn && Net.send(s.conn, { t: 'no', why: '親が部屋をとじたよ' })); LS.set('host', null) } L = null; reset(); setTimeout(Net.close, 200); if (location.search) history.replaceState(null, '', location.pathname); online() }
+function leave() { if (RM) return RM.exit(); $('off')?.remove(); up?.({ t: 'bye' }); up = null; if (L) { L.seats.forEach(s => s.conn && Net.send(s.conn, { t: 'no', why: '親が部屋をとじたよ' })); LS.set('host', null) } L = null; reset(); setTimeout(Net.close, 200); if (location.search) history.replaceState(null, '', location.pathname); online() }
 function online() {
   const code = new URLSearchParams(location.search).get('room') || '', o = LS.get('host'), back = o && Date.now() - o.at < 18e5 && !code;
   page(`<h2>ともだちと遊ぶ</h2>${note ? `<p style="margin:0;background:#d92f35;border-radius:12px;padding:10px 14px;font-weight:800">${esc(note)}</p>` : ''}${back ? '<button class="b p" id="back">さっきの部屋にもどる</button>' : ''}<div><div class="lb">なまえ(8文字まで)</div><input id="nm" maxlength="8" autocomplete="off" value="${esc(U.name)}"></div><div><div class="lb">キャラクター</div>${picks()}</div>${code ? `<button class="b p" id="jn" data-code="${esc(code)}">部屋「${esc(code.slice(0, 4))}」に入る</button>` : '<button class="b p" id="mk">部屋を作る</button><div><div class="lb">あいことばで入る</div><div class="row"><input id="cd" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="4文字"><button class="b g" id="jn">入る</button></div></div>'}<button class="b" id="home">表紙へ</button>`);
@@ -248,7 +266,7 @@ const DO = {
   cont() { const s = LS.get('solo'); reset(); H = { G: s.G, seats: s.seats, net: 0, lv: s.lv, ok: new Set() }; push({ t: 'sync' }); plan(500) },
   go() { act({ t: 'bid', c: sel.c, f: sel.f }) }, lie() { act({ t: 'lie' }) }, fit() { act({ t: 'fit' }) }, mi() { sel.c--; ctl() }, pl() { sel.c++; ctl() },
   ok() { if (busy) return; say(H && !H.net ? '' : 'みんなを待っているよ…'); mine({ t: 'ok' }) }, skip,
-  mk() { names(); makeRoom() }, back() { makeRoom(LS.get('host')) }, jn(b) { names(); joinRoom(b.dataset.code || $('cd').value) }, leave, lob() { reset(); L.seats = L.seats.filter(s => s.me || s.cpu || s.conn); lobAll() }, gos: startNet,
+  more() { RM.again() }, mk() { names(); makeRoom() }, back() { makeRoom(LS.get('host')) }, jn(b) { names(); joinRoom(b.dataset.code || $('cd').value) }, leave, lob() { reset(); L.seats = L.seats.filter(s => s.me || s.cpu || s.conn); lobAll() }, gos: startNet,
   addc() { const c = freeCh('', L.seats); L.seats.push({ cpu: 1, ch: c, name: CH[c].n }); lobAll() },
   cp(b) { navigator.clipboard.writeText(b.dataset.u).then(() => b.textContent = 'コピーしたよ!', () => b.textContent = b.dataset.u) }
 };
@@ -259,7 +277,8 @@ document.addEventListener('click', e => {
   if (d.kick) { const s = L.seats.splice(+d.kick, 1)[0]; if (s.conn) Net.send(s.conn, { t: 'no', why: '部屋から出されたよ' }); return lobAll() }
   DO[b.id]?.(b);
 });
+if (RM) $('quit').textContent = 'やめて部屋にもどる';
 $('rules').addEventListener('cancel', () => { });
-CANNET && new URLSearchParams(location.search).get('room') ? online() : LS.get('solo') && window.claude?.hot?.data?.on ? DO.cont() : home();
+RM ? roomGame() : CANNET && new URLSearchParams(location.search).get('room') ? online() : LS.get('solo') && window.claude?.hot?.data?.on ? DO.cont() : home();
 window.claude?.hot?.snapshot?.(() => ({ on: !!$('game') }));
 }
