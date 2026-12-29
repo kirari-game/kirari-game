@@ -1,7 +1,8 @@
 // ころころ開拓島: 画面と進行。人間は席0、ほかはコンピューター。
 {
-  const G = Game, { RES, COST, V, E, H, sum } = G, $ = s => document.querySelector(s), ME = 0, KEY = 'kaitaku-save1';
-  const NAME = ['あなた', 'ペンギン', 'ひよこ', 'うさぎ'], KIND = { road: '道', hut: '小屋', castle: '城' }, five = [0, 1, 2, 3, 4];
+  const G = Game, { RES, COST, V, E, H, sum } = G, $ = s => document.querySelector(s), KEY = 'kaitaku-save1';
+  const HUB = (() => { try { return window.parent !== window && window.parent.Hiroba || null } catch { return null } })(), RM = HUB && HUB.enter(window); let ME = 0, T = null, NAME = ['あなた', 'ペンギン', 'ひよこ', 'うさぎ']; // T=友だちの部屋の卓、ME=自分の席
+  const KIND = { road: '道', hut: '小屋', castle: '城' }, five = [0, 1, 2, 3, 4];
   const CARD = {
     tamer: ['竜つかい', '竜を好きな土地へ動かし、近くの人から素材を1つもらう'], star: ['お宝発見', '持っているだけで1点(ほかの人には見えない)'],
     roads: ['道づくり隊', '道を2本、ただで建てる'], gift: ['宝箱', '好きな素材を2つもらう'], call: ['号令', '素材を1種類選び、全員の持っている分をぜんぶもらう']
@@ -30,17 +31,17 @@
   }
   function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.vs && s.phase !== 'over' ? s : null } catch { return null } }
   function start(old) {
-    gen++; asked = {}; mode = sel = draft = null; busy = false; if (old) S = old; else { S = G.create({ names: NAME.slice(0, cfg.cpu + 1), goal: cfg.goal }); S.lv = cfg.lv; S.id = Date.now() }
+    if (T && !old) return RM.again(); gen++; asked = {}; mode = sel = draft = null; busy = false; if (old) S = old; else { S = G.create({ names: NAME.slice(0, cfg.cpu + 1), goal: cfg.goal }); S.lv = cfg.lv; S.id = Date.now() }
     const w = Array.from({ length: 26 }, (_, i) => `<path class="wv" d="M${(i * 137) % 900 - 460} ${-330 + i * 27}q9-8 18 0t18 0"/>`).join('');
     $('#app').innerHTML = `<div id="game"><div id="top"></div><div id="mid"><svg id="bd" viewBox="-270 -243 540 486">${w}${Art.board(S)}<g id="rd"></g><g id="tw"></g><g id="dg">${Art.dragon}</g><g id="sp"></g></svg><div id="dice"><div></div><div></div></div><div id="last"></div><div id="mn"><button class="mn" data-a="rules" aria-label="遊び方と設定"><b>?</b></button><button class="mn" data-a="fast" aria-label="速さを変える"><b>${speed > 1 ? '3倍' : '1倍'}</b></button></div></div><div id="pan"><div id="msg" aria-live="polite"></div><div id="body"></div></div></div>`;
-    render(); say(ME, old ? 'つづきから再開!' : '島に着いた!'); loop(gen);
+    render(); if (T) return; say(ME, old ? 'つづきから再開!' : '島に着いた!'); loop(gen);
   }
 
   // ---------- 表示 ----------
   const at = i => `translate(${(H[i].x * 50).toFixed(1)}px,${(H[i].y * 50 - (S.tiles[i].t === 5 ? 8 : 24)).toFixed(1)}px)`;
   function render() {
     const now = S.phase === 'over' ? -1 : G.cur(S);
-    $('#top').innerHTML = S.order.map(p => { const q = S.P[p], pt = p === ME ? G.points(S, p) : G.shown(S, p), t = (S.road && S.road.p === p ? '長道' : '') + (S.army && S.army.p === p ? ' 竜王' : ''); return `<div class="pl ${p === now ? 'now' : ''}" id="p${p}" style="--c:${Art.COL[p]}" aria-label="${NAME[p]} ${pt}点 手札${sum(q.res)}枚">${Art.face(p)}<b>${pt}点</b><small>手札${sum(q.res)}</small>${t ? `<i>${t}</i>` : ''}</div>` }).join('') ;
+    $('#top').innerHTML = S.order.map(p => { const q = S.P[p], pt = p === ME ? G.points(S, p) : G.shown(S, p), t = (S.road && S.road.p === p ? '長道' : '') + (S.army && S.army.p === p ? ' 竜王' : ''); return `<div class="pl ${p === now ? 'now' : ''}" id="p${p}" style="--c:${Art.COL[p]}" aria-label="${NAME[p]} ${pt}点 手札${sum(q.res)}枚">${Art.face(p)}${T ? `<em>${NAME[p]}</em>` : ''}<b>${pt}点</b><small>手札${sum(q.res)}</small>${t ? `<i>${t}</i>` : ''}</div>` }).join('') ;
     $('#rd').innerHTML = S.es.map((p, e) => p == null ? '' : `<g${fresh === 'e' + e ? ' class="new"' : ''}>${Art.road(p, V[E[e].a], V[E[e].b])}</g>`).join('');
     $('#tw').innerHTML = S.vs.map((x, v) => x ? { x, v } : null).filter(Boolean).sort((a, b) => V[a.v].y - V[b.v].y).map(({ x, v }) => `<g transform="translate(${V[v].x * 50} ${V[v].y * 50})"><g${fresh === 'v' + v ? ' class="new"' : ''}>${x.l === 2 ? Art.castle(x.p) : Art.hut(x.p)}</g></g>`).join('');
     $('#dg').style.transform = at(S.dragon); $('#last').innerHTML = S.dice ? S.dice.map(n => Art.die(n)).join('') : ''; fresh = null;
@@ -172,10 +173,33 @@
     }
     if (g === gen && S) ending();
   }
+  // ---------- 友だちの部屋 ----------
+  const RULE = {
+    create(seats) { const s = G.create({ names: seats.map(x => x.name), goal: 7 }); s.id = Date.now(); s.lv = 2; return s }, waiting: s => G.waiting(s), over: s => s.phase === 'over', apply: (s, p, a) => G.apply(s, p, a), cpu: (s, p) => Cpu.next(s, p, 2), fallback: { t: 'end' },
+    limit: s => s.offer && s.offer.to.some(p => s.offer.ans[p] == null) ? 25000 : s.phase === 'main' ? 90000 : 60000,
+    mask(s, me) { s.deck = s.deck.map(() => 'x'); if (s.phase !== 'over') s.P.forEach((q, p) => { if (p !== me) q.cards = q.cards.map(() => ({ k: 'x', new: true })) }); return s },
+    maskEv(e, me) { if (e.e === 'card' && e.p !== me) delete e.k; if (e.e === 'steal' && e.p !== me && e.from !== me) e.r = 0; return e }
+  };
+  async function online() {
+    T = HUB.table(RM, RULE); ME = T.me; NAME = T.seats.map((x, p) => p === ME ? 'あなた' : x.cpu ? NAME[p] : x.name); $('#app').innerHTML = '<div class="end"><h2>みんなの準備を待っているよ…</h2></div>'; let k = 0;
+    for (; ;) {
+      const m = await T.next(), first = !S, open = resolve;
+      if (!first && !m.jump && open && S.phase === 'discard' && m.S.phase === 'discard' && G.waiting(m.S).includes(ME)) { S = m.S; render(); continue } // ほかの人がわたしただけ。自分の選びかけは残す
+      const my = ++k; resolve = null; mode = sel = draft = null; S = m.S; 
+      if (first || m.jump) { start(S); if (first && !S.step) say(ME, '島に着いた!') } else { spots(); await show(m.ev); render() }
+      if (S.phase === 'over') return ending(); if (!T.idle()) continue;
+      const w = G.waiting(S), o = S.offer;
+      if (!w.includes(ME)) { body(hand()); const n = w.filter(p => !T.seats[p].cpu); if (n.length) msg(n[0], o ? 'へんじを待っているよ…' : `${n.map(p => NAME[p]).join('と')}を待っているよ…`); continue }
+      const key = o && o.p !== ME ? o.p + ':' + o.give + ':' + o.get : null;
+      if (key && (!G.can(S.P[ME], o.get) || asked[key] > S.round - 3)) T.send({ t: 'answer', yes: false });
+      else if (o && o.p === ME && !o.to.some(q => o.ans[q])) { msg(ME, 'だれも交換してくれなかった', '相手が欲しい素材でないと、うなずいてくれない'); await sleep(1100); T.send({ t: 'deal' }) }
+      else ask().then(a => { if (my !== k) return; if (key && !a.yes) asked[key] = S.round; T.send(a) });
+    }
+  }
   function ending() {
     const w = S.winner, r = S.P.map((_, p) => p).sort((a, b) => (b === w) - (a === w) || G.points(S, b) - G.points(S, a)), id = S.id; Snd.play(w === ME ? 'win' : 'lose');
     const part = p => [['小屋', G.count(S, p, 'hut'), 1], ['城', G.count(S, p, 'castle'), 2], ['お宝', S.P[p].cards.filter(c => c.k === 'star').length, 1], ['長い道', S.road && S.road.p === p ? 1 : 0, 2], ['竜王', S.army && S.army.p === p ? 1 : 0, 2]].filter(x => x[1]).map(x => `${x[0]} ${x[1] * x[2]}点`).join('、');
-    $('#app').innerHTML = `<div class="end"><h1>${w === ME ? 'あなたの勝ち!' : NAME[w] + 'の勝ち'}</h1>${Art.face(w)}${r.map((p, i) => `<div class="rk ${p === w ? 'w' : ''}"><b>${i + 1}</b>${Art.face(p)}<div>${NAME[p]}<small>${part(p)}</small></div><b>${G.points(S, p)}点</b></div>`).join('')}<div class="row" style="margin-top:18px"><button class="b" data-a="home">タイトルへ</button><button class="b p" data-a="start">もう1回</button></div></div>`;
+    $('#app').innerHTML = `<div class="end"><h1>${w === ME ? 'あなたの勝ち!' : NAME[w] + 'の勝ち'}</h1>${Art.face(w)}${r.map((p, i) => `<div class="rk ${p === w ? 'w' : ''}"><b>${i + 1}</b>${Art.face(p)}<div>${NAME[p]}<small>${part(p)}</small></div><b>${G.points(S, p)}点</b></div>`).join('')}<div class="row" style="margin-top:18px"><button class="b" data-a="home">${!T ? 'タイトルへ' : RM.host ? 'ほかのゲーム' : '部屋にもどる'}</button>${T && !RM.host ? '' : '<button class="b p" data-a="start">もう1回</button>'}</div>${T && !RM.host ? '<p>次は部屋を作った人がえらぶよ</p>' : ''}</div>`;
   }
   function rules() {
     const pr = [['road', '道', ''], ['hut', '小屋', '1点'], ['castle', '城', '2点']].map(([k, l, p]) => `${Art.icon[k]}<span>${l}</span><span>${icons(COST[k])}</span><span>${p}</span>`).join('');
@@ -186,13 +210,13 @@
       <h3>交換</h3><p>みんなに聞くか、倉庫に同じ素材4枚で好きな1つ。港の船の角に小屋があると3枚(絵つきの港はその素材2枚)でよくなる。</p>
       <h3>ボーナス</h3><p>いちばん長い道(5本以上)で+2点。竜つかいを3回以上、いちばん多く使うと「竜王」で+2点。</p>
       <h3>公平にするしくみ</h3><p>順番はくじ引き。自分だけ素材が出なかったら「はずれコイン」がたまり、4枚で好きな素材1つ。始めの場所選びは後の番ほど有利なので、先の番ほどコインを多く持って始める。だれかがゴールしても、その周の最後まで全員が同じ回数遊ぶ。同点なら延長(2周まで。それでも同点なら手札の多い人)。</p>
-      <div class="row wrap"><button class="b" data-a="snd">音:${Snd.on ? 'あり' : 'なし'}</button>${S ? '<button class="b" data-a="home">タイトルへ</button>' : ''}<button class="b p" data-a="close">とじる</button></div>`; if (!$('#rules').open) $('#rules').showModal(); $('#rules').scrollTop = 0;
+      <div class="row wrap"><button class="b" data-a="snd">音:${Snd.on ? 'あり' : 'なし'}</button>${S ? `<button class="b" data-a="home">${T ? '部屋にもどる' : 'タイトルへ'}</button>` : ''}<button class="b p" data-a="close">とじる</button></div>`; if (!$('#rules').open) $('#rules').showModal(); $('#rules').scrollTop = 0;
   }
 
   // ---------- 操作 ----------
   function choose(i) { if (!mode || !resolve) return; sel = i; draft = null; Snd.play('tap'); panel() }
   const A = {
-    cfg(d) { cfg[d.k] = +d.v; put('kaitaku-cfg', cfg); title() }, start() { start() }, resume() { const s = load(); s ? start(s) : title() }, home() { $('#rules').close(); title() }, rules, close() { $('#rules').close() }, snd() { Snd.toggle(); rules() },
+    cfg(d) { cfg[d.k] = +d.v; put('kaitaku-cfg', cfg); title() }, start() { start() }, resume() { const s = load(); s ? start(s) : title() }, home() { $('#rules').close(); T ? RM.exit() : title() }, rules, close() { $('#rules').close() }, snd() { Snd.toggle(); rules() },
     fast() { speed = speed > 1 ? 1 : 3; $('[data-a=fast] b').textContent = speed > 1 ? '3倍' : '1倍' },
     roll() { act({ t: 'roll' }) }, end() { act({ t: 'end' }) }, back() { mode = sel = draft = null; panel() }, yes() { act({ t: 'answer', yes: true }) }, no() { act({ t: 'answer', yes: false }) }, with(d) { act({ t: 'deal', with: +d.i }) }, nodeal() { act({ t: 'deal' }) },
     build(d) {
@@ -225,5 +249,5 @@
   });
   document.addEventListener('keydown', e => { const s = e.target.closest && e.target.closest('.sp'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(+s.dataset.i) } });
   const boot = d => { if (d && d.S && d.S.vs && d.S.phase !== 'over') start(d.S); else title() }, hot = window.claude && window.claude.hot;
-  if (hot && hot.snapshot) hot.snapshot(() => ({ S })); hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);
+  if (hot && hot.snapshot) hot.snapshot(() => ({ S })); RM ? online() : hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);
 }

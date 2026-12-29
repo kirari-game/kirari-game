@@ -2,18 +2,19 @@
 // ゲームは window.parent.Hiroba.enter(window) で「部屋の席」を受け取り、それを通してだけ話す。
 //
 // 【オンラインで遊べるゲームを足すとき】
-//  1. index.html の GAMES のそのゲームに on:最大人数 を足す
+//  1. index.html の GAMES のそのゲームに on:最大人数 を足す(最低人数が3人以上なら lo:最低人数 も。足りない分はコンピューターが入る)
 //  2. ゲーム側の起動時に const R = Hiroba.enter(window) を見る。null ならいつもどおり(ひとり用)。
 //     R = { host, me, ppl:[{id,name}] (席順), cpus (足すコンピューターの人数) }
 //     R.start({ msg, down, up }) で受け取り開始(それまでに届いた分もまとめて来る)
 //       親:   msg(conn, m) / down(conn)   conn = R.conn(id) は {id, open, send(m)}。つなぎ直しても同じもの
 //       子:   msg(m) / up() = つながった・つなぎ直した。ここで親にあいさつを送り、今の状態をもらう。R.up(m) で親へ送る
+//     番ごとに進むゲームは、R を直接使わずに Hiroba.table(R, …) を使うと楽(table.js)
 //     R.over() = 決着した / R.again() = 同じゲームをもう一回(親だけ) / R.exit() = 部屋にもどる
 const Room = hub => {
   const { GAMES, $, open, close } = hub, PRE = 'game-hiroba-1-', LIB = 'bakekurabe/lib/peerjs.min.js';
   const ON = GAMES.filter(g => g.on), MAX = Math.max(...ON.map(g => g.on)), full = g => g.n.replaceAll('|', '');
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), copy = o => JSON.parse(JSON.stringify(o));
-  const cleanName = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 6) || 'ななし';
+  const cleanName = s => String(s ?? '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 6) || 'ななし';
   const ss = { get(k) { try { return JSON.parse(sessionStorage.getItem('hiroba-' + k)) } catch { return null } }, set(k, v) { try { v == null ? sessionStorage.removeItem('hiroba-' + k) : sessionStorage.setItem('hiroba-' + k, JSON.stringify(v)) } catch { } } };
   let name = ''; try { name = localStorage.getItem('hiroba-name') || '' } catch { }
   const tok = ss.get('tok') || Array.from(crypto.getRandomValues(new Uint32Array(3)), x => x.toString(36)).join(''); ss.set('tok', tok);
@@ -122,8 +123,9 @@ const Room = hub => {
   }
   let syncAll = () => { };
   const gameDown = id => link && S.play?.ids.includes(id) && link.take('down', id);
+  const least = (g, n) => Math.max(n < 2 ? 1 : 0, (g.lo || 2) - n); // 入れないといけないコンピューターの数
   function play(g, cpus) {
-    const ids = P.filter(p => p.on).map(p => p.id); if (ids.length > g.on) return endPlay(); cpus = Math.min(cpus, g.on - ids.length); if (ids.length + cpus < 2) return endPlay();
+    const ids = P.filter(p => p.on).map(p => p.id); if (ids.length > g.on) return endPlay(); cpus = Math.max(least(g, ids.length), Math.min(cpus, g.on - ids.length));
     P.forEach(p => p.want = ''); S.play = { n: Date.now(), g: g.id, ids, cpus }; syncAll();
   }
   function endPlay() { S.play = null; syncAll() }
@@ -157,7 +159,7 @@ const Room = hub => {
       up(m) { if (live()) up({ t: 'g', n, m }) },
       start(x) { h = x; if (!host) h.up(); const w = q; q = []; w.forEach(a => L.take(...a)) },
       take(k, ...a) { if (!h) return k !== 'up' && q.push([k, ...a]); if (host) a[0] = L.conn(a[0]); h[k]?.(...a) },
-      over() { if (live()) ended = n }, again() { if (live() && host) play(gameOf(pl.g), pl.cpus) }, exit() { if (live()) back() }
+      live, over(v = true) { if (live()) ended = v ? n : 0 }, again() { if (live() && host) play(gameOf(pl.g), pl.cpus) }, exit() { if (live()) back() }
     };
     return L;
   }
@@ -177,8 +179,8 @@ const Room = hub => {
   const dialog = h => { const d = $('ask'); d.innerHTML = h; if (!d.open) d.showModal(); $('no').onclick = () => { sheet = null; d.close() } };
   $('ask').addEventListener('cancel', () => sheet = null);
   function ask() { // 親がゲームを選んだとき: コンピューターを足すか決めて始める
-    const g = gameOf(sheet.g), n = P.filter(p => p.on).length, max = g.on - n; if (max < 0) { sheet = null; return $('ask').close() } sheet.cpus = Math.max(n < 2 ? 1 : 0, Math.min(sheet.cpus, max)); const c = sheet.cpus;
-    dialog(`<h2>${full(g)}</h2><p>${g.t}</p><div class="cpu"><span>コンピューター</span><button class="b" id="mi" aria-label="へらす" ${c <= (n < 2 ? 1 : 0) ? 'disabled' : ''}>−</button><b>${c}人</b><button class="b" id="pl" aria-label="ふやす" ${c >= max ? 'disabled' : ''}>＋</button></div>${n < 2 ? '<p>まだ友だちが来ていないよ。待つなら「もどる」を押してね。</p>' : ''}<div class="row"><button class="b" id="no">もどる</button><button class="b y" id="yes" style="flex:2">${n + c}人ではじめる</button></div>`);
+    const g = gameOf(sheet.g), n = P.filter(p => p.on).length, max = g.on - n, min = least(g, n); if (max < 0) { sheet = null; return $('ask').close() } sheet.cpus = Math.max(min, Math.min(sheet.cpus, max)); const c = sheet.cpus;
+    dialog(`<h2>${full(g)}</h2><p>${g.t}</p><div class="cpu"><span>コンピューター</span><button class="b" id="mi" aria-label="へらす" ${c <= min ? 'disabled' : ''}>−</button><b>${c}人</b><button class="b" id="pl" aria-label="ふやす" ${c >= max ? 'disabled' : ''}>＋</button></div>${min && n > 1 ? `<p>${g.lo}人で遊ぶゲームだから、足りない${min}人はコンピューターが入るよ。</p>` : ''}${n < 2 ? '<p>まだ友だちが来ていないよ。待つなら「もどる」を押してね。</p>' : ''}<div class="row"><button class="b" id="no">もどる</button><button class="b y" id="yes" style="flex:2">${n + c}人ではじめる</button></div>`);
     $('mi').onclick = () => { sheet.cpus--; ask() }; $('pl').onclick = () => { sheet.cpus++; ask() }; $('yes').onclick = () => { const s = sheet; sheet = null; $('ask').close(); play(g, s.cpus) };
   }
   const COL = ['#ffd13b', '#ff8a7a', '#7fd6a4', '#8fc7ff', '#d9a8ff', '#ffb35c'];
@@ -201,8 +203,8 @@ const Room = hub => {
     <h2>いる人 ${n}人</h2><ul class="ppl">${S.ppl.map((p, i) => `<li class="${p.on ? '' : 'off'}"><i style="background:${COL[i % COL.length]}">${esc([...p.name][0])}</i><span>${esc(p.name)}${p.id === me ? '<small>あなた</small>' : ''}${p.on ? '' : '<small>つながるのを待っているよ</small>'}</span>${host && p.id !== me ? `<button data-kick="${p.id}" aria-label="${esc(p.name)}を部屋から出す">×</button>` : ''}</li>`).join('')}</ul>
     ${pl ? `<div class="box"><b>いま「${full(gameOf(pl.g))}」で遊んでいるよ</b>${pl.ids.includes(me) ? '<button class="b y" id="re">ゲームにもどる</button>' : '<p>終わったら、次のゲームからいっしょに遊べるよ。</p>'}</div>` : ''}
     <h2>${host ? 'ゲームをえらぶ' : 'やりたいゲーム'}</h2><p>${host ? n < 2 ? '友だちが入ったら、ここでえらんではじめよう。' : 'みんなで話して、1つえらんでね。' : `タップすると、やりたいゲームがみんなに伝わるよ。はじめるのは${esc(boss.name)}。`}</p>
-    <div class="list">${ON.map(g => { const w = S.ppl.filter(p => p.want === g.id), over = n > g.on; return `<button class="card" data-g="${g.id}" ${over && host ? 'disabled' : ''} ${host ? '' : `aria-pressed="${want === g.id}"`}><img src="art/${g.id}.jpg" alt="" width="640" height="480">${w.length ? `<i>${w.map(p => esc(p.name)).join('・')}がやりたい</i>` : ''}<span><b>${g.n.replaceAll('|', '<wbr>')}</b>${g.t}<small>${over ? `${g.on}人まで(いま${n}人)` : `${g.on}人まで`}</small></span></button>` }).join('')}</div>
-    <p class="sub">ほかの${GAMES.length - ON.length}本は、まだオンラインでは遊べないよ。</p>${host ? '<p class="sub">あなたの画面が部屋になっているよ。遊んでいる間は、このページを開いたままにしてね。</p>' : ''}<button class="b" id="bye">${host ? '部屋をとじる' : '部屋を出る'}</button>`;
+    <div class="list">${ON.map(g => { const w = S.ppl.filter(p => p.want === g.id), over = n > g.on; return `<button class="card" data-g="${g.id}" ${over && host ? 'disabled' : ''} ${host ? '' : `aria-pressed="${want === g.id}"`}><img src="art/${g.id}.jpg" alt="" width="640" height="480">${w.length ? `<i>${w.map(p => esc(p.name)).join('・')}がやりたい</i>` : ''}<span><b>${g.n.replaceAll('|', '<wbr>')}</b>${g.t}<small>${over ? `${g.on}人まで(いま${n}人)` : g.lo === g.on ? `${g.on}人(足りなければコンピューター)` : `${g.lo || 2}〜${g.on}人`}</small></span></button>` }).join('')}</div>
+    ${GAMES.length > ON.length ? `<p class="sub">ほかの${GAMES.length - ON.length}本は、まだオンラインでは遊べないよ。</p>` : ''}${host ? '<p class="sub">あなたの画面が部屋になっているよ。遊んでいる間は、このページを開いたままにしてね。</p>' : ''}<button class="b" id="bye">${host ? '部屋をとじる' : '部屋を出る'}</button>`;
     scrollTo(0, y);
     $('bye').onclick = () => { if (!host || n < 2) return quit(); dialog('<h2>部屋をとじる？</h2><p>みんな部屋から出ることになるよ。</p><div class="row"><button class="b" id="no">やめる</button><button class="b y" id="yes">とじる</button></div>'); $('yes').onclick = () => quit() };
     if ($('re')) $('re').onclick = () => { left = 0; view() };

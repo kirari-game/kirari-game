@@ -68,6 +68,7 @@ dialog{border:4px solid var(--ink);background:var(--cream);color:var(--ink);padd
 <script src="game.js"></script>
 <script src="sound.js"></script>
 <script>{
+const HUB=(() => { try { return window.parent !== window && window.parent.Hiroba || null } catch { return null } })(),RM=HUB&&HUB.enter(window);let T=null; // T=友だちの部屋の卓
 const $=i=>document.getElementById(i),app=$('app'),{JOBS,PATCH,ROCK,W,N,X:GX,Y:GY}=Game,KEYS=Object.keys(JOBS);
 const SC=['#4aa3ff','#ff6b5e','#ffc93a','#5fd38a'];
 // ドット絵: 1文字=1マス
@@ -99,10 +100,10 @@ const sheet=k=>{const J=JOBS[k];return `<div class="sheet"><header>${ic(k)}<div>
 
 let G=null,D=[],U={mode:'1',lv:1,job:'knight',job2:'archer',edit:0},M=null,RUN=0;const KEY='jobdice-1';
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.U){U={...U,...s.U,edit:0};G=s.G;M=s.M}}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({U,G,M}))}catch{}};
-const human=s=>s===0||U.mode==='2p';
-const nm=s=>U.mode==='2p'?`${s+1}P`:s===0?'あなた':JOBS[G.p[s].job].name;
-const full=s=>U.mode==='2p'||s===0?`${nm(s)}(${JOBS[G.p[s].job].name})`:`敵の${nm(s)}`;
+const save=()=>{if(!T)try{localStorage.setItem(KEY,JSON.stringify({U,G,M}))}catch{}};
+const human=s=>T?s===T.me:s===0||U.mode==='2p';
+const nm=s=>T?s===T.me?'あなた':T.seats[s].cpu?JOBS[M.jobs[s]].name:T.seats[s].name:U.mode==='2p'?`${s+1}P`:s===0?'あなた':JOBS[G.p[s].job].name;
+const full=s=>T&&T.seats[s].cpu?nm(s):T?`${nm(s)}(${JOBS[M.jobs[s]].name})`:U.mode==='2p'||s===0?`${nm(s)}(${JOBS[G.p[s].job].name})`:`敵の${nm(s)}`;
 const STOP={};let wake=null,answer=null,quick=1;
 const wait=(ms,hard)=>{const r=RUN;return new Promise((ok,no)=>{let t;const f=()=>{clearTimeout(t);wake=null;r===RUN?ok():no(STOP)};t=setTimeout(f,ms*quick);if(!hard)wake=f})};
 const ask=()=>{const r=RUN;wake=null;return new Promise((ok,no)=>answer=v=>{answer=null;r===RUN?ok(v):no(STOP)})};
@@ -184,7 +185,9 @@ async function turnHuman(s){
  const p=G.p[s],J=JOBS[p.job],F=Game.dice(p.job,p.patch);
  Snd.play('turn');if(U.mode==='2p')await cut(`${nm(s)}の番`,J.name,700);
  pan(0,`${U.mode==='2p'?nm(s)+'の番! ':'きみの番! '}サイコロを振ろう<small>${J.name}のサイコロ <span class="dc">${F.map(pip).join('')}</span></small>`,`<div class="row">${B('go','振る!','p')}</div>`);
- await ask();Game.roll(G);pan(0,'コロコロ…');await dice(s);
+ await ask();if(T){pan(0,'コロコロ…');return T.send({t:'roll'})}Game.roll(G);pan(0,'コロコロ…');await dice(s);await moveHuman(s)}
+async function moveHuman(s){
+ const p=G.p[s],J=JOBS[p.job];
  let see=false;
  for(;;){
   const R=Game.reach(G,s,G.die),T=see?danger(s):null;let any=false;
@@ -212,7 +215,8 @@ async function turnHuman(s){
      continue}
    const o=aim&&aim.get(+v);if(o){hl();await finish(s,w,o);return}
   }}}
-async function finish(s,w,o){G2=s;if(w){pan(2,`${full(s)}の「${JOBS[G.p[s].job][w].n}」!`);if(w==='skl')await cut(JOBS[G.p[s].job].skl.n,JOBS[G.p[s].job].name,650)}else pan(2,'番を終える');const ev=Game.act(G,w,o);await show(ev)}
+async function finish(s,w,o){if(T){pan(2,'…');return T.send({t:'go',to:G.p[s].at,w,at:o?o.t:null})}G2=s;await attack(s,w);const ev=Game.act(G,w,o);await show(ev)}
+async function attack(s,w){if(w){pan(2,`${full(s)}の「${JOBS[G.p[s].job][w].n}」!`);if(w==='skl')await cut(JOBS[G.p[s].job].skl.n,JOBS[G.p[s].job].name,650)}else pan(2,'番を終える')}
 async function turnCpu(s){
  pan(0,`${full(s)}の番`);await wait(350);Game.roll(G);await dice(s);
  const b=Game.think(G,U.lv?1:.25),R=Game.reach(G,s,G.die);pan(1,`${full(s)}は${G.die}`);await walk(s,R[b.to]);Game.move(G,b.to);await wait(200);
@@ -224,6 +228,64 @@ async function loop(){const r=++RUN;try{
  if(G.round===1&&G.turn===G.first)await cut(`${full(G.first)}が先!`,G.n===2?`後の人はHPが${Game.SECOND}多い`:'後の人はHPが少し多い',1200);
  while(!G.over){save();cards();quick=human(G.turn)||D.some((d,i)=>human(i)&&d.hp>0)?1:.35;await (human(G.turn)?turnHuman:turnCpu)(G.turn)}
  quick=1;M.win[G.win]++;const g=G;G=null;save();G=g;await result()}catch(e){if(e!==STOP)throw e}}
+// ---- 友だちの部屋 ----
+// ph: job=全員がジョブを選ぶ → fight=戦い → patch=負けた人が強化を選ぶ → end=次の戦いを待つ → fight…
+const RULE={
+ create:seats=>({ph:'job',G:null,M:{jobs:seats.map(()=>null),win:seats.map(()=>0),patch:seats.map(()=>Game.noPatch()),first:Math.random()*seats.length|0},hum:seats.map(s=>!s.cpu),opts:{},notes:[]}),
+ over:S=>S.ph==='patch'||S.ph==='end',limit:S=>({job:60000,fight:60000,patch:30000,end:0})[S.ph],
+ waiting:S=>S.ph==='job'?S.hum.map((h,i)=>h&&!S.M.jobs[i]?i:-1).filter(i=>i>=0):S.ph==='fight'?[S.G.turn]:S.ph==='patch'?Object.keys(S.opts).map(Number):[0],
+ fight(S){S.G=Game.create(S.M.jobs.map((j,i)=>({job:j,patch:S.M.patch[i]})),Math.random()*2**31,S.M.first);S.ph='fight';S.notes=[];return [{t:'new'}]},
+ patch(S,i,k){PATCH[k].f(S.M.patch[i]);S.M.patch[i].log.push(k);S.notes.push({i,k})},
+ apply(S,p,a){
+  const {G,M}=S;
+  if(S.ph==='job'){if(a.t!=='job'||!KEYS.includes(a.k))return null;M.jobs[p]=a.k;if(this.waiting(S).length)return [];
+   const rest=KEYS.filter(k=>!M.jobs.includes(k)).sort(()=>Math.random()-.5);M.jobs=M.jobs.map(j=>j||rest.pop());return this.fight(S)}
+  if(S.ph==='patch'){if(a.t!=='patch'||!S.opts[p].includes(a.k))return null;this.patch(S,p,a.k);delete S.opts[p];if(!this.waiting(S).length)S.ph='end';return []}
+  if(S.ph==='end'){if(a.t!=='again')return null;M.first=(M.first+1)%M.jobs.length;return this.fight(S)}
+  if(a.t==='roll'){if(G.phase!=='roll')return null;Game.roll(G);return [{t:'die',s:p}]}
+  if(a.t!=='go'||G.phase!=='move'||a.w!=null&&!['atk','skl'].includes(a.w)||a.w==='skl'&&G.p[p].cd)return null;
+  const path=Game.reach(G,p,G.die)[a.to];if(!path)return null;Game.move(G,+a.to);
+  const o=a.w?Game.aims(G,p,JOBS[G.p[p].job][a.w]).find(o=>o.t===a.at):null;if(a.w&&!o){Game.back(G);return null}
+  const ev=[{t:'walk',s:p,path,w:a.w,cells:o&&o.cells},...Game.act(G,a.w||null,o)];
+  if(G.over){M.win[G.win]++;S.opts={};G.p.forEach((_,i)=>{if(i===G.win)return;const o=Object.keys(PATCH).filter(k=>!PATCH[k].ok||PATCH[k].ok(M.patch[i])).sort(()=>Math.random()-.5).slice(0,3);if(S.hum[i])S.opts[i]=o;else this.patch(S,i,o[0])});S.ph=Object.keys(S.opts).length?'patch':'end'}
+  return ev},
+ cpu(S,p){
+  if(S.ph==='job')return {t:'job',k:KEYS.filter(k=>!S.M.jobs.includes(k))[Math.random()*2|0]};
+  if(S.ph==='patch')return {t:'patch',k:S.opts[p][0]};if(S.ph==='end')return {t:'again'};
+  if(S.G.phase==='roll')return {t:'roll'};const b=Game.think(S.G,.9);return {t:'go',to:b.to,w:b.w,at:b.o?b.o.t:null}},
+ mask(S){if(S.G)S.G.seed=0;return S}
+};
+async function online(){
+ T=HUB.table(RM,RULE);const n=T.seats.length;U.mode=n>2?'3':'1';let S=null,k=0;
+ app.innerHTML='<div class="home"><div class="in"><h2>みんなの準備を待っているよ…</h2></div></div>';
+ const mineDo=f=>{const my=k;f(my).catch(e=>{if(e!==STOP)console.error(e)})};
+ for(;;){
+  const m=await T.next(),was=S&&S.ph;S=m.S;const keepUI=m.ev.length===0&&!m.jump&&was===S.ph&&T.idle(),mineNow=RULE.waiting(S).includes(T.me);
+  if(keepUI&&S.ph==='job'&&mineNow){sub(S);continue} // ほかの人が決めただけ。自分の選びかけは残す
+  if(keepUI&&S.ph==='patch'&&mineNow)continue;
+  RUN++;answer=null;wake=null;k++;quick=1;G=S.G;M=S.M;
+  if(S.ph==='job'){if(mineNow)mineDo(()=>pickJob(S));else{home2(S,true)}continue}
+  try{
+   if(m.jump||!$('game')||m.ev[0]?.t==='new'){if(G){Snd.hot=G.round>=Game.RING[0];if(!G.over)frame();if(m.ev[0]?.t==='new')await cut(`${full(G.first)}が先!`,G.n===2?`後の人はHPが${Game.SECOND}多い`:'後の人はHPが少し多い',1200)}}
+   else for(let i=0;i<m.ev.length;i++){const e=m.ev[i];
+    if(e.t==='die'){if(!human(e.s))pan(0,`${full(e.s)}の番`);await dice(e.s);if(!human(e.s))pan(1,`${full(e.s)}は${G.die}`)}
+    else if(e.t==='walk'){hl();if(!human(e.s)||D[e.s].at!==e.path.at(-1)){if(D[e.s].at!==e.path[0])put(e.s,e.path[0]);await walk(e.s,e.path)}if(!human(e.s)){await wait(200);if(e.w){hl(e.cells.map(c=>cell(c,'#ff3a2a')).join(''));await wait(520)}}G2=e.s;await attack(e.s,e.w);await show(m.ev.slice(i+1));break}}
+   if(S.ph!=='fight'){await end2(S,mineNow);continue}
+   cards();if(!T.idle())continue;
+   if(G.turn!==T.me)pan(G.phase==='roll'?0:1,`${full(G.turn)}の番`+(G.p[T.me].hp<=0?'<small>やられちゃった。さいごまで見守ろう。</small>':''));
+   else mineDo(()=>G.phase==='roll'?turnHuman(T.me):moveHuman(T.me));
+  }catch(e){if(e!==STOP)console.error(e)}
+ }}
+const sub=S=>{const e=$('sub');if(e)e.textContent=`決めた人 ${S.M.jobs.filter(Boolean).length} / ${S.hum.filter(Boolean).length}`};
+function home2(S,done){
+ const y=document.querySelector('.home')?.scrollTop||0;
+ app.innerHTML=`<div class="wrap"><div class="home"><div class="in"><h2>${done?'みんながえらぶのを待っているよ…':'ジョブをえらぶ'}</h2><p id="sub"></p>${done?'':`<div class="jobs">${KEYS.map(k=>`<button class="job ${k===U.job?'on':''}" data-v="${k}" aria-pressed="${k===U.job}">${ic(k)}${JOBS[k].name}</button>`).join('')}</div>`}${sheet(done?S.M.jobs[T.me]:U.job)}</div></div><div class="row foot"><button class="b s" id="rule">遊びかた</button>${done?'':B('ok','これで戦う!','p')}</div></div>`;sub(S);document.querySelector('.home').scrollTop=y}
+async function pickJob(S){for(;;){home2(S);const v=await ask();if(v==='ok')return T.send({t:'job',k:U.job});if(JOBS[v])U.job=v}}
+async function end2(S,mine){
+ const w=G.win,won=w===T.me;if(D.length&&$('game')){Snd.hot=false;Snd.play(won?'win':'lose')}
+ const opts=S.ph==='patch'&&mine?S.opts[T.me]:null;
+ app.innerHTML=`<div class="home"><div class="hero" style="padding-bottom:16px"><div class="res" style="--c:${SC[w]}"><h1>${won?'きみの勝ち!':nm(w)+'の勝ち!'}</h1>${ic(G.p[w].job)}<b>${M.win.map((n,i)=>`${nm(i)} ${n}勝`).join(' / ')}</b></div></div><div class="in"><div class="pt"><h2>パッチノート</h2>${opts?`<p>次の戦いのために1つ強化できる。どれにする?</p>${opts.map(k=>B(k,PATCH[k].n,'p')).join('')}`:`<ul>${S.notes.map(n=>`<li>${full(n.i)}: ${PATCH[n.k].n}</li>`).join('')}</ul>${S.ph==='patch'?'<p>負けた人が強化をえらんでいるよ…</p>':''}`}</div>${opts||S.ph==='patch'?'':`${RM.host?'':'<p>部屋を作った人が次をはじめるのを待っているよ</p>'}<div class="row"><button class="b" id="out">${RM.host?'ほかのゲーム':'部屋にもどる'}</button>${RM.host?B('again','もう1回戦う','r'):''}</div>`}</div></div>`;
+ if(opts){ask().then(k=>{Snd.play('patch');T.send({t:'patch',k})},()=>{})}else if(S.ph==='end'&&RM.host)ask().then(()=>T.send({t:'again'}),()=>{})}
 async function result(){
  const w=G.win,mine=human(w);Snd.hot=false;Snd.play(mine?'win':'lose');cards();
  const losers=G.p.map((_,i)=>i).filter(i=>i!==w),notes=[];
@@ -257,7 +319,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.j)open(sheet(G.p[t.dataset.j].job)+(G.p[t.dataset.j].patch.log.length?`<p><b>パッチ:</b> ${G.p[t.dataset.j].patch.log.map(k=>PATCH[k].n).join('、')}</p>`:''));
  if(t.id==='start'){G=null;newGame(false)}
  if(t.id==='cont'){U.mode=G.n>2?'3':M.two?'2p':'1';loop()}
- if(t.id==='rule')open(rules,!!$('game'));if(t.id==='dx')dlg.close();if(t.id==='quit'){dlg.close();home()}
+ if(t.id==='rule')open(rules,!!$('game'));if(t.id==='dx')dlg.close();if(t.id==='quit'){dlg.close();T?RM.exit():home()}if(t.id==='out')RM.exit();
  if(t.id==='snd'){Snd.toggle();t.textContent=Snd.on?'音♪':'音×'}});
-home();
+if(RM){$('quit').textContent='部屋にもどる';online()}else home();
 }</script></body></html>
