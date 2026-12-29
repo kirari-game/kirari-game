@@ -37,6 +37,7 @@ input{width:100%;min-height:50px;border:3px solid var(--ink);border-radius:14px;
 button.card{cursor:pointer}.card[aria-pressed=true]{border-color:var(--y)}
 dialog{border:3px solid var(--ink);border-radius:18px;background:var(--paper);color:var(--ink);padding:18px;width:min(92vw,420px)}dialog::backdrop{background:#1b1730c0}dialog h2{margin:0 0 6px}dialog p{margin:0 0 14px}
 .cpu{display:flex;align-items:center;gap:10px;font-weight:800;margin-bottom:14px}.cpu span{flex:1}.cpu .b{width:50px;padding:0;font-size:22px}
+#tip{position:fixed;left:12px;right:12px;top:52px;z-index:8;pointer-events:none;background:var(--ink);color:#fff;border:2px solid #fff;border-radius:12px;text-align:center;font-weight:800;padding:8px 12px}#name.t{color:var(--y)}
 #off{position:fixed;inset:44px 0 auto;z-index:9;pointer-events:none;background:#b3172a;color:#fff;text-align:center;font-weight:800;padding:11px}
 #bar{flex:none;height:44px;display:flex;align-items:center;background:var(--ink)}
 #back{height:44px;padding:0 16px 0 10px;border:0;background:none;color:var(--y);font:800 16px/1 "M PLUS Rounded 1c",sans-serif;display:flex;align-items:center;gap:4px;touch-action:manipulation}
@@ -45,19 +46,19 @@ dialog{border:3px solid var(--ink);border-radius:18px;background:var(--paper);co
 iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
 </style></head><body>
 <main id="hub"><h1>ゲーム広場</h1><div class="box" id="fr" hidden><b>友だちと遊ぶ</b><p>部屋に集まってから、みんなでゲームをえらぼう。</p><div class="row"><button class="b y" id="friend">部屋を作る・入る</button></div></div><h2>ひとりで遊ぶ</h2><p>タップすると、コンピューターとすぐ遊べるよ。</p><div id="list"></div></main>
-<main id="room" hidden></main><dialog id="ask"></dialog><div id="off" role="status" hidden>つなぎ直しているよ…</div>
+<main id="room" hidden></main><dialog id="ask"></dialog><div id="tip" role="status" hidden></div><div id="off" role="status" hidden>つなぎ直しているよ…</div>
 <div id="play" hidden><div id="bar"><button id="back"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="bt">広場</span></button><div id="name"></div></div><div id="box"></div></div>
-<script src="room.js"></script>
+<script src="table.js"></script><script src="room.js"></script>
 <script>{
 // k=つづきの記録が入っている場所。ゲームを足すときはここに1行と art/ の絵を足す。on=友だちの部屋で遊べる最大人数(room.js の説明を見る)。
 const GAMES = [
   { id: 'bakekurabe', n: 'ばけくらべ', t: 'うそをついて、見破るサイコロ勝負', p: '2〜5人', k: 'bakekurabe-solo', on: 5 },
-  { id: 'kaitaku-jima', n: 'ころころ|開拓島', t: '素材を集めて、道と城で島を広げる', p: '3〜4人', k: 'kaitaku-save1' },
-  { id: 'kaiju-gabugabu', n: '怪獣|ガブガブ島', t: '怪獣になって街をうばい合う', p: '2〜4人・1台でもOK', k: 'gabu-save' },
-  { id: 'heso-kakuse', n: 'ヘソかくせ！', t: '色か数字を合わせて手札をなくす', p: '4人', k: 'heso-save' },
-  { id: 'job-dice-battle', n: 'ジョブ別|サイコロ|バトル', t: 'ジョブの技で戦うマス目バトル', p: '2人か4人・1台で2人', k: 'jobdice-1' },
-  { id: 'yokubari-doukutsu', n: 'よくばり|洞くつ隊', t: '進むか帰るか、宝石のチキンレース', p: '3〜6人', k: 'yokubari-save' },
-  { id: 'yukemuri-dice-town', n: '湯けむり|ダイスタウン', t: 'お店を建てて温泉町を育てる', p: '2〜4人・1台でもOK', k: 'yukemuri-save' },
+  { id: 'kaitaku-jima', n: 'ころころ|開拓島', t: '素材を集めて、道と城で島を広げる', p: '3〜4人', k: 'kaitaku-save1', on: 4, lo: 3 },
+  { id: 'kaiju-gabugabu', n: '怪獣|ガブガブ島', t: '怪獣になって街をうばい合う', p: '2〜4人・1台でもOK', k: 'gabu-save', on: 4 },
+  { id: 'heso-kakuse', n: 'ヘソかくせ！', t: '色か数字を合わせて手札をなくす', p: '4人', k: 'heso-save', on: 4, lo: 4 },
+  { id: 'job-dice-battle', n: 'ジョブ別|サイコロ|バトル', t: 'ジョブの技で戦うマス目バトル', p: '2人か4人・1台で2人', k: 'jobdice-1', on: 4 },
+  { id: 'yokubari-doukutsu', n: 'よくばり|洞くつ隊', t: '進むか帰るか、宝石のチキンレース', p: '3〜6人', k: 'yokubari-save', on: 6, lo: 3 },
+  { id: 'yukemuri-dice-town', n: '湯けむり|ダイスタウン', t: 'お店を建てて温泉町を育てる', p: '2〜4人・1台でもOK', k: 'yukemuri-save', on: 4 },
   { id: 'dodon-dice', n: 'ドドンと|ダイス花火', t: 'サイコロの役で花火を打ち上げる', p: '2〜4人', k: 'dodon-save', on: 4 }
 ];
 const $ = i => document.getElementById(i);
@@ -79,7 +80,7 @@ function openGame(g, label) {
 }
 function closeGame() {
   if (frame) { try { frame.contentWindow.keepNow?.() } catch { } frame.remove(); frame = null } // 消すと音も止まる
-  $('play').hidden = true; document.title = 'ゲーム広場'; if (room.active) $('room').hidden = false;
+  $('tip').hidden = true; $('name').classList.remove('t'); $('play').hidden = true; document.title = 'ゲーム広場'; if (room.active) $('room').hidden = false;
 }
 function show() {
   if (room.active) return; // 部屋にいる間は、部屋が画面を決める
@@ -96,7 +97,12 @@ const room = Room({
   ding() { try { navigator.vibrate?.(60) } catch { } }
 });
 // ゲームの窓から見える入口。部屋のゲームなら席を、ひとり用なら null を返す
-window.Hiroba = { enter: w => frame && w === frame.contentWindow ? room.inside() : null };
+let tipT = 0;
+const bar = {
+  clock(t) { const e = $('name'); if (!frame) return; e.classList.toggle('t', !!t); e.textContent = t || document.title }, // 持ち時間
+  tip(t) { $('tip').textContent = t; $('tip').hidden = false; clearTimeout(tipT); tipT = setTimeout(() => $('tip').hidden = true, 4000) }
+};
+window.Hiroba = { table: (R, o) => Table(R, o, bar), enter: w => frame && w === frame.contentWindow ? room.inside() : null };
 $('fr').hidden = !room.ok; $('friend').onclick = () => { room.form(); scrollTo(0, 0) };
 $('list').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); location.hash = a.hash; show() });
 $('back').onclick = () => { if (room.inside()) return room.back(); try { history.replaceState(null, '', location.pathname + location.search) } catch { } if (location.hash) location.hash = ''; show() };

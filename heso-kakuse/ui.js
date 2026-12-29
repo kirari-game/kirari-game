@@ -1,12 +1,13 @@
-// 画面。Gameの起きたこと(イベント)を順番に動きと音にする。きみは席0。
+// 画面。Gameの起きたこと(イベント)を順番に動きと音にする。きみは、ひとり用なら席0、友だちの部屋なら席ME。
 {
-  const $ = i => document.getElementById(i), ME = 0, WHO = ['pon', 'kon', 'kero', 'mimi'], nm = p => Art.LOOK[WHO[p]].name, { COL, JA, INK } = Art;
+  const HUB = (() => { try { return window.parent !== window && window.parent.Hiroba || null } catch { return null } })(), RM = HUB && HUB.enter(window); let ME = 0, T = null; // T=友だちの部屋の卓
+  const $ = i => document.getElementById(i), WHO = ['pon', 'kon', 'kero', 'mimi'], nm = p => !T ? Art.LOOK[WHO[p]].name : p === ME ? 'きみ' : T.seats[p].cpu ? Art.LOOK[WHO[p]].name : T.seats[p].name, rel = p => (p - ME + 4) % 4, { COL, JA, INK } = Art;
   const load = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } };
   let s = null, view = null, sel = null, busy = true, gen = 0, skill = load('heso-lv') || .55, fast = !!load('heso-fast'), seen = load('heso-seen') || {}, fresh = [], rec = load('heso-rec') || { n: 0, w: 0 };
   const sleep = ms => new Promise(r => setTimeout(r, fast ? ms * .5 : ms));
 
   // ---- 盤 ----
-  const C = 200, R = 122, at = (cell, r = R) => { const a = (90 + cell * 22.5) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)] };
+  const C = 200, R = 122, at = (cell, r = R) => { const a = (90 + (cell - ME * 4) * 22.5) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)] };
   const SPOT = [[200, 364], [36, 200], [200, 40], [364, 200]], TAG = [[272, 380], [36, 262], [272, 26], [364, 262]];
   const tr = (x, y, k = 1) => `translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}`;
   function drawBoard() {
@@ -22,11 +23,11 @@
     $('cells').innerHTML = Array.from({ length: Game.CELLS }, (_, i) => {
       const [x, y] = at(i), p = Game.owner(i);
       if (p >= 0) return `<g transform="${tr(x, y)}"><circle r="17" fill="${p === ME ? '#e0452b' : INK}" stroke="#fff" stroke-width="3"/>${Art.boltIcon('#f6b81a')}</g>`;
-      return `<g transform="${tr(x, y)}"><circle r="11.500" fill="#fff6da" stroke="${INK}" stroke-width="1.800"/><path d="M-3-5 4 0-3 5" fill="none" stroke="#b8925a" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${180 + i * 22.5 + (view.dir < 0 ? 180 : 0)})"/></g>`;
+      return `<g transform="${tr(x, y)}"><circle r="11.500" fill="#fff6da" stroke="${INK}" stroke-width="1.800"/><path d="M-3-5 4 0-3 5" fill="none" stroke="#b8925a" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${180 + (i - ME * 4) * 22.5 + (view.dir < 0 ? 180 : 0)})"/></g>`;
     }).join('');
   }
   function who(p, mood = view.mood[p]) {
-    const [x, y] = SPOT[p], [tx, ty] = TAG[p], n = view.n[p], now = view.turn === p;
+    const [x, y] = SPOT[rel(p)], [tx, ty] = TAG[rel(p)], n = view.n[p], now = view.turn === p;
     $('w' + p).innerHTML = `<g transform="${tr(x, y)}"><ellipse cy="33" rx="28" ry="6" fill="${INK}" opacity=".25"/><g class="${now ? 'now' : ''}"><g id="a${p}"><g transform="translate(-34 -42) scale(.85)">${Art.animal(WHO[p], mood)}</g></g></g>${view.shield[p] ? `<g transform="${tr(-31, -18, 1.1)}">${Art.teru}</g>` : ''}</g>
     <g transform="${tr(tx, ty)}"><rect x="-36" y="-16" width="72" height="34" rx="9" fill="${now ? '#fff' : '#fff6da'}" stroke="${INK}" stroke-width="${now ? 3 : 1.6}"/><text class="nm" x="-30" y="6" ${nm(p).length > 2 ? 'textLength="37" lengthAdjust="spacingAndGlyphs"' : ''}>${nm(p)}</text><rect x="11" y="-11" width="20" height="24" rx="4" fill="${n === 1 ? '#e0452b' : INK}"/><text class="ct2" x="21" y="6">${n}</text></g>`;
   }
@@ -88,7 +89,7 @@
   }
   const play = (c, color) => go({ t: 'play', id: c.id, color });
   function draw() { if (busy || !s || s.turn !== ME || s.drew !== null) return; Snd.unlock(); go({ t: 'draw' }) }
-  async function go(a) { if (busy) return; busy = true; sel = null; acts(); ghost(); $('deckb').classList.remove('hot'); const g = gen; await show(Game.act(s, a), g); if (g === gen) loop(g) }
+  async function go(a) { if (busy) return; busy = true; sel = null; acts(); ghost(); $('deckb').classList.remove('hot'); if (T) { hand(); return T.send(a) } const g = gen; await show(Game.act(s, a), g); if (g === gen) loop(g) }
 
   // ---- 進行 ----
   async function loop(g) {
@@ -111,13 +112,16 @@
       if (e.t === 'block') { view.shield[e.p] = false; Snd.play('block'); who(e.p, 'joy'); bubble(e.p, 'セーフ！'); say(`てるてる坊主が${nm(e.p)}を守った！`); await sleep(1100); who(e.p) }
       if (e.t === 'reverse') { view.dir = e.dir; Snd.play('turn'); cells(); say('つむじ風！ 順番と雲の向きがぎゃくになった'); await sleep(900) }
       if (e.t === 'shield') { view.shield[e.p] = true; Snd.play('teru'); who(e.p, 'joy'); say(`${nm(e.p)}の家に、てるてる坊主がついた`); await sleep(900); who(e.p) }
-      if (e.t === 'last') await last(e.p, g);
+      if (e.t === 'last') { if (T) { say(`${nm(e.p)}がのこり1枚！`); await sleep(300) } else await last(e.p, g) }
+      if (e.t === 'hid') { hidden(e.p); await sleep(900) }
+      if (e.t === 'forgot') { say(`${nm(e.p)}がヘソをかくし忘れてる！`); await sleep(250) }
+      if (e.t === 'caught') { say(e.by == null ? `${nm(e.p)}はヘソをかくし忘れた！` : `${nm(e.by)}が見つけた！`); await sleep(900); await zap(e, g) }
       $('pile').textContent = 'やま' + s.pile.length;
     }
   }
   async function gain(p, cards) { for (const c of cards) { view.n[p]++; if (p === ME) { view.hand.push(c); fresh.push(c.id) } Snd.play('draw'); who(p); if (p === ME) hand(); await sleep(170) } }
   async function zap(e, g) {
-    const [x, y] = at(view.cloud), [tx, ty] = SPOT[e.p], mx = (x + tx) / 2, my = (y + ty) / 2;
+    const [x, y] = at(view.cloud), [tx, ty] = SPOT[rel(e.p)], mx = (x + tx) / 2, my = (y + ty) / 2;
     $('fx').innerHTML = `<g class="fade"><circle cx="200" cy="198" r="163" fill="#fff" opacity=".45"/><path d="M${x} ${y}L${mx + 13} ${my - 9}L${mx - 11} ${my + 7}L${tx} ${ty}" fill="none" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/><path d="M${x} ${y}L${mx + 13} ${my - 9}L${mx - 11} ${my + 7}L${tx} ${ty}" fill="none" stroke="#ffe14d" stroke-width="7" stroke-linejoin="round"/></g>`;
     Snd.play('zap'); who(e.p, 'zap'); $('a' + e.p).classList.add('shake'); say(`ドッカーン！ ${nm(e.p)}に落ちた。カード+${e.cards.length}枚`); await sleep(750); if (g !== gen) return;
     $('fx').innerHTML = ''; view.mood[e.p] = 'zap'; await gain(e.p, e.cards); await sleep(450); view.mood[e.p] = ''; who(e.p);
@@ -126,7 +130,7 @@
     Snd.play('dice'); say('サイコロをふるよ…'); const f = $('fx'); for (let i = 0; i < 9; i++) { f.innerHTML = `<g transform="translate(200 ${200 - Math.abs(4 - i) * -5}) rotate(${i * 47})">${Art.die(1 + Math.floor(Math.random() * 6), 72)}</g>`; await sleep(75) }
     f.innerHTML = `<g transform="translate(200 200)">${Art.die(n, 84)}</g>`; say(`${n}が出た！ 雲が${n}マス進む`); await sleep(800); f.innerHTML = '';
   }
-  function bubble(p, t) { const [x, y] = SPOT[p], by = p === 2 ? y + 62 : y - 58, bx = Math.min(330, Math.max(70, x)), w = t.length * 15 + 22; $('fx').innerHTML = `<g class="fade" style="animation-duration:${fast ? .7 : 1.300}s"><rect x="${bx - w / 2}" y="${by - 17}" width="${w}" height="34" rx="15" fill="#fff" stroke="${INK}" stroke-width="2.500"/><text class="bub" x="${bx}" y="${by + 6}">${t}</text></g>` }
+  function bubble(p, t) { const [x, y] = SPOT[rel(p)], by = rel(p) === 2 ? y + 62 : y - 58, bx = Math.min(330, Math.max(70, x)), w = t.length * 15 + 22; $('fx').innerHTML = `<g class="fade" style="animation-duration:${fast ? .7 : 1.300}s"><rect x="${bx - w / 2}" y="${by - 17}" width="${w}" height="34" rx="15" fill="#fff" stroke="${INK}" stroke-width="2.500"/><text class="bub" x="${bx}" y="${by + 6}">${t}</text></g>` }
 
   // 残り1枚: きみはボタンで隠す。相手はたまに忘れるので指摘できる。
   function press(html, ms, sound) {
@@ -151,11 +155,42 @@
   function hidden(p) { view.mood[p] = 'hide'; who(p); Snd.play('hide'); bubble(p, 'ヘソかくした！'); say(`${nm(p)}はのこり1枚！`); setTimeout(() => { if (view.mood[p] === 'hide' && view.n[p] !== 1) { view.mood[p] = ''; who(p) } }, 1500) }
 
   function finish() {
-    const w = s.winner; busy = true; store('heso-save', null); rec.n++; if (w === ME) rec.w++; store('heso-rec', rec); view.mood = view.mood.map((_, p) => p === w ? 'joy' : ''); view.turn = w; [0, 1, 2, 3].forEach(p => who(p)); Snd.play(w === ME ? 'win' : 'lose');
+    const w = s.winner; busy = true; if (!T) store('heso-save', null); rec.n++; if (w === ME) rec.w++; store('heso-rec', rec); view.mood = view.mood.map((_, p) => p === w ? 'joy' : ''); view.turn = w; [0, 1, 2, 3].forEach(p => who(p)); Snd.play(w === ME ? 'win' : 'lose');
     const r = [0, 1, 2, 3].sort((a, b) => s.hands[a].length - s.hands[b].length);
-    $('end').innerHTML = `<h2>${w === ME ? 'きみの勝ち！' : nm(w) + 'の勝ち'}</h2><ol id="rank">${r.map(p => `<li><svg viewBox="0 -8 80 100" aria-hidden="true">${Art.animal(WHO[p], p === w ? 'joy' : '')}</svg><span style="text-align:left">${nm(p)}</span><span>${p === w ? 'あがり' : 'のこり' + s.hands[p].length + '枚'}</span></li>`).join('')}</ol><p>これまで ${rec.n}回中 ${rec.w}回 勝ち</p><div class="row"><button class="btn go" id="again">もう1回</button><button class="btn" id="home">タイトルへ</button></div>`;
-    $('again').onclick = () => { $('end').close(); begin() }; $('home').onclick = () => { $('end').close(); title() };
+    $('end').innerHTML = `<h2>${w === ME ? 'きみの勝ち！' : nm(w) + 'の勝ち'}</h2><ol id="rank">${r.map(p => `<li><svg viewBox="0 -8 80 100" aria-hidden="true">${Art.animal(WHO[p], p === w ? 'joy' : '')}</svg><span style="text-align:left">${nm(p)}</span><span>${p === w ? 'あがり' : 'のこり' + s.hands[p].length + '枚'}</span></li>`).join('')}</ol><p>これまで ${rec.n}回中 ${rec.w}回 勝ち</p>${T && !RM.host ? '<p>次は部屋を作った人がえらぶよ</p>' : ''}<div class="row">${T && !RM.host ? '' : '<button class="btn go" id="again">もう1回</button>'}<button class="btn" id="home">${!T ? 'タイトルへ' : RM.host ? 'ほかのゲーム' : '部屋にもどる'}</button></div>`;
+    if ($('again')) $('again').onclick = () => { if (T) return RM.again(); $('end').close(); begin() }; $('home').onclick = () => { if (T) return RM.exit(); $('end').close(); title() };
     const g = gen; setTimeout(() => { if (g === gen) $('end').showModal() }, 1100);
+  }
+
+  // ---- 友だちの部屋 ----
+  const blank = () => ({ id: -1, c: null, k: 'niji' });
+  const RULE = {
+    create: () => ({ ...Game.start(), call: null }), over: s => s.winner >= 0,
+    waiting: s => s.winner >= 0 ? [] : !s.call ? [s.turn] : s.call.k === 'hide' ? [s.call.p] : s.call.w,
+    limit: s => s.call ? 6000 : 45000,
+    // 残り1枚になったら、先に本人の「ヘソかくせ！」。人が忘れたらそのまま+2枚、コンピューターが忘れたら早い者勝ちで見つける
+    apply(s, p, a, x) {
+      const c = s.call;
+      if (!c) { if (!['play', 'draw', 'pass'].includes(a.t)) return null; const ev = Game.act(s, a); if (!ev.length) return null; const l = ev.find(e => e.t === 'last'); if (l && s.hands[l.p].length === 1) s.call = { k: 'hide', p: l.p }; return ev }
+      const hide = () => { Game.hide(s, c.p); s.call = null; return [{ t: 'hid', p: c.p }] }, got = by => { s.call = null; return Game.caught(s, c.p).map(e => ({ ...e, by })) };
+      if (c.k === 'hide') { if (a.t === 'hide') return hide(); if (a.t !== 'miss') return null; if (!x.auto) return got(null); if (!x.live.length) return hide(); s.call = { k: 'catch', p: c.p, w: x.live.filter(h => h !== c.p) }; return s.call.w.length ? [{ t: 'forgot', p: c.p }] : hide() }
+      if (a.t === 'catch') return got(p); if (a.t !== 'pass') return null; c.w = c.w.filter(h => h !== p); return c.w.length ? [] : hide();
+    },
+    cpu: (s, p, late) => !s.call ? Game.think(s, Math.random, .8) : s.call.k === 'catch' ? { t: 'pass' } : { t: late || Math.random() < .3 ? 'miss' : 'hide' },
+    mask(s, p) { s.pile = s.pile.map(blank); s.trash = []; s.hands = s.hands.map((h, q) => q === p ? h : h.map(blank)); if (s.turn !== p && s.drew !== null) s.drew = -1; return s },
+    maskEv(e, p) { if (e.cards && e.p !== p) e.cards = e.cards.map(blank); return e }
+  };
+  async function online() {
+    T = HUB.table(RM, RULE); ME = T.me; $('title').hidden = true; $('game').hidden = false; const g = ++gen; let k = 0;
+    for (; ;) {
+      const m = await T.next(), my = ++k, first = !view, look = () => { sync(); s.hands.forEach((h, p) => { if (h.length === 1 && s.safe[p]) view.mood[p] = 'hide' }) }; s = m.S; busy = true; sel = null; $('call').hidden = true; acts();
+      if (m.jump || first) { look(); drawBoard(); all(); if (first) { Snd.play('deal'); say(`${nm(s.turn)}からスタート。先の人は手札が1枚多いよ`); await sleep(1300) } } else { ghost(); await show(m.ev, g); look(); all() }
+      if (s.winner >= 0) return finish(); if (!T.idle()) continue;
+      const c = s.call, answer = (a, b) => ok => my === k && T.send({ t: ok ? a : b });
+      if (c && c.k === 'hide') { if (c.p === ME) { say('のこり1枚！ 急いでヘソをかくして！'); press(`${pic(ME)}<span class="big">ヘソかくせ！</span><span>おして！</span>`, 4500, 'alarm').then(answer('hide', 'miss')) } else say(`${nm(c.p)}はヘソをかくすかな…`) }
+      else if (c) { if (c.w.includes(ME)) press(`${pic(c.p)}<span class="big">ヘソ見えてる！</span><span>早くおすと ${nm(c.p)} +2枚</span>`, 3200, 'alarm').then(answer('catch', 'pass')) }
+      else if (s.turn === ME) { Snd.play('mine'); mine() } else say(`${nm(s.turn)}の番`);
+    }
   }
 
   // ---- 開始・保存 ----
@@ -179,7 +214,7 @@
   for (const b of [$('lv0'), $('lv1')]) b.onclick = () => { skill = +b.dataset.lv; store('heso-lv', skill); Snd.unlock(); Snd.play('tap'); title() };
   $('go').onclick = () => { Snd.unlock(); begin() }; $('cont').onclick = () => { Snd.unlock(); const x = load('heso-save'); if (x) begin(x) };
   const lab = () => { $('snd').textContent = Snd.on ? '音あり' : '音なし'; $('snd').setAttribute('aria-pressed', Snd.on); $('spd').textContent = fast ? 'はやい' : 'ふつう'; $('spd').setAttribute('aria-label', '進む速さ: ' + $('spd').textContent) };
-  $('snd').onclick = () => { Snd.toggle(); lab() }; $('spd').onclick = () => { fast = !fast; store('heso-fast', fast); lab() }; lab(); title();
+  $('snd').onclick = () => { Snd.toggle(); lab() }; $('spd').onclick = () => { fast = !fast; store('heso-fast', fast); lab() }; lab(); if (RM) online(); else title();
   addEventListener('resize', () => { if (view && !$('game').hidden) hand() });
   // ページが新しい版に入れかわっても続きから
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ s: !$('game').hidden && s && s.winner < 0 ? load('heso-save') || s : null })); const boot = d => { if (d?.s) begin(d.s) }; hot?.ready ? hot.ready(boot) : boot(hot?.data);

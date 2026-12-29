@@ -1,5 +1,6 @@
 // 画面と進行。Game(ルール)が返す「起きたこと」を順番に演出する。
 {
+  const HUB = (() => { try { return window.parent !== window && window.parent.Hiroba || null } catch { return null } })(), RM = HUB && HUB.enter(window); let T = null; // T=友だちの部屋の卓
   const G = Game, $ = s => document.querySelector(s), { use, face } = Art, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   $('#defs').innerHTML = Art.defs;
   const COL = { b: 'var(--b)', g: 'var(--g)', r: 'var(--r)', p: 'var(--p)', l: '#b5601a' }, KIND = { b: 'だれの番でも', g: '自分の番だけ', r: 'ほかの人の番', p: '自分の番だけ', l: '名所' };
@@ -7,8 +8,8 @@
   const mem = { get(k) { try { return JSON.parse(localStorage.getItem('yukemuri-' + k)) } catch { return null } }, set(k, v) { try { localStorage.setItem('yukemuri-' + k, JSON.stringify(v)) } catch { } } };
   let S = null, shown = [], view = 0, sel = null, answer = null, game = 0, fast = !!mem.get('fast'), cfg = mem.get('cfg') || { n: 3, h: 1 };
   const wait = ms => { const id = game; return new Promise(r => setTimeout(() => { if (id === game) r() }, ms * (fast ? .45 : 1))) };
-  const humans = () => S.p.filter(p => !p.cpu).length;
-  const name = q => S.p[q].cpu || humans() > 1 ? S.p[q].name : 'あなた';
+  const humans = () => T ? 1 : S.p.filter(p => !p.cpu).length;
+  const name = q => T ? q === T.me ? 'あなた' : S.p[q].name : S.p[q].cpu || humans() > 1 ? S.p[q].name : 'あなた';
   const coin = use('coin');
 
   function desc(i, p) {
@@ -127,6 +128,22 @@
     S = G.create(order.slice(0, n).map((f, i) => ({ f, name: NAMES[f], cpu: i >= h, plan: 1 + (i + plan) % 2 })), Math.floor(Math.random() * n)); loop();
   }
 
+  // ---- 友だちの部屋 ----
+  const RULE = {
+    create(seats) { const free = NAMES.map((_, f) => f).slice(seats.filter(s => !s.cpu).length), pl = Math.floor(Math.random() * 2); return G.create(seats.map((s, i) => { const f = s.cpu ? free.shift() : i; return { f, name: s.cpu ? NAMES[f] : s.name, cpu: s.cpu, plan: 1 + (i + pl) % 2 } }), Math.floor(Math.random() * seats.length)) },
+    waiting: s => s.phase === 'over' ? [] : [s.turn], over: s => s.phase === 'over', limit: () => 60000,
+    apply(s, p, a) { const ev = G.act(s, a); return ev.length ? ev : null }, cpu: s => G.think(s, Math.random, { plan: s.p[s.turn].plan, noise: .6 })
+  };
+  async function online() {
+    T = HUB.table(RM, RULE); view = T.me; const id = ++game; $('#ov').hidden = true; let k = 0;
+    for (; ;) {
+      const m = await T.next(), my = ++k, first = !S; answer = null; S = m.S; if (first || m.jump) shown = S.p.map(p => p.coins);
+      if (first || m.jump) { still(S.dice); draw(); panel(); if (first && !S.count) { Snd.play('mark'); await banner(`${name(S.turn)}からスタート!`, 1300) } } else { draw(); if (!sel) panel(); await show(m.ev) }
+      shown = S.p.map(p => p.coins); draw(); if (S.phase === 'over') return end(); if (!T.idle()) continue;
+      if (S.turn === T.me) ask().then(a => my === k && (panel(), T.send(a))); else if (!sel) panel();
+    }
+  }
+
   // ---- 表紙・遊び方・結果 ----
   const scene = () => `<div class="pic"><svg style="inset:0;width:100%;height:100%" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M-20 150L70 40L150 130L240 20L420 160V200H-20z" fill="#a9ded8"/><path d="M70 40l-22 27q12 -5 18 3q9 -8 20 1q6 -5 9 -3zM240 20l-30 37q14 -5 24 4q12 -9 24 2q9 -7 14 -3z" fill="#fff"/><path d="M-20 160q110 -50 210 -14t230 -8v70H-20z" fill="#fff"/><path d="M-20 178q120 -26 220 -4t220 -6v40H-20z" fill="#35c0b6"/><path d="M-20 178q120 -26 220 -4t220 -6v5q-120 -4 -220 7t-220 4z" fill="#bff5ec"/>${[['l3', 160, 52, 100], ['l2', 268, 66, 76], ['b11', 78, 82, 82], ['b3', 14, 106, 62], ['l1', 336, 98, 62], ['l0', 226, 122, 80], ['b2', 132, 122, 52]].map(([i, x, y, w]) => `<use href="#${i}" x="${x}" y="${y}" width="${w}" height="${w * .867}"/>`).join('')}<use href="#f0" x="60" y="140" width="44" height="44"/><use href="#f2" x="112" y="146" width="38" height="38"/><use href="#f1" x="308" y="140" width="42" height="42"/><use href="#f3" x="182" y="146" width="36" height="36"/><path d="M50 184q60 -8 180 0t140 -4v24H50z" fill="#35c0b6"/></svg></div>`;
   const how = `<div class="card"><h2>遊び方</h2><div class="how"><div><span class="die">${face(4)}</span><p><b>サイコロを振る。</b>出た目と同じ番号のお店からコインが入る</p></div><div>${use('b2')}<p><b>お店を1つ建てる。</b>番号がふえるほど当たりやすい。同じお店は2軒まで</p></div><div>${use('l3')}<p><b>名所を4つ建てたら勝ち。</b>建てるたびに特別な力がつく</p></div></div></div>`;
@@ -139,17 +156,18 @@
     o.innerHTML = `<div class="in"><button class="btn y" data-o="close">ゲームにもどる</button>${how}<div class="card list"><h2>名所</h2>${G.L.map((l, i) => row('l' + i, l.c, '名所', l.n, LD[i], 'l')).join('')}</div><div class="card list"><h2>お店</h2>${G.B.slice(1).map((b, i) => row('b' + (i + 1), b.c, i + 1, b.n, desc(i + 1), b.k)).join('')}</div><div class="card"><h2>こまかいルール</h2><p style="font-size:15px">最初はみかん畑とまんじゅう屋が1軒ずつ。自分の番でお金がまったく動かなかったら、湯銭を1枚ひろえます。先に始める人が得をしないように、だれかが名所を4つそろえても、その周の最後の人まで番が回ります。2人以上そろったら、コインが多い人の勝ち。あとの番の人ほど、最初のコインが少し多めです。</p></div><button class="btn y" data-o="close">ゲームにもどる</button></div>`;
   }
   function end() {
-    const me = S.p.findIndex(p => !p.cpu), w = S.win, won = humans() > 1 || w.includes(me), o = $('#ov'), names = w.map(name).join('と'); o.hidden = false; o.scrollTop = 0; Snd.play(won ? 'win' : 'lose');
+    const me = T ? T.me : S.p.findIndex(p => !p.cpu), w = S.win, won = humans() > 1 || w.includes(me), o = $('#ov'), names = w.map(name).join('と'); o.hidden = false; o.scrollTop = 0; Snd.play(won ? 'win' : 'lose');
     const ord = S.p.map((p, q) => q).sort((a, b) => w.includes(b) - w.includes(a) || S.p[b].l.filter(Boolean).length - S.p[a].l.filter(Boolean).length || S.p[b].coins - S.p[a].coins);
-    o.innerHTML = `<div class="in"><h1>${w.length > 1 ? names + 'の引き分け!' : names + 'の勝ち!'}</h1>${scene()}<div class="card"><h2>${S.round}周で決着</h2>${ord.map(q => `<div class="res ${w.includes(q) ? 'w' : ''}">${use('f' + S.p[q].f)}<b>${name(q)}</b><span>${S.p[q].l.map((x, i) => use('l' + i, x ? '' : 'no')).join('')}</span><div class="cash">${coin}${S.p[q].coins}</div></div>`).join('')}</div><button class="btn y" data-o="start" style="min-height:62px;font-size:22px">もう1回遊ぶ</button><button class="btn" data-o="title">人数を変える</button></div>`;
+    o.innerHTML = `<div class="in"><h1>${w.length > 1 ? names + 'の引き分け!' : names + 'の勝ち!'}</h1>${scene()}<div class="card"><h2>${S.round}周で決着</h2>${ord.map(q => `<div class="res ${w.includes(q) ? 'w' : ''}">${use('f' + S.p[q].f)}<b>${name(q)}</b><span>${S.p[q].l.map((x, i) => use('l' + i, x ? '' : 'no')).join('')}</span><div class="cash">${coin}${S.p[q].coins}</div></div>`).join('')}</div>${T && !RM.host ? '<p style="text-align:center">次は部屋を作った人がえらぶよ</p>' : '<button class="btn y" data-o="start" style="min-height:62px;font-size:22px">もう1回遊ぶ</button>'}<button class="btn" data-o="title">${!T ? '人数を変える' : RM.host ? 'ほかのゲーム' : '部屋にもどる'}</button></div>`;
     if (won) for (let i = 0; i < 6; i++)setTimeout(() => { if (!o.hidden) sparks(innerWidth * (.15 + Math.random() * .7), innerHeight * (.15 + Math.random() * .4)) }, i * 500);
   }
   $('#ov').onclick = e => {
     const c = e.target.closest('[data-c]'), o = e.target.closest('[data-o]')?.dataset.o; Snd.unlock();
     if (c) { cfg[c.dataset.c] = +c.dataset.v; cfg.h = Math.min(cfg.h, cfg.n); mem.set('cfg', cfg); Snd.play('tap'); const y = $('#ov').scrollTop; title(); $('#ov').scrollTop = y }
+    if (T && o === 'start') return RM.again(); if (T && o === 'title') return RM.exit();
     if (o === 'start') start(); if (o === 'title') title(); if (o === 'close') { Snd.play('tap'); $('#ov').hidden = true } if (o === 'load') { S = mem.get('save'); view = Math.max(0, S.p[S.turn].cpu ? S.p.findIndex(p => !p.cpu) : S.turn); loop() }
   };
-  $('#help').onclick = help; $('#quit').onclick = title;
+  $('#help').onclick = help; $('#quit').onclick = () => T ? RM.exit() : title();
   $('#snd').onclick = () => { Snd.toggle(); draw() }; $('#fast').onclick = () => { fast = !fast; mem.set('fast', fast); draw() };
-  title();
+  if (RM) online(); else title();
 }

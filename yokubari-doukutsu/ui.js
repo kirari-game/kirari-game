@@ -1,5 +1,6 @@
 // 画面。ルールは game.js、絵は art.js、音は sound.js。
 {
+  const HUB = (() => { try { return window.parent !== window && window.parent.Hiroba || null } catch { return null } })(), RM = HUB && HUB.enter(window); let ME = 0, T = null, evs = []; // T=友だちの部屋の卓、ME=自分の席
   const $ = id => document.getElementById(id), { S, gem, meeple, face, svg, at, K, st } = Art, HOT = window.claude?.hot;
   const WHO = [{ n: 'あなた', c: '#e2402c' }, { n: 'ビビル', c: '#3f8fe0', m: 'chicken' }, { n: 'ガメツ', c: '#9a4fc4', m: 'greedy' }, { n: 'ヌケル', c: '#3f9b4b', m: 'sneaky' }, { n: 'フツー', c: '#d98a1c', m: 'normal' }, { n: 'マアマ', c: '#8a6a5a', m: 'normal' }];
   const MN = { slime: 'スライム', bat: 'コウモリ', ghost: 'おばけ', mimic: 'ニセ宝箱', dragon: 'ドラゴン' };
@@ -71,15 +72,15 @@
   }
   const flow = f => (...a) => f(...a).catch(e => { if (e !== 'stop') console.error(e) });
   const explore = flow(async () => {
-    Game.startRound(g); plans = ppl.map(p => p.m && Game.makePlan(p.m)); fast = 1; tag = []; stage = '';
+    if (T) g = (await pull('round')).g; else { Game.startRound(g); plans = ppl.map(p => p.m && Game.makePlan(p.m)) } fast = 1; tag = []; stage = '';
     tiles(''); pieces(-1); fit(); look(-1); bars(); acts([]); Snd.play('start');
     say(`${g.round === Game.ROUNDS ? '最後' : `${g.round}回目`}の探検だ！`, g.round === 1 ? 'みんなで洞くつに入るよ' : g.round === Game.ROUNDS ? 'これで勝負が決まるよ' : `王冠は、いま${g.crownStock}個かくれているよ`);
     await wait(1500); await step();
   });
   async function step() {
-    const k = g.path.length, before = g.bag.slice(); tag = []; acts([]); look(k); bars();
+    const fl = T && await pull('flip'), k = g.path.length, before = g.bag.slice(); tag = []; acts([]); look(k); bars();
     ppl.forEach((_, i) => g.inside[i] && put(i, k, 'hop')); Snd.play('step'); await wait(430);
-    const m = Game.count(g), c = Game.flip(g); Snd.play('flip'); tiles('new' + (c.bust ? ' bad' : '')); await wait(420);
+    const m = Game.count(g), c = T ? fl.c : Game.flip(g); if (T) g = fl.g; Snd.play('flip'); tiles('new' + (c.bust ? ' bad' : '')); await wait(420);
     if (c.bust) return bust(c, before);
     if (c.t === 'gem') {
       Snd.play('gem', c.v); throwGems(c, k); bars(ppl.map((_, i) => i).filter(i => g.inside[i] && c.each));
@@ -87,26 +88,30 @@
       say(`宝石が${c.v}個！`, m === 1 ? 'ひとりじめ！' : c.each ? `${m}人で${c.each}個ずつ。${l}` : `${m}人では分けられない。${c.v}個とも道に残るよ`);
     } else if (c.t === 'crown') { Snd.play('crown'); bars(); say('王冠を見つけた！', once('cr', '1人だけで帰ったときに、10点でもらえるよ', '1人だけで帰れば10点')) }
     else { Snd.play('mon'); bars(); say(`${MN[c.k]}が出た！`, once('mo', `1回目はセーフ。もう1回${MN[c.k]}が出たら全滅だよ`, `次に${MN[c.k]}が出たら全滅`)) }
-    if (g.inside[0]) return choose(); 
-    watch(); await wait(1500); await reveal(false);
+    return after();
+  }
+  async function after() {
+    if (g.inside[ME]) { choose(); return T && reveal() }
+    watch(); if (T) tag = ppl.map((_, i) => g.inside[i] ? ['？', 'q'] : 0); bars(); if (!T) await wait(1500); await reveal(false);
   }
   function choose() {
-    stage = 'choose'; tag = ppl.map((_, i) => i && g.inside[i] ? ['？', 'q'] : 0); bars();
-    const b = g.bag[0], l = Game.leftover(g), cr = Game.crownsOut(g) * Game.CROWN;
+    stage = 'choose'; tag = ppl.map((_, i) => i !== ME && g.inside[i] ? ['？', 'q'] : 0); bars();
+    const b = g.bag[ME], l = Game.leftover(g), cr = Game.crownsOut(g) * Game.CROWN;
     acts([['帰る', !b && !(l + cr) ? 'まだ何も持ってない' : `袋の${b}個` + (l + cr ? ` ＋最大${l + cr}` : ' を守る'), 'home', () => pick(false)], ['進む', `次で全滅 ${pct()}%`, 'go', () => pick(true)]]);
   }
-  const pick = flow(async go => { if (stage !== 'choose') return; stage = ''; acts([]); await reveal(go) });
+  const pick = flow(async go => { if (stage !== 'choose') return; stage = ''; acts([]); if (T) { say(go ? '進む！' : '帰る！', 'みんながえらぶのを待っているよ'); return T.send({ t: 'pick', go }) } await reveal(go) });
   function watch() { acts(fast < 1 ? [] : [['早送り', '', 'yy', () => { fast = .3; acts([]) }]]) }
   async function reveal(mine) {
-    const k = g.path.length - 1, go = ppl.map((p, i) => g.inside[i] && (p.m ? Game.decide(g, i, plans[i]) : mine)), was = g.inside.slice();
+    const rv = T && await pull('reveal'); if (T) { stage = ''; acts([]) }
+    const k = g.path.length - 1, go = T ? rv.go : ppl.map((p, i) => g.inside[i] && (p.m ? Game.decide(g, i, plans[i]) : mine)), was = g.inside.slice();
     say('いっせいに…'); Snd.play('drum'); await wait(560);
     tag = go.map((x, i) => was[i] ? (x ? ['進む', ''] : ['帰る', 'h']) : 0); bars();
-    const r = Game.resolve(g, go), o = r.out;
+    const r = T ? rv.r : Game.resolve(g, go), o = r.out; if (T) g = rv.g;
     if (!o.length) { say(Game.count(g) > 1 ? '全員、進む！' : 'まだ進む！'); await wait(750); return step() }
     Snd.play('leave');
-    const me = o.includes(0), who = o.length > 2 ? `${o.length}人` : o.map(i => ppl[i].n).join('と');
+    const me = o.includes(ME), who = o.length > 2 ? `${o.length}人` : o.map(i => ppl[i].n).join('と');
     const parts = [r.share ? `残っていた${r.share}個` : '', r.crowns ? `王冠${r.crowns}個` : ''].filter(Boolean).join('と');
-    say(`${who}が帰った！`, me ? `宝箱に +${r.got[0]}${parts ? `。帰り道で${parts}も拾った` : '。もう落とさないよ'}` : parts ? `帰り道で${o.length > 1 ? '1人' : ''}${parts}を拾ったよ` : '');
+    say(`${who}が帰った！`, me ? `宝箱に +${r.got[ME]}${parts ? `。帰り道で${parts}も拾った` : '。もう落とさないよ'}` : parts ? `帰り道で${o.length > 1 ? '1人' : ''}${parts}を拾ったよ` : '');
     tiles(''); await Promise.all(o.map(async (i, j) => { await wait(j * 90); await goHome(i, k) }));
     Snd.play('cash'); bars(o); await wait(me ? 1500 : 1100);
     if (g.live) return step();
@@ -114,22 +119,56 @@
   }
   async function bust(c, before) {
     tag = []; Snd.play('bust'); const d = document.createElement('div'); d.id = 'boss'; d.innerHTML = svg(c.k) + '<span class="big">全滅！</span>'; $('view').append(d); if (!still) $('view').classList.add('shake');
-    bars(); say(`${MN[c.k]}が2回目！`, before[0] ? `あなたは袋の${before[0]}個を全部落とした…` : c.who[0] ? '袋はからっぽだったから、損はなし' : 'あなたは先に帰ってセーフ！'); acts([]);
+    bars(); say(`${MN[c.k]}が2回目！`, before[ME] ? `あなたは袋の${before[ME]}個を全部落とした…` : c.who[ME] ? '袋はからっぽだったから、損はなし' : 'あなたは先に帰ってセーフ！'); acts([]);
     const r = run; await new Promise(ok => setTimeout(ok, 1500)); d.remove(); $('view').classList.remove('shake'); if (r !== run) throw 'stop';
     ppl.forEach((_, i) => put(i, -1)); look(-1);
-    finish(`${MN[c.k]}で全滅！`, `${before[0] ? `袋の${before[0]}個を落とした。` : ''}${MN[c.k]}のタイルが1枚へって、次から少し出にくくなるよ`);
+    finish(`${MN[c.k]}で全滅！`, `${before[ME] ? `袋の${before[ME]}個を落とした。` : ''}${MN[c.k]}のタイルが1枚へって、次から少し出にくくなるよ`);
   }
   function finish(a, b) {
     stage = 'end'; tag = []; fast = 1; bars(); look(-1); const t = Math.max(...g.chest), L = ppl.filter((_, i) => g.chest[i] === t).map(p => p.n);
-    say(a, b || (t ? `いまの1位は${L.join('と')}、${t}点` : 'まだ全員0点だよ')); acts([g.over ? ['結果を見る', '', 'yy', result] : [`${g.round + 1}回目の探検へ`, '', 'yy', () => stage === 'end' && explore()]]);
+    say(a, b || (t ? `いまの1位は${L.join('と')}、${t}点` : 'まだ全員0点だよ')); acts([g.over ? ['結果を見る', '', 'yy', result] : [`${g.round + 1}回目の探検へ`, '', 'yy', () => { if (stage !== 'end') return; if (!T) return explore(); acts([]); say('みんなを待っているよ…'); T.send({ t: 'ready' }) }]]); if (T && !g.over) return explore();
   }
   function result() {
     stage = 'over'; Snd.heat(0); const v = Game.winners(g), r = Game.ranking(g), top = Math.max(1, g.chest[r[0]]);
-    $('et').textContent = v.includes(0) ? v.length > 1 ? '同点で優勝！' : 'あなたの優勝！' : `${v.map(i => ppl[i].n).join('と')}の優勝`;
+    $('et').textContent = v.includes(ME) ? v.length > 1 ? '同点で優勝！' : 'あなたの優勝！' : `${v.map(i => ppl[i].n).join('と')}の優勝`;
     $('pod').innerHTML = r.map(i => `<div style="--c:${ppl[i].c}">${face(ppl[i].c, ppl[i].w)}<p style="height:${14 + 46 * g.chest[i] / top}%">${g.chest[i]}</p></div>`).join('');
-    const d = g.chest[r[0]] - g.chest[0];
-    $('es').textContent = v.includes(0) ? `宝箱に${g.chest[0]}点。${g.crowns[0] ? `王冠は${g.crowns[0]}個取ったよ。` : ''}` : `あなたは${r.indexOf(0) + 1}位、${g.chest[0]}点。${d ? `1位まであと${d}点だったよ。` : '同点だけど、王冠の数で負けたよ。'}`;
-    $('end').hidden = false; Snd.play(v.includes(0) ? 'win' : 'lose');
+    const d = g.chest[r[0]] - g.chest[ME];
+    $('es').textContent = v.includes(ME) ? `宝箱に${g.chest[ME]}点。${g.crowns[ME] ? `王冠は${g.crowns[ME]}個取ったよ。` : ''}` : `あなたは${r.indexOf(ME) + 1}位、${g.chest[ME]}点。${d ? `1位まであと${d}点だったよ。` : '同点だけど、王冠の数で負けたよ。'}`;
+    $('end').hidden = false; Snd.play(v.includes(ME) ? 'win' : 'lose');
+    if (T) { $('menu').textContent = RM.host ? 'ほかのゲーム' : '部屋にもどる'; if (!RM.host) { $('again').hidden = true; $('es').textContent += '次は部屋を作った人がえらぶよ。' } }
+  }
+
+  // ---- 友だちの部屋 ----
+  // みんなの選択は親だけが預かって、全員そろったら結果(できごと)を配る。できごとには、その時点の状態 g を付ける
+  const RULE = (() => {
+    const cp = g => JSON.parse(JSON.stringify(g)), hide = g => ({ ...cp(g), deck: g.deck.map(() => 0) });
+    const flip = S => { const c = Game.flip(S.g); S.pick = {}; if (c.bust) S.ph = S.g.over ? 'over' : 'next'; else S.ph = 'pick'; return { t: 'flip', c: cp(c), g: hide(S.g) } };
+    const round = S => { Game.startRound(S.g); S.plans = S.mind.map(m => Game.makePlan(m)); const e = { t: 'round', g: hide(S.g) }; return [e, flip(S)] };
+    return {
+      create: seats => ({ g: Game.create(seats.length), mind: seats.map((s, i) => s.cpu ? WHO[i].m : 'normal'), hum: seats.map(s => !s.cpu), pick: {}, ph: 'start' }), open: round, over: S => S.ph === 'over',
+      waiting: S => S.ph === 'over' ? [] : S.mind.map((_, i) => i).filter(i => !(i in S.pick) && (S.ph === 'pick' ? S.g.inside[i] : S.hum[i])), limit: S => S.ph === 'pick' ? 30000 : 12000,
+      apply(S, p, a) {
+        if (a.t !== (S.ph === 'pick' ? 'pick' : 'ready')) return null; S.pick[p] = S.ph === 'pick' ? !!a.go : true;
+        if (this.waiting(S).length) return [{ t: 'picked', p }]; if (S.ph === 'next') return round(S);
+        const go = S.mind.map((_, i) => S.g.inside[i] && S.pick[i]), r = Game.resolve(S.g, go), e = { t: 'reveal', go, r, g: hide(S.g) }; if (S.g.live) return [e, flip(S)]; S.pick = {}; S.ph = S.g.over ? 'over' : 'next'; return [e];
+      },
+      cpu: (S, p) => S.ph === 'pick' ? { t: 'pick', go: Game.decide(S.g, p, S.plans[p]) } : { t: 'ready' },
+      mask(S, p) { S.g.deck = S.g.deck.map(() => 0); S.plans = []; for (const i in S.pick) if (+i !== p) S.pick[i] = true; return S }
+    };
+  })();
+  async function pull(t) { // 次のできごとを待つ。みんなの「えらんだ」はここで印だけ付ける
+    const r = run;
+    for (; ;) {
+      while (!evs.length) { const m = await T.next(); if (r !== run) return new Promise(() => { }); if (m.jump) { catchUp(m.S); return new Promise(() => { }) } evs.push(...m.ev) }
+      const e = evs.shift(); if (e.t === t) return e; if (e.t === 'picked' && g.live) { tag[e.p] = ['OK', 'q']; bars() }
+    }
+  }
+  const catchUp = flow(async S => { // つなぎ直したとき: 今の状態から続ける
+    run++; evs = []; g = S.g; fast = 1; tag = []; stage = ''; $('end').hidden = true; document.getElementById('boss')?.remove(); $('view').classList.remove('shake'); const k = g.path.length - 1; tiles(''); pieces(g.live ? k : -1); fit(); look(g.live ? k : -1); bars(); acts([]);
+    if (S.ph === 'over') return result(); if (S.ph === 'next') return finish('続きから', ''); say('続きから', g.inside[ME] ? '進む？ 帰る？' : ''); if (S.pick[ME] == null) return after(); await reveal();
+  });
+  function online() {
+    T = HUB.table(RM, RULE); ME = T.me; ppl = T.seats.map((s, w) => ({ ...WHO[w], w, n: w === ME ? 'あなた' : s.cpu ? WHO[w].n : s.name })); g = Game.create(ppl.length); $('start').hidden = true; pieces(-1); bars(); fit(); say('みんなの準備を待っているよ…'); explore();
   }
 
   // ---- 表紙・ボタン ----
@@ -139,8 +178,8 @@
   const num = () => $('num').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === size));
   $('num').onclick = e => { const n = +e.target.dataset.n; if (n) { size = n; num(); Snd.unlock(); Snd.play('tap') } };
   $('play').onclick = () => { Snd.unlock(); newGame(size) };
-  $('again').onclick = () => { Snd.unlock(); newGame(size) };
-  $('menu').onclick = () => { $('end').hidden = true; $('start').hidden = false; num() };
+  $('again').onclick = () => { if (T) return RM.again(); Snd.unlock(); newGame(size) };
+  $('menu').onclick = () => { if (T) return RM.exit(); $('end').hidden = true; $('start').hidden = false; num() };
   $('snd').onclick = () => { Snd.toggle(); spk() };
   $('hlp').onclick = () => $('help').hidden = false; $('hx').onclick = () => $('help').hidden = true;
   $('help').onclick = e => { if (e.target === $('help')) $('help').hidden = true };
@@ -148,11 +187,11 @@
   // ページが更新されても、選んでいる途中のゲームを続けられるようにする
   let kept = null;
   const boot = d => {
-    board(); spk(); viewer.observe($('view'));
+    board(); spk(); viewer.observe($('view')); if (RM) return online();
     if (d?.g?.n) { ({ g, ppl, plans, size, seen } = d); $('start').hidden = true; tiles(''); pieces(g.path.length - 1); fit(); look(g.path.length - 1); if (d.stage === 'choose') { say('続きから', '進む？ 帰る？'); choose() } else finish('続きから', '') }
     else { g = Game.create(4); ppl = WHO.slice(0, 4).map((p, w) => ({ ...p, w })); pieces(-1); bars(); fit() }
     num();
   };
   HOT?.snapshot(() => { if (stage === 'choose' || stage === 'end') kept = JSON.parse(JSON.stringify({ g, ppl, plans, size, seen, stage })); else if (stage === 'over') kept = null; return kept || {} });
-  HOT?.ready ? HOT.ready(boot) : boot(HOT?.data);
+  RM ? boot() : HOT?.ready ? HOT.ready(boot) : boot(HOT?.data);
 }

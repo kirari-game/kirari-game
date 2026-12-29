@@ -73,13 +73,14 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}butto
 <script src="game.js"></script><script src="art.js"></script><script src="sound.js"></script>
 <script>
 {
+const HUB = (() => { try { return window.parent !== window && window.parent.Hiroba || null } catch { return null } })(), RM = HUB && HUB.enter(window); let T9 = null; // T9=友だちの部屋の卓
 const $ = i => document.getElementById(i), { K, F, icon: ic } = Art, C = Game.CARDS;
 let S = null, V, cfg = { n: 4, mode: 'solo', me: 0 }, chars = [], humans = [], keep = [], gid = 0, speed = 1, hintN = 0, spin = [];
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } } };
 Object.assign(cfg, store.get('gabu-cfg') || {}); speed = store.get('gabu-spd') || 1;
 const pack = () => S && S.phase !== 'over' ? { S, chars, humans, hintN, cfg } : null, save = () => store.set('gabu-save', pack());
 const wait = ms => { const g = gid; return new Promise((ok, no) => setTimeout(() => g === gid ? ok() : no('stop'), ms / speed)) };
-const nm = i => K[chars[i]].n, hum = i => humans[i], solo = () => humans.filter(Boolean).length === 1, who = i => hum(i) && solo() ? 'あなた' : nm(i);
+const nm = i => T9 && !T9.seats[i].cpu ? T9.seats[i].name : K[chars[i]].n, hum = i => humans[i], solo = () => humans.filter(Boolean).length === 1, who = i => hum(i) && solo() ? 'あなた' : nm(i);
 const play = (k, a) => Snd.play(k, a);
 
 // ---- 盤 ----
@@ -195,11 +196,30 @@ async function loop() {
     if (g === gid) { await wait(500); finish() }
   } catch (e) { if (e !== 'stop') { console.error(e); if (g === gid) panel(`<div id="msg">エラーで止まりました</div><div id="sub">${String(e.message || e).replace(/</g, '&lt;')}</div><button class="b p" onclick="location.reload()">読みこみ直す</button>`) } }
 }
+// ---- 友だちの部屋 ----
+const RULE = {
+  create: seats => Game.create(seats.length, Math.floor(Math.random() * seats.length)), over: s => s.phase === 'over', limit: () => 60000,
+  waiting: s => s.phase === 'over' ? [] : [s.phase === 'flee' ? s.center : s.turn], apply: (s, p, a) => Game.act(s, a), cpu: s => Game.cpu(s), mask(s) { s.deck = s.deck.map(() => 'bus'); return s }
+};
+async function online() {
+  T9 = HUB.table(RM, RULE); chars = T9.seats.map((_, i) => i); humans = T9.seats.map((_, i) => i === T9.me); $('ttl').hidden = true; $('game').hidden = false; ++gid; let k = 0;
+  for (; ;) {
+    const m = await T9.next(), my = ++k, first = !S, a = m.a, p = m.p;
+    if (first || m.jump) { S = m.S; keep = []; V = JSON.parse(JSON.stringify(S)); buildBoard(); draw() }
+    else {
+      if (!hum(p) && S.phase === 'roll') { if (!S.dice.length) keep = []; else keep = a.t === 'roll' ? a.keep || [] : S.dice.map(() => false); cpuPanel(`${nm(p)}の${a.t === 'ok' ? '結果' : '番'}`, a.t === 'ok' ? '' : S.dice.length ? `あと${S.left}回` : ''); await wait(S.dice.length ? 650 : 400) }
+      if (hum(p) && a.t === 'ok') { keep = S.dice.map(() => false); cpuPanel('あなたの結果') } if (a.t === 'roll') keep = a.keep || []; S = m.S; await show(m.ev);
+    }
+    if (S.phase === 'over') { await wait(500); return finish() } if (!T9.idle()) continue;
+    const i = S.phase === 'flee' ? S.center : S.turn; if (S.phase === 'roll' && !S.dice.length) keep = [];
+    if (hum(i)) ask().then(a => my === k && T9.send(a)); else if (S.phase === 'flee') say(`${nm(i)}は逃げる?残る?`); else if (S.phase === 'roll') cpuPanel(`${nm(i)}の番`, S.dice.length ? `あと${S.left}回` : ''); else if (first || m.jump) panel(`<div id="msg">${nm(i)}がショップを見ているよ</div>`);
+  }
+}
 function finish() {
-  store.set('gabu-save', null); const w = S.win, me = w.some(hum), t = !w.length ? '全員ダウン! 引き分け' : w.length > 1 ? '同点優勝!' : solo() && hum(w[0]) ? 'あなたの勝ち!' : `${nm(w[0])}の勝ち!`; play(me || !solo() ? 'win' : 'lose');
+  if (!T9) store.set('gabu-save', null); const w = S.win, me = w.some(hum), t = !w.length ? '全員ダウン! 引き分け' : w.length > 1 ? '同点優勝!' : solo() && hum(w[0]) ? 'あなたの勝ち!' : `${nm(w[0])}の勝ち!`; play(me || !solo() ? 'win' : 'lose');
   const o = S.ps.map((p, i) => i).sort((a, b) => w.includes(b) - w.includes(a) || (S.ps[b].hp > 0) - (S.ps[a].hp > 0) || S.ps[b].star - S.ps[a].star);
-  $('win').innerHTML = `<div class="box">${w.length ? Art.face(chars[w[0]]) : ''}<h2 style="font-size:28px">${t}</h2><p>${S.why === 'star' ? '★20に到達! 全員同じ回数の番が終わったところで、★が一番多い怪獣の勝ち。' : S.why === 'ko' ? '最後まで立っていた怪獣の勝ち!' : ''}</p><div class="rk">${o.map(i => `<div>${Art.face(chars[i])}<span>${who(i)}</span>${S.ps[i].hp > 0 ? ic.hp + S.ps[i].hp : 'ダウン'} ${ic.star}${S.ps[i].star}</div>`).join('')}</div><button class="b p" id="ag" style="width:100%">もう1回</button><button class="b" id="bk" style="width:100%">タイトルへ</button></div>`;
-  $('win').hidden = false; $('ag').onclick = () => { $('win').hidden = true; start() }; $('bk').onclick = () => { $('win').hidden = true; title() };
+  $('win').innerHTML = `<div class="box">${w.length ? Art.face(chars[w[0]]) : ''}<h2 style="font-size:28px">${t}</h2><p>${S.why === 'star' ? '★20に到達! 全員同じ回数の番が終わったところで、★が一番多い怪獣の勝ち。' : S.why === 'ko' ? '最後まで立っていた怪獣の勝ち!' : ''}</p><div class="rk">${o.map(i => `<div>${Art.face(chars[i])}<span>${who(i)}</span>${S.ps[i].hp > 0 ? ic.hp + S.ps[i].hp : 'ダウン'} ${ic.star}${S.ps[i].star}</div>`).join('')}</div>${T9 && !RM.host ? '<p>次は部屋を作った人がえらぶよ</p>' : '<button class="b p" id="ag" style="width:100%">もう1回</button>'}<button class="b" id="bk" style="width:100%">${!T9 ? 'タイトルへ' : RM.host ? 'ほかのゲーム' : '部屋にもどる'}</button></div>`;
+  $('win').hidden = false; if ($('ag')) $('ag').onclick = () => { if (T9) return RM.again(); $('win').hidden = true; start() }; $('bk').onclick = () => { if (T9) return RM.exit(); $('win').hidden = true; title() };
 }
 function info(i) { const p = S.ps[i]; $('info').innerHTML = `<div class="box"><h2 style="font-size:22px">${who(i)}の進化</h2><div class="how">${p.cards.map(k => `<div>${Art.card(k)}<span><b>${C[k].n}</b><br>${C[k].d}</span></div>`).join('') || '<p>まだ進化していない。稲妻を集めて、ショップでカードを買おう。</p>'}</div><button class="b p">とじる</button></div>`; $('info').hidden = false; $('info').onclick = () => $('info').hidden = true }
 function how() {
@@ -223,7 +243,7 @@ const sp = () => $('spd').textContent = `はやさ×${speed}`; sp(); $('spd').on
 const sn = () => $('snd').textContent = Snd.on ? '音あり' : '音なし'; sn(); $('snd').onclick = () => { Snd.toggle(); sn() };
 document.addEventListener('pointerdown', () => Snd.unlock(), true);
 const boot = d => { title(); if (d && d.S) resume(d) };
-const hot = window.claude?.hot; hot?.snapshot?.(() => pack() || {}); hot?.ready ? hot.ready(boot) : boot(hot?.data);
+const hot = window.claude?.hot; hot?.snapshot?.(() => pack() || {}); if (RM) online(); else hot?.ready ? hot.ready(boot) : boot(hot?.data);
 window.__k = { get S() { return S }, set speed(v) { speed = v } };
 }
 </script></body></html>
