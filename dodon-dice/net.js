@@ -2,8 +2,10 @@
 const Net = (() => {
   const PRE = 'dodonto-dice-v1-', LIB = '../bakekurabe/lib/peerjs.min.js';
   let peer, live = 0;
+  // ゲーム広場の中で開かれたときは広場の部屋を使う。room=部屋の席(ひとり用で開かれたら null)
+  const hub = (() => { try { return window.parent !== window && window.parent.Hiroba || null } catch { return null } })(), room = hub && hub.enter(window);
   // Claudeのページの中では端末どうしの通信が止められているので、普通のWebサイトに置いたときだけ使える
-  const ok = () => !!window.RTCPeerConnection && !window.parent.claude && !/claude/.test(location.hostname);
+  const ok = () => !hub && !!window.RTCPeerConnection && !/claude/.test(location.hostname);
   const lib = () => window.Peer ? Promise.resolve() : new Promise((r, j) => { const s = document.createElement('script'); s.src = LIB; s.onload = r; s.onerror = () => j(Error('通信の準備ができませんでした')); document.head.append(s) });
   function open(id, my) {
     return new Promise((r, j) => {
@@ -45,5 +47,5 @@ const Net = (() => {
   }
   function close() { live++; if (peer) { peer.destroy(); peer = null } }
   addEventListener('pagehide', () => peer && peer.destroy()); // 閉じたことを相手にすぐ伝える
-  return { ok, host, join, close };
+  return { ok, room, host, join, close };
 })();

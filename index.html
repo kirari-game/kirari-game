@@ -11,8 +11,8 @@ body{margin:0;background:var(--blue);color:#fff;font:500 16px/1.45 "M PLUS Round
 main{max-width:1120px;margin:auto;padding:20px 14px 32px}
 h1{font:400 clamp(34px,10vw,52px)/1.05 "Dela Gothic One","Hiragino Sans",sans-serif;margin:0 0 6px}
 main>p{margin:0 0 16px}
-#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
-@media(min-width:760px){#list{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+#list,.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+@media(min-width:760px){#list,.list{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
 .card{position:relative;display:flex;flex-direction:column;padding:0;border:3px solid var(--ink);border-radius:16px;background:var(--paper);color:var(--ink);font:inherit;text-align:left;text-decoration:none;overflow:hidden;box-shadow:0 5px 0 var(--ink);touch-action:manipulation}
 .card:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .card img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-bottom:3px solid var(--ink)}
@@ -24,25 +24,41 @@ main>p{margin:0 0 16px}
 #box{flex:1;position:relative;overflow:hidden}
 #play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ink)}
 [hidden]{display:none!important}
+h2{font:400 21px/1.2 "Dela Gothic One","Hiragino Sans",sans-serif;margin:22px 0 4px}main>h2+p{margin:0 0 12px}
+.b{min-height:50px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:800 17px/1.25 "M PLUS Rounded 1c",sans-serif;padding:6px 16px;box-shadow:0 4px 0 var(--ink);touch-action:manipulation;cursor:pointer}
+.b:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.b.y{background:var(--y)}.b:disabled,.card:disabled{opacity:.45}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.box{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:14px;box-shadow:0 5px 0 var(--ink);display:grid;gap:10px}.box p{margin:0}.box label,.box>b{font-weight:800;font-size:18px}
+#room{max-width:620px}#room h1{font-size:clamp(27px,8vw,40px);margin-bottom:14px}#room>.box,#room>.b{margin-bottom:16px}#room>.b{width:100%}
+input{width:100%;min-height:50px;border:3px solid var(--ink);border-radius:14px;padding:4px 14px;font:800 18px/1.3 "M PLUS Rounded 1c",sans-serif;background:#fff;color:var(--ink)}input::placeholder{color:#6d6880;font-weight:500}
+.note{background:#fff;color:#b3172a;border-radius:12px;padding:10px 14px;font-weight:800;margin:0 0 14px}.sub{font-size:14px;margin:12px 0}
+.code{text-align:center;gap:6px!important}.code>span{font-weight:800}.code>b{font:400 50px/1.1 "Dela Gothic One",sans-serif!important;letter-spacing:.08em;-webkit-user-select:all;user-select:all}
+.ppl{list-style:none;margin:8px 0 18px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ppl li{display:flex;align-items:center;gap:8px;background:var(--paper);color:var(--ink);border-radius:12px;padding:0 0 0 8px;min-height:52px;font-weight:800;line-height:1.2}.ppl li.off{opacity:.6}.ppl i{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-style:normal}.ppl span{flex:1}.ppl small{display:block;font-size:13px;font-weight:500}.ppl button{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer}
+button.card{cursor:pointer}.card[aria-pressed=true]{border-color:var(--y)}
+dialog{border:3px solid var(--ink);border-radius:18px;background:var(--paper);color:var(--ink);padding:18px;width:min(92vw,420px)}dialog::backdrop{background:#1b1730c0}dialog h2{margin:0 0 6px}dialog p{margin:0 0 14px}
+.cpu{display:flex;align-items:center;gap:10px;font-weight:800;margin-bottom:14px}.cpu span{flex:1}.cpu .b{width:50px;padding:0;font-size:22px}
+#off{position:fixed;inset:44px 0 auto;z-index:9;pointer-events:none;background:#b3172a;color:#fff;text-align:center;font-weight:800;padding:11px}
 #bar{flex:none;height:44px;display:flex;align-items:center;background:var(--ink)}
 #back{height:44px;padding:0 16px 0 10px;border:0;background:none;color:var(--y);font:800 16px/1 "M PLUS Rounded 1c",sans-serif;display:flex;align-items:center;gap:4px;touch-action:manipulation}
 #back:focus-visible{outline-offset:-5px}
 #name{flex:1;text-align:right;padding-right:16px;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
 </style></head><body>
-<main id="hub"><h1>ゲーム広場</h1><p>遊びたいゲームをタップしてね。</p><div id="list"></div></main>
-<div id="play" hidden><div id="bar"><button id="back"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>広場</button><div id="name"></div></div><div id="box"></div></div>
+<main id="hub"><h1>ゲーム広場</h1><div class="box" id="fr" hidden><b>友だちと遊ぶ</b><p>部屋に集まってから、みんなでゲームをえらぼう。</p><div class="row"><button class="b y" id="friend">部屋を作る・入る</button></div></div><h2>ひとりで遊ぶ</h2><p>タップすると、コンピューターとすぐ遊べるよ。</p><div id="list"></div></main>
+<main id="room" hidden></main><dialog id="ask"></dialog><div id="off" role="status" hidden>つなぎ直しているよ…</div>
+<div id="play" hidden><div id="bar"><button id="back"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="bt">広場</span></button><div id="name"></div></div><div id="box"></div></div>
+<script src="room.js"></script>
 <script>{
-// k=つづきの記録が入っている場所。ゲームを足すときはここに1行と art/ の絵を足す。
+// k=つづきの記録が入っている場所。ゲームを足すときはここに1行と art/ の絵を足す。on=友だちの部屋で遊べる最大人数(room.js の説明を見る)。
 const GAMES = [
-  { id: 'bakekurabe', n: 'ばけくらべ', t: 'うそをついて、見破るサイコロ勝負', p: '2〜5人', k: 'bakekurabe-solo' },
+  { id: 'bakekurabe', n: 'ばけくらべ', t: 'うそをついて、見破るサイコロ勝負', p: '2〜5人', k: 'bakekurabe-solo', on: 5 },
   { id: 'kaitaku-jima', n: 'ころころ|開拓島', t: '素材を集めて、道と城で島を広げる', p: '3〜4人', k: 'kaitaku-save1' },
   { id: 'kaiju-gabugabu', n: '怪獣|ガブガブ島', t: '怪獣になって街をうばい合う', p: '2〜4人・1台でもOK', k: 'gabu-save' },
   { id: 'heso-kakuse', n: 'ヘソかくせ！', t: '色か数字を合わせて手札をなくす', p: '4人', k: 'heso-save' },
   { id: 'job-dice-battle', n: 'ジョブ別|サイコロ|バトル', t: 'ジョブの技で戦うマス目バトル', p: '2人か4人・1台で2人', k: 'jobdice-1' },
   { id: 'yokubari-doukutsu', n: 'よくばり|洞くつ隊', t: '進むか帰るか、宝石のチキンレース', p: '3〜6人', k: 'yokubari-save' },
   { id: 'yukemuri-dice-town', n: '湯けむり|ダイスタウン', t: 'お店を建てて温泉町を育てる', p: '2〜4人・1台でもOK', k: 'yukemuri-save' },
-  { id: 'dodon-dice', n: 'ドドンと|ダイス花火', t: 'サイコロの役で花火を打ち上げる', p: '2〜4人', k: 'dodon-save' }
+  { id: 'dodon-dice', n: 'ドドンと|ダイス花火', t: 'サイコロの役で花火を打ち上げる', p: '2〜4人', k: 'dodon-save', on: 4 }
 ];
 const $ = i => document.getElementById(i);
 let now = null, frame = null, top = 0;
@@ -55,20 +71,35 @@ function fit() {
   Object.assign(frame.style, { width: w / s + 'px', height: h / s + 'px', transform: s < 1 ? `scale(${s})` : 'none' });
 }
 new ResizeObserver(fit).observe($('box'));
+function openGame(g, label) {
+  closeGame(); const name = g.n.replaceAll('|', '');
+  $('hub').hidden = $('room').hidden = true; $('play').hidden = false; $('bt').textContent = label; $('name').textContent = document.title = name;
+  frame = document.createElement('iframe'); frame.title = name; frame.allow = 'autoplay; clipboard-write; fullscreen'; frame.src = g.id + '/index.html';
+  fit(); $('box').append(frame);
+}
+function closeGame() {
+  if (frame) { try { frame.contentWindow.keepNow?.() } catch { } frame.remove(); frame = null } // 消すと音も止まる
+  $('play').hidden = true; document.title = 'ゲーム広場'; if (room.active) $('room').hidden = false;
+}
 function show() {
-  const g = GAMES.find(x => '#' + x.id === location.hash) || null, name = g?.n.replaceAll('|', '');
+  if (room.active) return; // 部屋にいる間は、部屋が画面を決める
+  const g = GAMES.find(x => '#' + x.id === location.hash) || null;
   if (g === now) return;
   const was = now; if (!was) top = scrollY; now = g;
-  if (frame) { try { frame.contentWindow.keepNow?.() } catch { } frame.remove(); frame = null } // 消すと音も止まる
-  $('hub').hidden = !!g; $('play').hidden = !g; document.title = name || 'ゲーム広場';
-  if (g) {
-    $('name').textContent = name;
-    frame = document.createElement('iframe'); frame.title = name; frame.allow = 'autoplay; clipboard-write; fullscreen'; frame.src = g.id + '/index.html';
-    fit(); $('box').append(frame);
-  } else { list(); scrollTo(0, top); if (was) $('c-' + was.id).focus({ preventScroll: true }) }
+  if (g) return openGame(g, '広場');
+  closeGame(); $('hub').hidden = false; list(); scrollTo(0, top); if (was) $('c-' + was.id).focus({ preventScroll: true });
 }
+const room = Room({
+  GAMES, $, open: openGame, close: closeGame,
+  enter() { if (frame && now) closeGame(); now = null; $('hub').hidden = true; if (!frame) $('room').hidden = false },
+  leave() { $('room').hidden = true; $('hub').hidden = false; list(); scrollTo(0, 0) },
+  ding() { try { navigator.vibrate?.(60) } catch { } }
+});
+// ゲームの窓から見える入口。部屋のゲームなら席を、ひとり用なら null を返す
+window.Hiroba = { enter: w => frame && w === frame.contentWindow ? room.inside() : null };
+$('fr').hidden = !room.ok; $('friend').onclick = () => { room.form(); scrollTo(0, 0) };
 $('list').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); location.hash = a.hash; show() });
-$('back').onclick = () => { try { history.replaceState(null, '', location.pathname + location.search) } catch { } if (location.hash) location.hash = ''; show() };
+$('back').onclick = () => { if (room.inside()) return room.back(); try { history.replaceState(null, '', location.pathname + location.search) } catch { } if (location.hash) location.hash = ''; show() };
 addEventListener('hashchange', show);
-list(); show();
+list(); if (!room.boot()) show();
 }</script></body></html>
