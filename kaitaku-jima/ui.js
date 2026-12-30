@@ -29,7 +29,7 @@
       <div class="opt"><span>あいて</span>${o('cpu', 3, '3人')}${o('cpu', 2, '2人')}</div><div class="opt"><span>ゴール</span>${o('goal', 7, '7点 短め')}${o('goal', 10, '10点 じっくり')}</div><div class="opt"><span>つよさ</span>${o('lv', 1, 'やさしい')}${o('lv', 2, 'ふつう')}</div>
       ${saved ? '<button class="b p big d" data-a="resume">つづきから</button><button class="b big" style="margin-top:12px" data-a="start">新しく始める</button>' : '<button class="b p big d" data-a="start">船を出す!</button>'}</div></div>`; $('.home').scrollTop = y;
   }
-  function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.vs && s.phase !== 'over' ? s : null } catch { return null } }
+  function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.vs && s.phase !== 'over' ? G.upgrade(s) : null } catch { return null } }
   function start(old) {
     if (T && !old) return RM.again(); gen++; asked = {}; mode = sel = draft = null; busy = false; if (old) S = old; else { S = G.create({ names: NAME.slice(0, cfg.cpu + 1), goal: cfg.goal }); S.lv = cfg.lv; S.id = Date.now() }
     const w = Array.from({ length: 26 }, (_, i) => `<path class="wv" d="M${(i * 137) % 900 - 460} ${-330 + i * 27}q9-8 18 0t18 0"/>`).join('');
@@ -129,7 +129,7 @@
     for (const e of ev) {
       const who = e.p != null ? NAME[e.p] : ''; switch (e.e) {
         case 'build': fresh = (e.k === 'road' ? 'e' : 'v') + e.at; render(); Snd.play(e.k); if (e.p !== ME) { msg(e.p, `${who}が${KIND[e.k]}を建てた`); body(hand()) } await sleep(e.k === 'road' ? 450 : 650); break;
-        case 'start': await banner('開拓スタート!', '先の番の人ほど、はずれコインを多く持って始めるよ'); break;
+        case 'start': await banner('開拓スタート!', '2か12が出たら大当たり! 全員が好きな素材1つ分のコインをもらえる'); break;
         case 'turn': render(); if (e.p !== ME) { msg(e.p, `${who}の番`); body(hand()); await sleep(350) } break;
         case 'roll': {
           msg(e.p, `${e.p === ME ? 'あなた' : who}がサイコロをふった`); $('#last').innerHTML = '<i></i><i></i>'; const m = $('#mid').getBoundingClientRect(), T2 = $('#last').children;
@@ -142,6 +142,7 @@
           if (e.miss && e.miss.includes(ME)) { msg(ME, `${e.got.length ? 'あなたは' : '全員'}はずれ…`, `はずれコイン+1。${G.MISS}枚で好きな素材と交換できる`); if (!e.got.length) Snd.play('miss') } else if (mine.length) msg(ME, `${mine.map(g => Array(g.n).fill(Art.res(g.t)).join('')).join('')}をもらった!`);
           await sleep(k ? 750 + k * 60 : 700); render(); body(hand(mine.map(g => g.t))); await sleep(350); hs.forEach(h => mark(h, false)); break;
         }
+        case 'lucky': Snd.play('title'); render(); body(hand()); $('.hc.coin').classList.add('up'); await banner('大当たり!', `全員にはずれコイン+${G.LUCKY}枚。好きな素材1つとかえられる`); break;
         case 'seven': Snd.play('roar'); await banner('7だ! 竜があばれる', e.wait.length ? '手札が8枚以上の人は、半分とられる' : 'サイコロをふった人が竜を動かす'); break;
         case 'lost': render(); if (e.p !== ME) { say(e.p, `${sum(e.res)}枚とられた…`); await sleep(500) } break;
         case 'dragon': Snd.play('roar'); $('#dg').style.transform = at(e.at); if (e.p !== ME) msg(e.p, `${who}が竜を動かした`, '竜のいる土地からは素材が出ない'); await sleep(900); break;
@@ -177,7 +178,7 @@
   const RULE = {
     create(seats) { const s = G.create({ names: seats.map(x => x.name), goal: 7 }); s.id = Date.now(); s.lv = 2; return s }, waiting: s => G.waiting(s), over: s => s.phase === 'over', apply: (s, p, a) => G.apply(s, p, a), cpu: (s, p) => Cpu.next(s, p, 2), fallback: { t: 'end' },
     limit: s => s.offer && s.offer.to.some(p => s.offer.ans[p] == null) ? 25000 : s.phase === 'main' ? 90000 : 60000,
-    mask(s, me) { s.deck = s.deck.map(() => 'x'); if (s.phase !== 'over') s.P.forEach((q, p) => { if (p !== me) q.cards = q.cards.map(() => ({ k: 'x', new: true })) }); return s },
+    mask(s, me) { s.deck = s.deck.map(() => 'x'); s.bag = []; if (s.phase !== 'over') s.P.forEach((q, p) => { if (p !== me) q.cards = q.cards.map(() => ({ k: 'x', new: true })) }); return s },
     maskEv(e, me) { if (e.e === 'card' && e.p !== me) delete e.k; if (e.e === 'steal' && e.p !== me && e.from !== me) e.r = 0; return e }
   };
   async function online() {
@@ -206,6 +207,8 @@
     $('#rules').innerHTML = `<h2>遊び方</h2><div class="price">${pr}${Art.cardArt.gift.replace('ca', 'bi')}<span>カード</span><span>${icons(COST.card)}</span><span></span></div>
       <h3>番がきたら</h3><p>サイコロをふる。合計と同じ数字の土地が、角に小屋がある全員へ素材を1つくれる。城なら2つ。そのあと、建てる・交換する・カードを使うを好きなだけ。</p>
       <h3>建てる場所</h3><p>小屋は自分の道の先で、となりの角がどれも空いている所だけ。城は自分の小屋を建てかえる。</p>
+      <h3>出目はかたよらない</h3><p>サイコロの目は36回分の袋から順に出る。36回のうち、6・8は5回ずつ、5・9は4回ずつ、3・4・10・11は3回ずつ必ず出る。7は4回。</p>
+      <h3>2か12が出たら大当たり</h3><p>36回に1回ずつ。2と12の土地はなく、かわりに全員がはずれコインを4枚もらう。4枚で好きな素材1つ。</p>
       <h3>7が出たら竜</h3><p>手札8枚以上の人は半分とられる。ふった人は竜を動かし、その土地の人から素材を1つもらう。竜のいる土地は素材が出ない。2点以下の人はねらわれない。</p>
       <h3>交換</h3><p>みんなに聞くか、倉庫に同じ素材4枚で好きな1つ。港の船の角に小屋があると3枚(絵つきの港はその素材2枚)でよくなる。</p>
       <h3>ボーナス</h3><p>いちばん長い道(5本以上)で+2点。竜つかいを3回以上、いちばん多く使うと「竜王」で+2点。</p>
@@ -248,6 +251,6 @@
     let best = null, d = mode === 'dragon' ? .95 : .7; spots.list.forEach(i => { const l = Math.hypot(c(i).x - x, c(i).y - y); if (l < d) { d = l; best = i } }); if (best != null) choose(best);
   });
   document.addEventListener('keydown', e => { const s = e.target.closest && e.target.closest('.sp'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(+s.dataset.i) } });
-  const boot = d => { if (d && d.S && d.S.vs && d.S.phase !== 'over') start(d.S); else title() }, hot = window.claude && window.claude.hot;
+  const boot = d => { if (d && d.S && d.S.vs && d.S.phase !== 'over') start(G.upgrade(d.S)); else title() }, hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ S })); RM ? online() : hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);
 }
