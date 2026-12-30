@@ -29,7 +29,12 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}butto
 #mid{flex:1;min-height:0;display:grid;place-items:center;padding:4px 6px;overflow:hidden}
 #bd{position:relative;aspect-ratio:360/340;height:100%;max-width:100%;max-height:660px}@supports(width:1cqw){#mid{container-type:size}#bd{height:auto;width:min(100cqw,calc(100cqh*360/340),700px)}}
 #bd>svg{width:100%;height:100%;overflow:visible}
-.kj{transition:transform .55s cubic-bezier(.4,-.3,.5,1.2)}.kj .in{animation:br 1.6s ease-in-out infinite alternate}@keyframes br{to{transform:scale(1.03,.96)}}.kj.dead{filter:grayscale(1);opacity:.75}.kj.dead .in{animation:none;transform:rotate(86deg) scale(.8)}
+.kj{transition:transform .55s cubic-bezier(.4,-.3,.5,1.2)}.kj .in{animation:br 1.1s ease-in-out infinite alternate}@keyframes br{to{transform:scale(1.035,.955)}}
+.tail{animation:tl 1.3s ease-in-out infinite alternate}@keyframes tl{from{transform:rotate(5deg)}to{transform:rotate(-9deg)}}.arm{animation:am .9s ease-in-out infinite alternate}@keyframes am{from{transform:rotate(-5deg)}to{transform:rotate(8deg)}}.jaw{animation:jw 1.7s ease-in-out infinite alternate}@keyframes jw{0%,55%{transform:none}to{transform:scaleY(.78)}}
+.pin{animation:am 1.2s ease-in-out infinite alternate}.nip{animation:np .9s ease-in-out infinite alternate}@keyframes np{0%,50%{transform:none}to{transform:rotate(-9deg)}}.stalk{animation:sk 1.5s ease-in-out infinite alternate}@keyframes sk{from{transform:skewX(-5deg)}to{transform:skewX(6deg)}}.ten{animation:tn 1.2s ease-in-out infinite alternate}@keyframes tn{from{transform:skewX(-7deg)}to{transform:skewX(8deg) scaleY(.94)}}.zp{animation:bz 1.4s steps(2) infinite}@keyframes bz{50%{opacity:.55}}
+.ey{animation:ey 3.7s infinite}@keyframes ey{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}.kj.mad .jaw{animation:rw .16s ease-in-out infinite alternate}@keyframes rw{from{transform:scaleY(1.15)}to{transform:scaleY(1.45)}}
+.kj.dead *,.fl *,.pl *,.sg .fc *,.rk .fc *{animation:none}.kj.ow{filter:brightness(1.9) saturate(.35)}
+.wv{animation:wv 3s ease-in-out infinite alternate}@keyframes wv{from{transform:translateX(-7px);opacity:.25}to{transform:translateX(9px);opacity:.85}}.foam{animation:fm 2.4s ease-in-out infinite alternate}@keyframes fm{from{opacity:.25;stroke-width:9px}to{opacity:.6;stroke-width:16px}}.pm{animation:pmx 2.6s ease-in-out infinite alternate}@keyframes pmx{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}.bk{animation:bz 1.2s infinite}.city{transform-origin:180px 200px}.city.sh{animation:cs .4s}@keyframes cs{20%{transform:skewX(4deg) scaleY(.95)}50%{transform:skewX(-4deg)}80%{transform:skewX(2deg)}}.kj.dead{filter:grayscale(1);opacity:.75}.kj .in{transform-box:view-box}.kj.dead .in{animation:ko .9s forwards}@keyframes ko{0%{transform:none}35%{transform:translateY(-34px) rotate(-25deg)}70%{transform:translate(6px,-6px) rotate(88deg) scale(.84)}82%{transform:translate(6px,-12px) rotate(82deg) scale(.82)}to{transform:translate(6px,-6px) rotate(86deg) scale(.82)}}
 .fl{transition:transform .45s ease-in-out}
 #bd.sh{animation:sh .35s}@keyframes sh{20%{transform:translate(-7px,4px)}40%{transform:translate(7px,-4px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,3px)}}
 .pop{position:absolute;transform:translate(-50%,-50%);font:400 26px/1 "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;white-space:nowrap;pointer-events:none;animation:up 1.1s forwards;z-index:4}.pop .ic{-webkit-text-stroke:0}
@@ -38,25 +43,22 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}butto
 #pan{flex:none;height:268px;background:var(--pan);color:#fff;border-top:4px solid var(--ink);padding-top:9px;padding-bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;justify-content:space-between}
 #msg{font-size:18px}#sub{font-size:15px;line-height:1.4}
 #dice{display:flex;gap:8px;justify-content:center;height:78px;align-items:flex-start;padding-top:8px}
-.die{width:var(--d);height:calc(var(--d) + 18px);border:0;background:none;padding:0;position:relative;perspective:420px;transition:translate .15s}
-.die .cu{display:block;width:var(--d);height:var(--d);position:relative;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.7,.35,1)}
-.die .cu svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:2.5px solid var(--ink);border-radius:9px}
-.die.k .cu svg{background:var(--y)}.die.k{translate:0 -6px}.die em{position:absolute;left:0;right:0;bottom:-3px;font:800 13px/1 "M PLUS Rounded 1c",sans-serif;color:var(--y);text-align:center;white-space:nowrap;opacity:0}.die.k em{opacity:1}
-.die.go{animation:thr .85s}@keyframes thr{0%{transform:translateY(60px)}40%{transform:translateY(-34px)}75%{transform:translateY(0)}88%{transform:translateY(-7px)}}
+.die{width:var(--d);height:calc(var(--d) + 18px);border:0;background:none;padding:0;position:relative;transition:translate .18s cubic-bezier(.3,1.7,.5,1)}.die>span{position:relative;display:block;width:var(--d);height:var(--d)}
+.die.k em{color:var(--y)}.die.k{translate:0 -7px}.die em{position:absolute;left:0;right:0;bottom:-3px;font:800 13px/1 "M PLUS Rounded 1c",sans-serif;color:var(--y);text-align:center;white-space:nowrap;opacity:0}.die.k em{opacity:1}
 #pre{font-weight:800;font-size:15px;min-height:23px;text-align:center}
 #shop{display:flex;gap:7px}.cd{flex:1;border:3px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);padding:4px 3px;text-align:center;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.25;box-shadow:0 4px 0 var(--ink);min-height:136px}
 .cd .ic{width:34px;height:34px}.cd b{font-weight:800;font-size:13px}.cd .co{margin-top:auto;font-weight:800;font-size:16px}.cd .co .ic{width:19px;height:19px}.cd:disabled{background:#cfc6da;box-shadow:none}.cd.ok .co{background:var(--y);border-radius:8px;padding:0 10px;border:2px solid var(--ink)}
 .ov{position:fixed;inset:0;z-index:20;overflow:auto;-webkit-overflow-scrolling:touch}.ov[hidden]{display:none}
 #ttl{background:linear-gradient(#ffb347 0 0) 0 0/100% 46% no-repeat,var(--sea);display:flex;flex-direction:column;align-items:center}
 #ttl h1{font-size:clamp(38px,12vw,56px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-align:center;line-height:1.05;margin-top:22px}
-#art{width:100%;max-width:560px;height:auto;margin-top:-6px}
+#art{width:100%;max-width:560px;height:clamp(96px,17vh,238px);flex:none;margin-top:-4px}
 .box{background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:14px;width:calc(100% - 24px);max-width:480px;margin:0 auto 18px;display:grid;gap:12px}
 .box h2{font-size:17px;margin-bottom:6px}.sg{display:flex;gap:6px}.sg button{flex:1;min-height:46px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-weight:800;font-size:15px;padding:2px}.sg button[aria-pressed=true]{background:var(--y)}.sg svg{height:46px;width:100%}.sg small{display:block;font-size:13px;white-space:nowrap}
 .dim{background:#231a33d9;display:grid;place-items:center;padding:14px}.dim .box{margin:auto;max-height:none}
 .how{display:grid;gap:10px}.how div{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;font-size:15px}.how .ic,.how>div>svg{width:46px;height:46px;justify-self:center}.how b{font-weight:800}
 #win .box{text-align:center;justify-items:center}#win .box>svg{width:150px;height:150px}.rk{width:100%;display:grid;gap:4px;font-weight:800}.rk div{display:flex;gap:8px;align-items:center;border-bottom:2px solid #231a3322}.rk svg:first-child{width:32px;height:32px}.rk span{flex:1;text-align:left}
 @media(max-height:620px){#pan{height:246px}#msg{font-size:16px}#ttl h1{margin-top:8px}}
-@media(prefers-reduced-motion:reduce){.kj .in,#bd.sh,.die.go{animation:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style></head><body>
 <div id="game" hidden>
   <div id="top" class="w"><b id="rd"></b><button id="spd" aria-label="はやさを変える">はやさ×1</button><button id="snd">音あり</button><button id="hlp" aria-label="遊び方">?</button></div>
@@ -70,12 +72,12 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}butto
     <p style="font-size:14px">どの怪獣も強さは同じ。最初の番はくじ引きで決まり、早い番の不利は稲妻でうめ合わせます。</p>
     <button class="b p" id="start" style="font-size:21px">はじめる</button><button class="b" id="hlp2">ルールを見る</button></div></div>
 <div id="how" class="ov dim" hidden></div><div id="info" class="ov dim" hidden></div><div id="win" class="ov dim" hidden></div>
-<script src="game.js"></script><script src="art.js"></script><script src="sound.js"></script>
+<script src="../common/dice3d.js"></script><script src="../common/bgm.js"></script><script src="game.js"></script><script src="art.js"></script><script src="sound.js"></script>
 <script>
 {
 const HUB = (() => { try { return window.parent !== window && window.parent.Hiroba || null } catch { return null } })(), RM = HUB && HUB.enter(window); let T9 = null; // T9=友だちの部屋の卓
 const $ = i => document.getElementById(i), { K, F, icon: ic } = Art, C = Game.CARDS;
-let S = null, V, cfg = { n: 4, mode: 'solo', me: 0 }, chars = [], humans = [], keep = [], gid = 0, speed = 1, hintN = 0, spin = [];
+let S = null, V, cfg = { n: 4, mode: 'solo', me: 0 }, chars = [], humans = [], keep = [], gid = 0, speed = 1, hintN = 0;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } } };
 Object.assign(cfg, store.get('gabu-cfg') || {}); speed = store.get('gabu-spd') || 1;
 const pack = () => S && S.phase !== 'over' ? { S, chars, humans, hintN, cfg } : null, save = () => store.set('gabu-save', pack());
@@ -88,7 +90,7 @@ const SLOT = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
 const den = i => Art.DEN[SLOT[S.n][i]], at = i => V.center === i ? Art.CITY : den(i);
 function buildBoard() {
   const ids = S.ps.map((_, i) => i);
-  $('bd').innerHTML = `<svg viewBox="0 0 360 340">${Art.board(ids.map(i => [...den(i), K[chars[i]].c]))}<g id="kjs">${ids.map(i => `<g class="kj" id="kj${i}"><g class="in">${Art.kaiju(chars[i])}</g></g>`).join('')}</g><g pointer-events="none">${Art.front}</g>${ids.map(i => `<g class="fl" id="fl${i}"><circle r="12" fill="${K[chars[i]].c}" stroke="${Art.ink}" stroke-width="2.5"/><g transform="translate(0 9) scale(.19)">${Art.kaiju(chars[i])}</g></g>`).join('')}</svg><div id="ban" class="big" hidden></div>`;
+  $('bd').innerHTML = `<svg viewBox="0 0 360 340">${Art.board(ids.map(i => [...den(i), K[chars[i]].c]))}<g id="kjs">${ids.map(i => `<g class="kj" id="kj${i}"><g class="in">${Art.kaiju(chars[i])}</g></g>`).join('')}</g><g pointer-events="none">${Art.front}</g><g id="kfx" pointer-events="none"></g>${ids.map(i => `<g class="fl" id="fl${i}"><ellipse cy="9" rx="9" ry="3" fill="${Art.ink}" opacity=".35"/><circle r="11" fill="#fff8e6" stroke="${K[chars[i]].c}" stroke-width="3.5"/><circle r="13" fill="none" stroke="${Art.ink}" stroke-width="1.8"/><g transform="translate(0 8) scale(.165)">${Art.kaiju(chars[i])}</g></g>`).join('')}</svg><div id="ban" class="big" hidden></div>`;
   $('ppl').innerHTML = ids.map(i => `<button class="pl" id="pl${i}" style="--c:${K[chars[i]].c}"></button>`).join('');
   ids.forEach(i => $('pl' + i).onclick = () => info(i));
 }
@@ -101,6 +103,20 @@ function draw() {
     el.innerHTML = `<span class="nm">${hum(i) && solo() ? 'あなた' : nm(i)}</span><span class="hp"><i style="width:${p.hp / m * 100}%"></i><b>${ic.hp}${p.hp}</b></span><span class="v"><span>${ic.star}${p.star}</span><span>${ic.en}${p.en}</span></span>`;
     el.setAttribute('aria-label', `${who(i)} 体力${p.hp} 星${p.star} 稲妻${p.en}`);
   });
+}
+// 歩いて移る: ドスンドスンとはねながら
+function stomp(i) { const k = $('kj' + i), n = k.querySelector('.in'); n.animate([0, 1, 2].flatMap(j => [{ transform: 'scale(1.12,.86)', offset: j / 3 }, { transform: `translateY(${-30 + j * 6}px) scale(.94,1.08) rotate(${j % 2 ? 5 : -5}deg)`, offset: (j + .5) / 3 }]).concat({ transform: 'scale(1.18,.8)', offset: 1 }), { duration: 560 / speed, easing: 'ease-in-out' }); setTimeout(() => dust(...at(i), 9), 540 / speed) }
+const NSV = 'http://www.w3.org/2000/svg';
+function bit(html, frames, ms, delay = 0) { const e = document.createElementNS(NSV, 'g'); e.innerHTML = html; $('kfx').append(e); const a = e.animate(frames, { duration: ms / speed, delay: delay / speed, easing: 'ease-out', fill: 'both' }); a.onfinish = () => e.remove(); setTimeout(() => e.remove(), (ms + delay) / speed + 900) }
+function dust(x, y, n = 7, c = '#efe3c4') { for (let i = 0; i < n; i++) { const a = Math.PI * (i / (n - 1)), r = 26 + Math.random() * 22; bit(`<circle r="${6 + Math.random() * 6}" fill="${c}" stroke="${Art.ink}" stroke-width="1.8"/>`, [{ transform: `translate(${x}px,${y}px) scale(.5)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * r}px,${y - Math.sin(a) * r * .55}px) scale(1.1)`, opacity: .9, offset: .5 }, { transform: `translate(${x + Math.cos(a) * r * 1.35}px,${y - Math.sin(a) * r * .75 - 6}px) scale(.2)`, opacity: 0 }], 620) } }
+function crash(x, y) { const p = Array.from({ length: 16 }, (_, i) => { const r = i % 2 ? 13 : 30, a = i * Math.PI / 8; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}` }).join(' '); bit(`<polygon points="${p}" fill="#ffd21f" stroke="${Art.ink}" stroke-width="3" stroke-linejoin="round"/><polygon points="${p}" fill="#fff" transform="scale(.5)"/>`, [{ transform: `translate(${x}px,${y}px) scale(.2) rotate(-20deg)` }, { transform: `translate(${x}px,${y}px) scale(1.25) rotate(10deg)`, offset: .35 }, { transform: `translate(${x}px,${y}px) scale(1.05) rotate(14deg)`, opacity: 1, offset: .7 }, { transform: `translate(${x}px,${y}px) scale(1.4) rotate(18deg)`, opacity: 0 }], 460) }
+// 怪獣ごとの必殺技: 炎 / 毛玉ころがし / ハサミの斬撃 / 稲妻
+function attack(i, j) {
+  const [x0, y0] = at(i), [x1, y1] = at(j), sy = y0 - (V.center === i ? 60 : 44), ty = y1 - 34, c = chars[i], P = (x, y, r = 1, o = 1, g = 0) => ({ transform: `translate(${x}px,${y}px) rotate(${g}deg) scale(${r})`, opacity: o });
+  if (c === 0) for (let k = 0; k < 14; k++) { const w = (Math.random() - .5) * 26; bit(`<path d="M0-13C6-5 11 0 9 7 7 13-7 13-9 7-11 0-4-3 0-13z" fill="${['#ff7a2e', '#ffb52e', '#e8385a'][k % 3]}" stroke="${Art.ink}" stroke-width="2"/><circle cy="5" r="4" fill="#fff0a8"/>`, [P(x0, sy, .4), P((x0 + x1) / 2 + w * .5, (sy + ty) / 2 + w * .5, 1, 1, w * 4), P(x1 + w, ty + w, 1.5, 0, w * 8)], 430, k * 24) }
+  if (c === 1) bit(`<path d="${Array.from({ length: 24 }, (_, k) => { const r = k % 2 ? 21 : 15, a = k * Math.PI / 12; return (k ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1) }).join('')}z" fill="#ee7fb0" stroke="${Art.ink}" stroke-width="3" stroke-linejoin="round"/><path d="M-8-4q8 8 16 0" fill="none" stroke="#c4568b" stroke-width="3"/>`, [P(x0, sy, .5), P((x0 + x1) / 2, Math.min(sy, ty) - 46, 1.2, 1, 360), P(x1, ty, 1.1, 1, 720), P(x1 + (x1 - x0) * .15, ty - 30, .5, 0, 900)], 620);
+  if (c === 2) for (let k = 0; k < 3; k++) bit(`<path d="M-34-16Q4-30 36 8 6-12-34-16z" fill="#fff" stroke="${Art.ink}" stroke-width="2.6" stroke-linejoin="round"/>`, [P(x1 - 26, ty - 22 + k * 15, .3, 1, k * 14 - 10), P(x1, ty - 8 + k * 13, 1.25, 1, k * 14 - 6), P(x1 + 18, ty + k * 13, 1.3, 0, k * 14)], 330, 170 + k * 70);
+  if (c === 3) { let d = `M${x0} ${sy}`; for (let k = 1; k < 7; k++) d += `L${(x0 + (x1 - x0) * k / 7 + (k % 2 ? 13 : -13)).toFixed(0)} ${(sy + (ty - sy) * k / 7 + (k % 2 ? -9 : 9)).toFixed(0)}`; d += `L${x1} ${ty}`; for (let k = 0; k < 2; k++) bit(`<path d="${d}" fill="none" stroke="${Art.ink}" stroke-width="13" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#ffe04a" stroke-width="8" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3"/>`, [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: .2, offset: .45 }, { opacity: 1, offset: .6 }, { opacity: 0 }], 260, 90 + k * 190) }
 }
 function pop(i, html, dy = 0) { const [x, y] = at(i), d = document.createElement('div'); d.className = 'pop'; d.innerHTML = html; d.style.left = Math.max(16, Math.min(84, x / 3.6)) + '%'; d.style.top = (y - 46 + dy) / 3.4 + '%'; $('bd').append(d); setTimeout(() => d.remove(), 1100) }
 const quake = () => { const b = $('bd'); b.classList.remove('sh'); void b.offsetWidth; b.classList.add('sh') };
@@ -116,33 +132,40 @@ async function show(ev) {
     else if (e.t === 'heal') { p.hp += e.v; play('heal'); pop(e.p, `${ic.hp}+${e.v}`); draw(); await wait(550) }
     else if (e.t === 'noheal') { pop(e.p, '街では回復できない'); await wait(700) }
     else if (e.t === 'punch') {
-      say(`${who(e.p)}の攻撃! ${e.to.map(who).join('と')}に${e.v}ダメージ`); play('roar', chars[e.p]); await wait(450); const [x, y] = at(e.p), [a, b] = e.to.length > 1 ? [x, y - 34] : at(e.to[0]), k = $('kj' + e.p), z = V.center === e.p ? .92 : .66;
-      k.animate([{ transform: `translate(${x}px,${y}px) scale(${z})` }, { transform: `translate(${x + (a - x) * .6}px,${y + (b - y) * .6 - 14}px) scale(${z * 1.25})` }, { transform: `translate(${x}px,${y}px) scale(${z})` }], { duration: 460 / speed, easing: 'ease-in-out' }); await wait(230);
+      say(`${who(e.p)}の攻撃! ${e.to.map(who).join('と')}に${e.v}ダメージ`); const k = $('kj' + e.p), n = k.querySelector('.in'); k.classList.add('mad'); play('roar', chars[e.p]);
+      n.animate([{ transform: 'none' }, { transform: 'scale(1.16,.82)', offset: .25 }, { transform: 'scale(.92,1.16) translateY(-4px)', offset: .5 }, { transform: 'scale(1,1.06) rotate(-3deg)', offset: .65 }, { transform: 'scale(1,1.06) rotate(3deg)', offset: .8 }, { transform: 'none' }], { duration: 520 / speed }); await wait(430);
+      const [x, y] = at(e.p), [a, b] = at(e.to[0]), z = V.center === e.p ? .92 : .66, m = e.to.length > 1 ? 0 : .3; k.animate([{ transform: `translate(${x}px,${y}px) scale(${z})` }, { transform: `translate(${x - (a - x) * .06}px,${y - (b - y) * .06}px) scale(${z * .94})`, offset: .2 }, { transform: `translate(${x + (a - x) * m}px,${y + (b - y) * m - (m ? 8 : 20)}px) scale(${z * 1.2})`, offset: .55 }, { transform: `translate(${x}px,${y}px) scale(${z})` }], { duration: 640 / speed, easing: 'ease-in-out' });
+      e.to.forEach(j => attack(e.p, j)); await wait(400); setTimeout(() => k.classList.remove('mad'), 350 / speed);
     }
-    else if (e.t === 'hurt') { p.hp = Math.max(0, p.hp - e.v); play('punch'); quake(); pop(e.p, `<span style="color:#ff8fa3">−${e.v}</span>`, [0, -8, 8][e.p % 3]); draw(); await wait(480) }
+    else if (e.t === 'hurt') { p.hp = Math.max(0, p.hp - e.v); play('punch'); quake(); { const [x, y] = at(e.p), k = $('kj' + e.p), n = k.querySelector('.in'); crash(x, y - 34); k.classList.add('ow'); setTimeout(() => k.classList.remove('ow'), 110 / speed); n.animate([{ transform: 'none' }, { transform: 'translate(-14px,-6px) rotate(-14deg) scale(.95,1.05)', offset: .25 }, { transform: 'translate(8px,0) rotate(7deg)', offset: .6 }, { transform: 'none' }], { duration: 420 / speed, easing: 'ease-out' }) } pop(e.p, `<span style="color:#ff8fa3">−${e.v}</span>`, [0, -8, 8][e.p % 3]); draw(); await wait(480) }
     else if (e.t === 'block') { play('block'); pop(e.p, 'カチーン!'); await wait(500) }
-    else if (e.t === 'ko') { if (V.center === e.p) V.center = -1; p.cards = []; play('ko'); draw(); await banner(`${who(e.p)}、ダウン!`, 1300) }
-    else if (e.t === 'enter') { V.center = e.p; $('kjs').append($('kj' + e.p)); draw(); say(`${who(e.p)}が街に入った!`); await wait(480); play('stomp'); quake(); await wait(420) }
-    else if (e.t === 'flee') { V.center = -1; say(`${who(e.p)}は街から${e.push ? '押し出された' : '逃げた'}`); draw(); await wait(600) }
+    else if (e.t === 'ko') { if (V.center === e.p) V.center = -1; p.cards = []; play('ko'); draw(); setTimeout(() => dust(...at(e.p), 11), 560 / speed); await banner(`${who(e.p)}、ダウン!`, 1300) }
+    else if (e.t === 'enter') { V.center = e.p; $('kjs').append($('kj' + e.p)); draw(); stomp(e.p); say(`${who(e.p)}が街に入った!`); await wait(540); play('stomp'); quake(); { const c = document.querySelector('.city'); c.classList.remove('sh'); void c.getBoundingClientRect(); c.classList.add('sh') } await wait(420) }
+    else if (e.t === 'flee') { V.center = -1; say(`${who(e.p)}は街から${e.push ? '押し出された' : '逃げた'}`); draw(); stomp(e.p); await wait(640) }
     else if (e.t === 'stay') { say(`${who(e.p)}は街に残った!`); pop(e.p, '残る!'); await wait(700) }
     else if (e.t === 'buy') { p.en -= C[e.k].c; if (C[e.k].keep) p.cards.push(e.k); play('buy'); draw(); cardShow(e.p, e.k); await wait(hum(e.p) ? 800 : 1500) }
     else if (e.t === 'sweep') { p.en -= 2; play('dice'); draw(); await wait(250) }
     else if (e.t === 'last') { V.last = true; draw(); play('warn'); await banner('★20到達! この周で終わり', 1600) }
-    else if (e.t === 'turn') { V.turn = e.p; V.round = S.round; draw(); spin = []; if (hum(e.p)) { play('turn'); await banner(solo() ? 'あなたの番' : `${nm(e.p)}の番`, 750) } }
+    else if (e.t === 'turn') { V.turn = e.p; V.round = S.round; draw(); if (hum(e.p)) { play('turn'); await banner(solo() ? 'あなたの番' : `${nm(e.p)}の番`, 750) } }
   }
   V = JSON.parse(JSON.stringify(S)); draw();
 }
 // ---- 下のパネル ----
 const say = t => { const m = $('msg'); if (m) m.textContent = t };
-const FACE = [[0, 0], [0, 180], [0, -90], [0, 90], [-90, 0], [90, 0]], PUT = ['rotateY(0deg)', 'rotateY(180deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'], FN = ['1', '2', '3', '稲妻', 'パンチ', 'ハート'];
+const pics = F.slice(3).map(f => { const m = new Image(), d = document.createElement('div'); d.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 50 50">${f}</svg>`; m.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(d.firstChild)); return m });
+const starAt = (c, x, y, r) => { c.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * .48 : r, t = Math.PI * (i / 5 - .5); c.lineTo(x + q * Math.cos(t), y + q * Math.sin(t)) } c.closePath(); c.fillStyle = '#f2a900'; c.fill(); c.strokeStyle = Art.ink; c.lineWidth = 1.6; c.stroke() };
+const DIE = { ink: Art.ink, wait: Promise.all([...pics.map(m => m.decode()), document.fonts.load('62px "Dela Gothic One"', '123')]), draw(c, v) { if (v > 3) { if (pics[v - 4].naturalWidth) c.drawImage(pics[v - 4], -37, -37, 74, 74); return } c.fillStyle = Art.ink; c.font = '400 52px "Dela Gothic One",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(v, 0, 14); for (let i = 0; i < v; i++) starAt(c, (i - (v - 1) / 2) * 21, 27, 10) } };
+Dice3D.style('kaiju', DIE); Dice3D.style('keep', { ...DIE, body: [255, 214, 58] });
+const FN = ['1', '2', '3', '稲妻', 'パンチ', 'ハート'];
 function diceHTML(n, act) {
   const d = n > 6 ? Math.min(50, (innerWidth - 20 - 6 * 8) / 7) : Math.min(54, (innerWidth - 20 - 5 * 8) / 6);
-  return `<div id="dice" style="--d:${d}px">${Array.from({ length: n }, (_, i) => `<button class="die${keep[i] ? ' k' : ''}" data-i="${i}" ${act ? `aria-pressed="${!!keep[i]}"` : 'disabled'} ${S.dice.length ? `aria-label="${FN[S.dice[i]]}"` : ''}><span class="cu" style="transform:${rot(i)}">${F.map((f, j) => `<svg viewBox="0 0 50 50" style="transform:${PUT[j]} translateZ(${d / 2 - 1}px)">${f}</svg>`).join('')}</span><em>残す</em></button>`).join('')}</div>`;
+  return `<div id="dice" style="--d:${d}px">${Array.from({ length: n }, (_, i) => `<button class="die${keep[i] ? ' k' : ''}" data-i="${i}" ${act ? `aria-pressed="${!!keep[i]}"` : 'disabled'} ${S.dice.length ? `aria-label="${FN[S.dice[i]]}"` : ''}><span class="cu">${Dice3D.img((S.dice.length ? S.dice[i] : i % 6) + 1, keep[i] ? 'keep' : 'kaiju')}</span><em>残す</em></button>`).join('')}</div>`;
 }
-const rot = i => { const q = spin[i] || [0, 0], f = S.dice.length ? FACE[S.dice[i]] : FACE[i % 6]; return `rotateX(${q[0] * 360 + f[0]}deg) rotateY(${q[1] * 360 + f[1]}deg)` };
 async function rollAnim(kept) {
-  play('dice'); const els = document.querySelectorAll('.die');
-  els.forEach((el, i) => { if (kept[i]) return; const q = spin[i] || [0, 0]; spin[i] = [q[0] + 1 + (i % 2), q[1] + 1 + (i % 3 === 0)]; el.classList.remove('k', 'go'); void el.offsetWidth; el.classList.add('go'); el.firstChild.style.transform = rot(i) }); await wait(950);
+  const els = [...document.querySelectorAll('.die')], r = $('mid').getBoundingClientRect(), g = gid, set = S.dice.map((v, i) => ({ v: v + 1, i, to: els[i] && els[i].firstChild })).filter(d => d.to && !kept[d.i]);
+  set.forEach(d => { d.to.innerHTML = ''; d.to.parentNode.classList.remove('k') });
+  await Dice3D.throw({ dice: set, style: 'kaiju', size: 62, speed, from: hum(S.turn) ? 'bottom' : 'top', area: { x: Math.max(r.left, innerWidth / 2 - 300), y: r.top + r.height * .06, w: Math.min(r.width, 600), h: r.height * .9 }, onland: k => { set[k].to.innerHTML = Dice3D.img(set[k].v, 'kaiju') } });
+  if (g !== gid) throw 'stop'; await wait(120);
 }
 const nDice = () => Game.has(S.ps[S.turn], 'kubi') ? 7 : 6;
 function preview() {
@@ -228,7 +251,7 @@ function how() {
 }
 function start() {
   const { n, mode, me } = cfg, first = Math.floor(Math.random() * n), rest = [0, 1, 2, 3].filter(i => i !== me); chars = mode === 'solo' ? [me, ...rest].slice(0, n) : [0, 1, 2, 3].slice(0, n); humans = chars.map((_, i) => mode !== 'solo' || i === 0);
-  S = Game.create(n, first); hintN = 0; spin = []; keep = []; $('ttl').hidden = true; $('game').hidden = false; intro();
+  S = Game.create(n, first); hintN = 0; keep = []; $('ttl').hidden = true; $('game').hidden = false; intro();
 }
 async function intro() { const g = ++gid; V = JSON.parse(JSON.stringify(S)); buildBoard(); draw(); panel(`<div id="msg">★20か、最後の1匹をめざせ!</div><div id="sub">最初の番: ${who(S.first)}<br>${S.n > 2 ? '早い番の人は、稲妻を少し持って始まるよ。' : ''}</div><div></div>`); try { play('roar', chars[S.first]); await banner(`${solo() && hum(S.first) ? 'あなた' : nm(S.first)}からスタート!`, 1700); if (g === gid) loop() } catch { } }
 function title() {
@@ -236,7 +259,7 @@ function title() {
   const seg = (id, a, k) => { $(id).innerHTML = a.map(([v, t]) => `<button aria-pressed="${cfg[k] === v}">${t}</button>`).join('');[...$(id).children].forEach((b, i) => b.onclick = () => { cfg[k] = a[i][0]; store.set('gabu-cfg', cfg); play('tap'); title() }) };
   seg('s-mode', [['solo', 'ひとりで<small>相手はコンピューター</small>'], ['pass', 'みんなで<small>1台を回して遊ぶ</small>']], 'mode'); seg('s-n', [[2, '2匹'], [3, '3匹'], [4, '4匹']], 'n'); seg('s-me', K.map((k, i) => [i, Art.face(i) + `<small>${k.n}</small>`]), 'me'); $('pick').hidden = cfg.mode !== 'solo';
 }
-function resume(d) { ({ S, chars, humans, hintN, cfg } = d); spin = []; keep = []; $('ttl').hidden = true; $('game').hidden = false; loop() }
+function resume(d) { ({ S, chars, humans, hintN, cfg } = d); keep = []; $('ttl').hidden = true; $('game').hidden = false; loop() }
 $('art').innerHTML = `<ellipse cx="200" cy="158" rx="190" ry="26" fill="#f7dc9a" stroke="${Art.ink}" stroke-width="3"/>${[[96, 60, '#8fb7d8'], [122, 84, '#f08a5d'], [184, 96, '#b98fd0'], [226, 70, '#e8cf6a'], [268, 88, '#8fb7d8']].map(([x, h, c]) => `<rect x="${x}" y="${142 - h}" width="28" height="${h}" fill="${c}" stroke="${Art.ink}" stroke-width="3"/>` + Array.from({ length: Math.floor(h / 16) }, (_, j) => `<path d="M${x + 6} ${152 - h + j * 15}h6m5 0h6" stroke="#fff3b8" stroke-width="6"/>`).join('')).join('')}${[[1, 128, 140, 1], [3, 268, 140, 1], [0, 60, 162, 1.15], [2, 200, 168, 1.05], [-1]].filter(a => a[0] >= 0).map(([i, x, y, z]) => Art.kaiju(i, `transform="translate(${x + (i === 3 ? 60 : 0)} ${y + (i === 3 ? 20 : 0)}) scale(${z})"`)).join('')}`;
 $('start').onclick = () => { Snd.unlock(); play('tap'); start() }; $('hlp').onclick = $('hlp2').onclick = how;
 const sp = () => $('spd').textContent = `はやさ×${speed}`; sp(); $('spd').onclick = () => { speed = { 1: 2, 2: 4, 4: 1 }[speed]; store.set('gabu-spd', speed); sp() };

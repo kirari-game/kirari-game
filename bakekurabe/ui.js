@@ -1,4 +1,6 @@
 {
+const LEAF = new Path2D('M0 9C-11 4-10-7 0-12 10-7 11 4 0 9Z'), VEIN = new Path2D('M0 13V-7M0 3-5-2M0 1 5-4');
+Dice3D.style('leaf', { body: [255, 250, 240], ink: Art.K, pip: Art.K, draw(c, v) { if (v > 1) { for (const i of [[], [2, 6], [2, 4, 6], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]][v - 1]) { c.beginPath(); c.arc((i % 3 - 1) * 23, ((i / 3 | 0) - 1) * 23, 9.6, 0, 7); c.fillStyle = Art.K; c.fill() } return } c.save(); c.scale(3, 3); c.fillStyle = '#6fae2e'; c.fill(LEAF); c.strokeStyle = '#33630f'; c.lineWidth = 1.8; c.lineCap = 'round'; c.stroke(VEIN); c.restore() } });
 const $ = i => document.getElementById(i), app = $('app'), { chara, die, dieG, cup, lamp, leaf, CH } = Art, KS = Object.keys(CH);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), copy = o => JSON.parse(JSON.stringify(o));
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem('bakekurabe-' + k)) } catch { return null } }, set(k, v) { try { v == null ? localStorage.removeItem('bakekurabe-' + k) : localStorage.setItem('bakekurabe-' + k, JSON.stringify(v)) } catch { } } };
@@ -74,7 +76,12 @@ const EV = {
   async deal(v) {
     V = v; sel = null; frame(); say(`${V.round}回戦! サイコロをふるよ`);
     const cu = document.querySelectorAll('.cu>svg,#mec2 svg'); $('mer').classList.add('hid'); cu.forEach(e => e.classList.add('shk')); Snd.play('shake'); await wait(1050);
-    cu.forEach(e => e.classList.remove('shk')); Snd.play('cup'); await wait(350); $('mer').classList.remove('hid'); Snd.play('lift'); await wait(400);
+    cu.forEach(e => { e.classList.remove('shk'); e.animate([{ transform: 'translateY(-16px)' }, { transform: 'scale(1.1,.86)', offset: .6 }, { transform: 'none' }], 300) }); Snd.play('cup'); await wait(350);
+    if (V.P[V.me].dice.length) { // 自分のおわんがひっくり返り、サイコロが卓の上へころがり出る
+      const c = $('mec2').firstElementChild, r = $('tbl').getBoundingClientRect(), to = [...document.querySelectorAll('#mer .die')], d = V.P[V.me].dice.slice(), h = Math.min(r.height, 330); to.forEach(e => e.replaceChildren()); Snd.play('lift');
+      c.animate([{ transform: 'none' }, { transform: 'translate(-8px,-34px) rotate(-50deg)', offset: .5 }, { transform: 'translate(-60px,-20px) rotate(-120deg)', opacity: 0 }], { duration: 420, fill: 'both', easing: 'ease-in' }); await wait(170);
+      await Dice3D.throw({ dice: d.map((v, i) => ({ v, to: to[i] })), style: 'leaf', size: 56, area: { x: r.left, y: r.bottom - h, w: r.width, h: h - 40 }, onland: i => { $('mer')?.classList.remove('hid'); to.forEach((e, j) => { if (j === i) e.innerHTML = Dice3D.img(d[j], 'leaf') }) } });
+    } $('mer').classList.remove('hid'); await wait(200);
     if (V.P[V.me].life > 0) await coach('dice', 'これが きみのサイコロ', `ほかの人には見えないよ。${die(1)} の葉っぱは、<b>どの目にも化ける</b>ラッキーな目!`);
   },
   async bid(v) {
@@ -118,8 +125,8 @@ function ops() {
   order().forEach(i => $('o' + i).className = 'op ' + on(i)); $('mec').className = on(V.me); if (!$('mec').innerHTML) $('mec').innerHTML = chara(V.P[V.me].ch, nap(V.me));
 }
 function cups(open) {
-  const ds = i => V.P[i].dice.map(d => die(d, open ? 'dim' : '').replace('<svg', `<svg data-d="${d}"`)).join('');
-  $('cups').innerHTML = order().map(i => `<div class="cp"><div class="cu">${V.P[i].dice.length ? open || V.phase === 'show' ? `<div class="dg">${ds(i)}</div>` : cup : ''}</div><div class="nm">${esc(V.P[i].name)}${V.P[i].away ? '(通信切れ)' : ''}</div><div class="lps" data-l="${i}" role="img" aria-label="ちょうちん${V.P[i].life}個">${lamps(i)}</div></div>`).join('');
+  const ds = i => V.P[i].dice.map(d => `<span class="die ${open ? 'dim' : ''}" data-d="${d}" role="img" aria-label="${d === 1 ? '葉っぱ' : d}">${Dice3D.img(d, 'leaf')}</span>`).join('');
+  $('cups').innerHTML = order().map(i => `<div class="cp"><div class="cu">${V.P[i].dice.length ? open || V.phase === 'show' ? `<div class="dg">${ds(i)}</div>${open ? `<div class="lift">${cup}</div>` : ''}` : cup : ''}</div><div class="nm">${esc(V.P[i].name)}${V.P[i].away ? '(通信切れ)' : ''}</div><div class="lps" data-l="${i}" role="img" aria-label="ちょうちん${V.P[i].life}個">${lamps(i)}</div></div>`).join('');
   $('mer').innerHTML = `${ds(V.me)}<div id="mec2">${cup}</div>`; $('mel').dataset.l = V.me; $('mel').innerHTML = lamps(V.me);
 }
 // ---- 石の道 ----

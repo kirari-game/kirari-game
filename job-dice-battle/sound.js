@@ -1,6 +1,6 @@
 // 効果音とBGM。すべてその場で合成(音声ファイルなし)。
 const Snd=(()=>{
- let C,out,noise,timer,step=0,next=0,on=true,hot=false;
+ let C,out,noise,on=true;
  try{on=localStorage.getItem('jobdice-snd')!=='0'}catch{}
  const hz=n=>440*2**((n-69)/12);
  function tone(f,t,len,type='square',v=.12,to){const o=C.createOscillator(),g=C.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
@@ -23,14 +23,10 @@ const Snd=(()=>{
   lava:t=>{hiss(t,1.5,1,700,70);tone(60,t,1.3,'sawtooth',.2,32)},out:t=>{run(t,[64,60,55,48],.1,.22,'sawtooth',.13);hiss(t+.35,.5,.7,1400,80)},
   patch:t=>run(t,[67,71,74,79,83,86],.05,.2,'square',.09),
   win:t=>run(t,[72,72,72,76,79,76,79,84],.13,.3,'square',.12),lose:t=>run(t,[67,65,64,60],.2,.35,'triangle',.2)};
- // 戦いの曲。後半(マグマ)で少し速くなる
- const LEAD=[69,0,72,69,0,76,74,72,71,0,74,71,0,67,71,0,69,0,72,76,0,81,79,76,77,0,76,74,76,0,0,0],BASS=[45,45,45,45,43,43,43,43,41,41,41,41,40,40,43,43];
- function music(){if(!on||C.state!=='running')return;if(next<C.currentTime)next=C.currentTime+.05;
-  while(next<C.currentTime+.3){const i=step++%32;if(LEAD[i])tone(hz(LEAD[i]),next,.13,'square',.02);tone(hz(BASS[i>>1]+(i%2?12:0)),next,.13,'triangle',.09);if(i%4===2)hiss(next,.07,.1,2500);if(i%2===0)hiss(next,.02,.04,8000);next+=hot?.125:.15}}
  function unlock(){if(!on)return;if(!C){try{C=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
-   out=C.createDynamicsCompressor();out.connect(C.destination);noise=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;timer=setInterval(music,100)}
+   out=C.createDynamicsCompressor();out.connect(C.destination);noise=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;Bgm.start(C, 'job-dice-battle');}
   if(C.state!=='running')C.resume().catch(()=>{})}
  document.addEventListener('visibilitychange',()=>{if(C)document.hidden?C.suspend():on&&C.resume().catch(()=>{})});
- return{get on(){return on},set hot(v){hot=v},unlock,play(k,a=0){if(on&&C&&FX[k])try{FX[k](C.currentTime+.01,a)}catch(e){console.error(e)}},
+ return{get on(){return on},set hot(v){Bgm.heat(v?.8:0)},unlock,play(k,a=0){ if (k === 'win' || k === 'lose') Bgm.duck(2800);if(on&&C&&FX[k])try{FX[k](C.currentTime+.01,a)}catch(e){console.error(e)}},
   toggle(){on=!on;try{localStorage.setItem('jobdice-snd',on?'1':'0')}catch{}on?unlock():C&&C.suspend()}};
 })();

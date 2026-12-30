@@ -1,6 +1,6 @@
 // 効果音とBGM。すべてその場で合成(音声ファイルなし)。
 const Snd = (() => {
-  let C, out, noise, timer, step = 0, next = 0, on = true;
+  let C, out, noise, on = true;
   try { on = localStorage.getItem('bakekurabe-snd') !== '0' } catch { }
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   function tone(f, t, len, type = 'square', v = .12, to) {
@@ -25,24 +25,18 @@ const Snd = (() => {
     puff: t => { hiss(t, .5, .5, 4200, 250); tone(420, t, .4, 'sine', .15, 110) }, out: t => { hiss(t, .9, .8, 1200, 80); run(t, [62, 57, 51, 45], .13, .3, 'sawtooth', .1) },
     win: t => run(t, [74, 74, 79, 81, 82, 81, 86], .14, .4, 'triangle', .28), lose: t => run(t, [70, 69, 67, 62], .22, .45, 'triangle', .22)
   };
-  // 夕暮れの曲(都節音階、16拍×4小節)
-  const LEAD = [74, 0, 0, 75, 74, 0, 70, 0, 69, 0, 0, 0, 67, 0, 69, 0, 70, 0, 69, 0, 67, 0, 63, 0, 62, 0, 0, 0, 0, 0, 0, 0, 62, 0, 67, 0, 69, 0, 70, 0, 74, 0, 0, 0, 75, 0, 74, 0, 70, 0, 74, 70, 69, 0, 67, 0, 69, 0, 0, 0, 0, 0, 0, 0], BASS = [43, 50, 43, 50, 39, 46, 38, 45, 43, 50, 46, 53, 39, 46, 38, 38];
-  function music() {
-    if (!on || C.state !== 'running') return; if (next < C.currentTime) next = C.currentTime + .05;
-    while (next < C.currentTime + .3) { const i = step++ % 64; if (LEAD[i]) tone(hz(LEAD[i]), next, .5, 'triangle', .05); if (i % 4 === 0) tone(hz(BASS[i / 4]), next, .6, 'sine', .11); if (i % 4 === 2) hiss(next, .03, .035, 7000); next += .19 }
-  }
   function unlock() {
     if (!on) return;
     if (!C) {
       try { C = new (window.AudioContext || window.webkitAudioContext)() } catch { return }
       out = C.createDynamicsCompressor(); out.connect(C.destination); noise = C.createBuffer(1, C.sampleRate * 2.5, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = Math.random() * 2 - 1;
-      timer = setInterval(music, 100);
+      Bgm.start(C, 'bakekurabe');
     }
     if (C.state !== 'running') C.resume().catch(() => { });
   }
   document.addEventListener('visibilitychange', () => { if (C) document.hidden ? C.suspend() : on && C.resume().catch(() => { }) });
   return {
-    get on() { return on }, unlock, play(k, a = 0) { if (on && C) try { FX[k](C.currentTime + .01, a) } catch (e) { console.error(e) } },
+    get on() { return on }, unlock, play(k, a = 0) { if (k === 'win' || k === 'lose') Bgm.duck(2800); if (on && C) try { FX[k](C.currentTime + .01, a) } catch (e) { console.error(e) } },
     toggle() { on = !on; try { localStorage.setItem('bakekurabe-snd', on ? '1' : '0') } catch { } on ? unlock() : C && C.suspend() }
   };
 })();

@@ -20,9 +20,15 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}button:foc
 #hud{position:absolute;inset:8px 10px auto;display:flex;gap:8px;align-items:center;pointer-events:none}#hud>*{pointer-events:auto}
 #rd{background:var(--card);border:3px solid var(--ink);border-radius:99px;padding:4px 14px;font-weight:800;margin-right:auto}
 #hud button{width:44px;min-height:44px;padding:0;border-radius:50%;box-shadow:none;display:grid;place-items:center}#hud svg{width:24px;height:24px}
-.tile{transform-box:fill-box;transform-origin:center}.tile.new{animation:flip .5s}@keyframes flip{0%{transform:translateY(-26px) scale(0,1.15)}55%{transform:translateY(-12px) scale(1.15)}100%{transform:none}}
+.tile{transform-box:fill-box;transform-origin:center}.tile.new{animation:flip .52s .2s both}@keyframes flip{0%{transform:translateY(-22px) scale(0,1.12) skewY(-9deg)}45%{transform:translateY(-24px) scale(1.16) skewY(0)}78%{transform:translateY(3px) scale(1.05,.93)}100%{transform:none}}
+.back{transform-box:fill-box;transform-origin:center;animation:bk .22s ease-in both}@keyframes bk{to{transform:translateY(-22px) scale(0,1.12) skewY(9deg)}}
+.fl{transform-origin:0 4px;animation:fl .34s ease-in-out infinite alternate}@keyframes fl{from{transform:scale(1,.92) skewX(-5deg)}to{transform:scale(.9,1.14) skewX(6deg)}}.tl{animation:tl .9s ease-in-out infinite alternate}@keyframes tl{0%{transform:scale(.92);opacity:.75}40%{transform:scale(1.04)}60%{transform:scale(.97)}to{transform:scale(1.07);opacity:1}}
+.dr{animation:dr 5s linear infinite}@keyframes dr{0%,60%{opacity:0;translate:0 0}62%{opacity:.9;translate:0 0}72%{opacity:.9;translate:0 60px}73%,100%{opacity:0;translate:0 60px}}
+.tw{animation:tw2 .7s both}@keyframes tw2{0%{transform:scale(0)}40%{transform:scale(1.5) rotate(40deg)}100%{transform:scale(0) rotate(90deg)}}
+.rk2{position:absolute;top:0;background:#6d5d59;border:3px solid var(--ink);box-shadow:inset -5px -5px 0 #0003;z-index:2}
+.tile .mo{transform-box:fill-box;transform-origin:center bottom;animation:mo 1.2s ease-in-out infinite alternate}@keyframes mo{to{transform:scale(1.05,.94)}}
 .tile.bad .mo{transform-box:fill-box;transform-origin:center bottom;animation:rage .28s 5 alternate}@keyframes rage{to{transform:scale(1.22) rotate(5deg)}}
-.pc{transition:transform .42s ease-in-out}.pc.run{transition-duration:.09s;transition-timing-function:linear}.pc.hop>g{animation:hop .21s 2}@keyframes hop{50%{transform:translateY(-12px)}}
+.pc{transition:transform .42s ease-in-out}.pc.run{transition-duration:.09s;transition-timing-function:linear}.pc>g{transform-box:fill-box;transform-origin:50% 100%}.pc.hop>g,.pc.run>g{animation:hop .21s 2}.pc.run>g{animation-iteration-count:infinite}@keyframes hop{0%{transform:scale(1.12,.86)}50%{transform:translateY(-14px) rotate(7deg) scale(.95,1.06)}100%{transform:scale(1.08,.9)}}.pc:not(.hop):not(.run)>g{animation:id 1.3s ease-in-out infinite alternate}.pc:nth-child(2n)>g{animation-delay:-.6s!important}@keyframes id{to{transform:scale(1.03,.95)}}
 .fly{transition:transform .5s cubic-bezier(.4,0,.6,1),opacity .15s .45s}
 #boss{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:#c3231c;animation:in .15s}#boss svg{width:min(62%,250px);height:auto;animation:lunge .5s cubic-bezier(.2,1.6,.4,1)}@keyframes lunge{from{transform:scale(.2)}}@keyframes in{from{opacity:0}}
 #boss .big{position:absolute;bottom:8%;color:#fff;font-size:30px;text-shadow:0 3px 0 var(--ink)}
@@ -65,5 +71,5 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}button:foc
     <button class="go" id="play">探検に出発</button><p>音が出ないときは、iPhoneの消音モードを切ってね。相手はコンピューターです。</p></div></div>
 <div class="ov" id="help" hidden><div class="box"><h2>遊び方</h2><ul class="rules"></ul><button class="yy" id="hx">とじる</button></div></div>
 <div class="ov" id="end" hidden><div class="art"><h1 id="et"></h1><div id="pod"></div></div><div class="box"><p id="es" style="font-size:16px"></p><button class="go" id="again">もう1回遊ぶ</button><button id="menu">人数を変える</button></div></div>
-<script src="../yokubari-keep.js"></script><script src="game.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="ui.js"></script>
+<script src="../common/dice3d.js"></script><script src="../common/bgm.js"></script><script src="../yokubari-keep.js"></script><script src="game.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="ui.js"></script>
 </body></html>

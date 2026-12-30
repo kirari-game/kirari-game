@@ -1,6 +1,6 @@
 // 効果音とBGM。音声ファイルは使わず、その場で合成する。
 const Snd = (() => {
-  let C, out, noise, step = 0, next = 0, on = true;
+  let C, out, noise, on = true;
   try { on = localStorage.getItem('yukemuri-snd') !== '0' } catch { }
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   function tone(f, t, len, type = 'triangle', v = .15, to) {
@@ -28,24 +28,18 @@ const Snd = (() => {
     win: t => { [0, .3, .6, .75].forEach(d => drum(t + d, .8)); run(t, [69, 74, 76, 81, 76, 81, 86, 88], .15, .5, 'triangle', .22) },
     lose: t => run(t, [76, 74, 69, 64], .2, .4, 'triangle', .2), fire: t => { tone(500, t, .4, 'sine', .06, 1500); hiss(t + .42, .9, .5, 2600, 200) }
   };
-  // 湯の町の曲。ヨナ抜き音階、8分音符×64
-  const A = [69, 0, 72, 74, 76, 0, 74, 72, 69, 0, 67, 0, 64, 0, 0, 0, 67, 0, 69, 72, 74, 0, 72, 69, 72, 0, 74, 0, 76, 0, 0, 0, 81, 0, 79, 76, 74, 0, 76, 0, 79, 0, 76, 74, 72, 0, 69, 0, 67, 69, 72, 0, 74, 72, 69, 0, 67, 0, 64, 67, 69, 0, 0, 0], D = [45, 52, 48, 55, 43, 50, 45, 52, 41, 48, 43, 50, 45, 52, 40, 45];
-  function music() {
-    if (!on || C.state !== 'running') return; if (next < C.currentTime) next = C.currentTime + .05;
-    while (next < C.currentTime + .3) { const i = step++ % 64; if (A[i]) pluck(A[i], next, .05); if (i % 4 === 0) tone(hz(D[i / 4]), next, .45, 'triangle', .1); if (i % 8 === 4) drum(next, .1); if (i % 4 === 2) hiss(next, .03, .035, 7000); next += .2 }
-  }
   function unlock() {
     if (!on) return;
     if (!C) {
       try { C = new (window.AudioContext || window.webkitAudioContext)() } catch { return }
       out = C.createDynamicsCompressor(); out.connect(C.destination); noise = C.createBuffer(1, C.sampleRate * 2, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = Math.random() * 2 - 1;
-      setInterval(music, 100);
+      Bgm.start(C, 'yukemuri-dice-town');
     }
     if (C.state !== 'running') C.resume().catch(() => { });
   }
   document.addEventListener('visibilitychange', () => { if (C) document.hidden ? C.suspend() : on && C.resume().catch(() => { }) });
   return {
-    get on() { return on }, unlock, play(k, a = 0) { if (on && C) try { FX[k](C.currentTime + .01, a) } catch (e) { console.error(e) } },
+    get on() { return on }, unlock, play(k, a = 0) { if (k === 'win' || k === 'lose') Bgm.duck(2800); if (on && C) try { FX[k](C.currentTime + .01, a) } catch (e) { console.error(e) } },
     toggle() { on = !on; try { localStorage.setItem('yukemuri-snd', on ? '1' : '0') } catch { } on ? unlock() : C && C.suspend() }
   };
 })();

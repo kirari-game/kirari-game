@@ -22,6 +22,10 @@
     h += `<path d="${line}" fill="none" stroke="#d9a35f" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round" opacity=".6"/>`;
     h += P.map(([x, y]) => `<rect x="${x - 37}" y="${y - 37}" width="74" height="74" rx="11" fill="#4b3029" stroke="#8a6350" stroke-width="2.5" stroke-dasharray="7 6"/>`).join('');
     h += `<path d="M122 92l30-54 30 54z" transform="translate(206 -2)" fill="#f0c048" ${st}/><path d="M144 90l9-32 10 32z" transform="translate(205 0)" fill="${K}"/>`;
+    // 壁のたいまつ・しずく・草。たいまつは道の段と段のあいだに置く
+    for (let r = 0; r < 7; r++) for (const x of [108, 292]) h += `<g transform="translate(${x} ${222 + r * 104})"><circle r="52" fill="url(#tg)" class="tl"/><path d="M-4 4h8l-2 17h-4z" fill="#8a5a34" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><g class="fl" style="animation-delay:${-(r * .37 + x * .01)}s"><path d="M0-17C5-9 9-5 8 1 7 7-7 7-8 1-9-4-3-7 0-17z" fill="#ff8a2e" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M0-7C3-3 4 0 3 3 2 5-2 5-3 3-4 0-2-3 0-7z" fill="#ffe27a"/></g></g>`;
+    for (let i = 0; i < 9; i++) h += `<path class="dr" style="animation-delay:${-i * .83}s" d="M0-6C3-1 4 1 4 3a4 4 0 0 1-8 0c0-2 1-4 4-9z" transform="translate(${(i * 131) % 400} ${150 + (i * 217) % 700})" fill="#7fd0e6"/>`;
+    h = `<defs><radialGradient id="tg"><stop stop-color="#ffcf6b" stop-opacity=".62"/><stop offset=".45" stop-color="#ff8a3a" stop-opacity=".22"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient></defs>` + h;
     $('bg').innerHTML = h;
   }
   let W = 400, H = 330;
@@ -35,7 +39,7 @@
     if (c.t === 'gem') { f = '#fff3d9'; body = at(gem(gk(c.v)), -33, -34, .56) + `<text x="17" y="-7" text-anchor="middle" font-size="27" font-family="RocknRoll One,sans-serif" fill="${K}">${c.v}</text>` + [...Array(Math.min(6, c.left)).keys()].map(k => at(gem(gk(c.v)), -32 + k * 11, 3, .19)).join('') }
     else if (c.t === 'crown') { f = c.taken ? '#a89580' : '#ffe58a'; body = c.taken ? '' : at(S.crown, -27, -33, .9) }
     else { f = c.bust ? '#e2402c' : { slime: '#bdeedd', bat: '#dfc8f2', ghost: '#8f9fd6', mimic: '#f0d3a4', dragon: '#ffc9a3' }[c.k]; body = `<g class="mo">${at(S[c.k], -29, -34, .96)}</g>` }
-    return `<g transform="translate(${x} ${y})"><g class="tile ${cls}"><rect x="-38" y="-33" width="76" height="76" rx="11" fill="${K}"/><rect x="-38" y="-38" width="76" height="76" rx="11" fill="${f}" stroke="${K}" stroke-width="3"/>${body}</g></g>`;
+    return `<g transform="translate(${x} ${y})">${cls.includes('new') ? `<g class="back"><rect x="-38" y="-33" width="76" height="76" rx="11" fill="${K}"/><rect x="-38" y="-38" width="76" height="76" rx="11" fill="#8b7f78" stroke="${K}" stroke-width="3"/><path d="M-22-20l14 6 4 14M10-24l-6 12 18 10M-20 18l16-8 8 16" fill="none" stroke="#6a5f59" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text y="12" text-anchor="middle" font-size="38" font-family="RocknRoll One,sans-serif" fill="#fff3d9" stroke="${K}" stroke-width="6" paint-order="stroke">？</text></g>` : ''}<g class="tile ${cls}"><rect x="-38" y="-33" width="76" height="76" rx="11" fill="${K}"/><rect x="-38" y="-38" width="76" height="76" rx="11" fill="${f}" stroke="${K}" stroke-width="3"/>${body}</g></g>`;
   }
   const tiles = cls => $('tiles').innerHTML = g.path.map((c, i) => tile(c, i, i === g.path.length - 1 ? cls : '')).join('');
   const pc = i => $('pcs').children[i];
@@ -44,9 +48,11 @@
   async function goHome(i, from) { for (let k = from; k >= 0; k -= 1) { put(i, k, 'run'); await wait(75) } put(i, -1, 'run') }
   function throwGems(c, i) {
     const [x, y] = px(i); if (still) return;
-    $('fx').innerHTML = ppl.flatMap((_, j) => g.inside[j] && c.each ? [j, j] : []).map((j, n) => `<g class="fly" data-j="${j}" style="transform:translate(${x - 24 + n * 4}px,${y - 34}px)">${at(gem(gk(c.v)), 0, 0, .24)}</g>`).join('');
-    $('fx').getBoundingClientRect(); for (const e of $('fx').children) { const [a, b] = seat(+e.dataset.j, i); e.style.transform = `translate(${a - 7}px,${b - 12}px)`; e.style.opacity = 0 }
+    const L = ppl.flatMap((_, j) => g.inside[j] ? Array(Math.min(4, c.each)).fill(j) : []); $('fx').innerHTML = L.map(() => `<g>${at(gem(gk(c.v)), 0, 0, .27)}</g>`).join('') + `<g class="tw" style="transform-origin:${x}px ${y}px"><path d="M${x} ${y - 62}l5 19 19 5-19 5-5 19-5-19-19-5 19-5z" fill="#fff" opacity=".9"/></g>`;
+    L.forEach((j, n) => { const [a, b] = seat(j, i), dx = (n - (L.length - 1) / 2) * 13; $('fx').children[n].animate([{ transform: `translate(${x - 9}px,${y - 14}px) scale(.3)` }, { transform: `translate(${x - 9 + dx}px,${y - 66 - n % 3 * 9}px) scale(1.25) rotate(${dx}deg)`, offset: .42, easing: 'ease-in-out' }, { transform: `translate(${a - 7}px,${b - 16}px) scale(.7)`, opacity: 1, offset: .94 }, { transform: `translate(${a - 7}px,${b - 14}px) scale(.2)`, opacity: 0 }], { duration: 760, delay: n * 38, fill: 'both', easing: 'ease-out' }) });
   }
+  // 全滅: 天井から岩が落ちてくる
+  function rocks() { if (still) return; const v = $('view'), H2 = v.clientHeight; for (let i = 0; i < 16; i++) { const e = document.createElement('i'), s = 16 + Math.random() * 34; e.className = 'rk2'; e.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s * .8}px;border-radius:${30 + Math.random() * 30}% ${40 + Math.random() * 25}% ${28 + Math.random() * 30}% 44%`; v.append(e); e.animate([{ transform: `translateY(-60px) rotate(0)` }, { transform: `translateY(${H2 - s}px) rotate(${200 + Math.random() * 200}deg)`, offset: .62, easing: 'ease-out' }, { transform: `translateY(${H2 - s - 26}px) rotate(${420}deg)`, offset: .78, easing: 'ease-in' }, { transform: `translateY(${H2 + 40}px) rotate(500deg)` }], { duration: 900 + Math.random() * 500, delay: Math.random() * 420, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'both' }).onfinish = () => e.remove() } }
 
   // ---- 表示 ----
   const pct = () => Math.round(Game.risk(g) * 100);
@@ -118,7 +124,7 @@
     await wait(300); finish('全員、無事に帰ってきた！', '');
   }
   async function bust(c, before) {
-    tag = []; Snd.play('bust'); const d = document.createElement('div'); d.id = 'boss'; d.innerHTML = svg(c.k) + '<span class="big">全滅！</span>'; $('view').append(d); if (!still) $('view').classList.add('shake');
+    tag = []; Snd.play('bust'); const d = document.createElement('div'); d.id = 'boss'; d.innerHTML = svg(c.k) + '<span class="big">全滅！</span>'; $('view').append(d); rocks(); if (!still) $('view').classList.add('shake');
     bars(); say(`${MN[c.k]}が2回目！`, before[ME] ? `あなたは袋の${before[ME]}個を全部落とした…` : c.who[ME] ? '袋はからっぽだったから、損はなし' : 'あなたは先に帰ってセーフ！'); acts([]);
     const r = run; await new Promise(ok => setTimeout(ok, 1500)); d.remove(); $('view').classList.remove('shake'); if (r !== run) throw 'stop';
     ppl.forEach((_, i) => put(i, -1)); look(-1);
