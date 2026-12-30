@@ -3,7 +3,7 @@
   const HUB = (() => { try { return window.parent !== window && window.parent.Hiroba || null } catch { return null } })(), RM = HUB && HUB.enter(window); let ME = 0, T = null; // T=友だちの部屋の卓
   const $ = i => document.getElementById(i), WHO = ['pon', 'kon', 'kero', 'mimi'], nm = p => !T ? Art.LOOK[WHO[p]].name : p === ME ? 'きみ' : T.seats[p].cpu ? Art.LOOK[WHO[p]].name : T.seats[p].name, rel = p => (p - ME + 4) % 4, { COL, JA, INK } = Art;
   const load = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } };
-  let s = null, view = null, sel = null, busy = true, gen = 0, skill = load('heso-lv') || .55, fast = !!load('heso-fast'), seen = load('heso-seen') || {}, fresh = [], rec = load('heso-rec') || { n: 0, w: 0 };
+  let s = null, view = null, sel = [], /* えらんだカード。出す順 */ busy = true, gen = 0, skill = load('heso-lv') || .55, fast = !!load('heso-fast'), seen = load('heso-seen') || {}, fresh = [], rec = load('heso-rec') || { n: 0, w: 0 };
   const sleep = ms => new Promise(r => setTimeout(r, fast ? ms * .5 : ms));
 
   // ---- 盤 ----
@@ -31,7 +31,7 @@
     $('w' + p).innerHTML = `<g transform="${tr(x, y)}"><ellipse cy="33" rx="28" ry="6" fill="${INK}" opacity=".25"/><g class="${now ? 'now' : ''}"><g id="a${p}"><g transform="translate(-34 -42) scale(.85)">${Art.animal(WHO[p], mood)}</g></g></g>${view.shield[p] ? `<g transform="${tr(-31, -18, 1.1)}">${Art.teru}</g>` : ''}</g>
     <g transform="${tr(tx, ty)}"><rect x="-36" y="-16" width="72" height="34" rx="9" fill="${now ? '#fff' : '#fff6da'}" stroke="${INK}" stroke-width="${now ? 3 : 1.6}"/><text class="nm" x="-30" y="6" ${nm(p).length > 2 ? 'textLength="37" lengthAdjust="spacingAndGlyphs"' : ''}>${nm(p)}</text><rect x="11" y="-11" width="20" height="24" rx="4" fill="${n === 1 ? '#e0452b' : INK}"/><text class="ct2" x="21" y="6">${n}</text></g>`;
   }
-  function cloudAt(c) { const [x, y] = at(c, R); $('cloud').setAttribute('style', `transform:translate(${x}px,${y - 14}px)`) }
+  function cloudAt(c, ms = 200) { const [x, y] = at(c, R); $('cloud').setAttribute('style', `transform:translate(${x}px,${y - 14}px);transition-duration:${ms}ms`) }
   function topCard(pop) {
     $('top').innerHTML = `<rect x="201" y="153" width="72" height="98" rx="12" fill="${COL[view.color]}" stroke="#fff" stroke-width="3"/><g transform="translate(207 159)">${Art.card(view.top)}</g><g transform="${tr(237, 260)}"><rect x="-25" y="-9" width="50" height="19" rx="9.500" fill="${COL[view.color]}" stroke="#fff" stroke-width="2"/><text class="ct2" y="6">${JA[view.color]}</text></g>`;
     if (pop) { $('top').classList.remove('pop'); $('top').getBoundingClientRect(); $('top').classList.add('pop') }
@@ -40,10 +40,10 @@
   const sync = () => { view = { n: s.hands.map(h => h.length), hand: [...s.hands[ME]], cloud: s.cloud, dir: s.dir, shield: [...s.shield], top: s.top, color: s.color, turn: s.turn, pile: s.pile.length, mood: ['', '', '', ''] }; };
 
   function ghost() {
-    const c = sel && s.hands[ME].find(x => x.id === sel.id); let g = '';
+    const c = sel[0], n = sel.length; let g = '';
     if (c && Game.isNum(c)) {
-      for (let i = 1; i <= +c.k; i++) { const [x, y] = at((((s.cloud + s.dir * i) % 16) + 16) % 16); g += `<circle cx="${x}" cy="${y}" r="${i == c.k ? 25 : 14}" fill="none" stroke="#fff" stroke-width="4" ${i == c.k ? 'stroke-dasharray="7 5"' : ''}/>` }
-      const [x, y] = at(Game.landing(s, c)); g += `<g opacity=".6" transform="${tr(x, y - 6, .8)}">${Art.cloud}</g>`;
+      const all = +c.k * n; for (let i = Math.max(1, all - 15); i <= all; i++) { const [x, y] = at((((s.cloud + s.dir * i) % 16) + 16) % 16); g += `<circle cx="${x}" cy="${y}" r="${i === all ? 25 : 14}" fill="none" stroke="#fff" stroke-width="4" ${i === all ? 'stroke-dasharray="7 5"' : ''}/>` }
+      const [x, y] = at(Game.landing(s, c, n)); g += `<g opacity=".6" transform="${tr(x, y - 6, .8)}">${Art.cloud}</g>`;
     } else if (c && c.k === 'dice') for (let i = 1; i <= 6; i++) { const [x, y] = at((((s.cloud + s.dir * i) % 16) + 16) % 16); g += `<circle cx="${x}" cy="${y}" r="19" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/>` }
     $('ghost').innerHTML = g;
   }
@@ -52,13 +52,13 @@
   const order = c => c.c ? Game.COLORS.indexOf(c.c) * 10 + (Game.isNum(c) ? +c.k : { dice: 7, turn: 8, teru: 9 }[c.k]) : 99;
   const label = c => c.k === 'niji' ? 'にじ' : JA[c.c] + 'の' + (Game.isNum(c) ? c.k : Art.NAME[c.k]);
   function hand() {
-    const h = [...view.hand].sort((a, b) => order(a) - order(b)), mine = !busy && s.turn === ME, ok = mine ? Game.playable(s).map(c => c.id) : [];
+    const h = [...view.hand].sort((a, b) => order(a) - order(b)), mine = !busy && s.turn === ME, ok = mine ? Game.playable(s).map(c => c.id) : [], more = mine && sel.length ? Game.mates(s, sel[0]).map(c => c.id) : [];
     const W = Math.min($('hand').clientWidth || 360, 560), rows = h.length <= 7 ? 1 : h.length <= 18 ? 2 : 3, per = Math.ceil(h.length / rows), cw = rows > 1 ? 54 : 64, gap = per > 1 ? Math.min(6, (W - cw - 4) / (per - 1) - cw) : 0;
     $('hand').className = mine ? '' : 'wait'; $('hand').replaceChildren(...Array.from({ length: rows }, (_, r) => {
       const d = document.createElement('div'); d.className = 'hr';
       h.slice(r * per, r * per + per).forEach((c, i) => {
-        const b = document.createElement('button'), o = ok.includes(c.id); b.dataset.id = c.id; b.className = 'c' + (o ? ' ok' : '') + (sel && sel.id === c.id ? ' sel' : '') + (fresh.includes(c.id) ? ' new' : ''); b.style.width = cw + 'px'; if (i) b.style.marginLeft = gap + 'px';
-        b.innerHTML = `<svg viewBox="0 0 60 86" aria-hidden="true">${Art.card(c)}</svg>`; b.setAttribute('aria-label', label(c) + (mine && !o ? ' 今は出せない' : '')); b.onclick = () => tap(c, o); d.append(b);
+        const b = document.createElement('button'), o = ok.includes(c.id) || more.includes(c.id), k = sel.findIndex(x => x.id === c.id); b.dataset.id = c.id; b.className = 'c' + (o ? ' ok' : '') + (k >= 0 ? ' sel' : more.includes(c.id) ? ' add' : '') + (fresh.includes(c.id) ? ' new' : ''); b.style.width = cw + 'px'; if (i) b.style.marginLeft = gap + 'px';
+        b.innerHTML = `<svg viewBox="0 0 60 86" aria-hidden="true">${Art.card(c)}</svg>${k >= 0 && sel.length > 1 ? `<i>${k + 1}</i>` : ''}`; b.setAttribute('aria-label', label(c) + (mine && !o ? ' 今は出せない' : k < 0 && more.includes(c.id) ? ' いっしょに出せる' : '')); if (k >= 0) b.setAttribute('aria-pressed', 'true'); b.onclick = () => tap(c, ok.includes(c.id)); d.append(b);
       }); return d;
     })); fresh = [];
   }
@@ -70,26 +70,33 @@
   // ---- 自分の番 ----
   const TIP = { dice: 'サイコロの目だけ雲が進む。当たった人は3枚！', turn: '順番と雲の向きがぎゃくになる', teru: '次のかみなりを1回ふせいでくれる', niji: 'いつでも出せる。次の色をえらんでね' };
   function mine() {
-    busy = false; sel = null; const ok = Game.playable(s);
+    busy = false; sel = []; const ok = Game.playable(s);
     if (s.drew !== null) { const c = s.hands[ME].find(x => x.id === s.drew); return tap(c, true) }
     hand(); ghost(); $('deckb').classList.toggle('hot', !ok.length);
     say(ok.length ? `きみの番。${JA[s.color]}の色か「${Game.isNum(s.top) ? s.top.k : Art.NAME[s.top.k]}」が出せるよ` : '出せるカードがない！ 山札から1枚引こう'); acts([['1枚引く', draw, ok.length ? '' : 'go']]);
   }
   function tap(c, ok) {
-    if (busy || s.turn !== ME) return; Snd.unlock();
-    if (!ok) { say(`${label(c)}は今は出せないよ。色か数字を合わせてね`); return }
-    if (sel && sel.id === c.id && c.k !== 'niji') return play(c);
-    sel = c; Snd.play('tap'); hand(); ghost(); $('deckb').classList.remove('hot');
-    const drew = s.drew !== null, no = drew ? [['出さない', () => go({ t: 'pass' })]] : [['引く', draw]];
-    if (Game.isNum(c)) {
-      const p = Game.owner(Game.landing(s, c)), last = s.hands[ME].length === 1;
-      say((drew ? '出せるカードを引いた！ ' : '') + `雲が${c.k}マス進む。` + (p < 0 ? 'だれにも落ちない' : s.shield[p] ? `${nm(p)}に落ちるけど、てるてる坊主が守る` : p === ME ? 'きみに落ちる！' + (last ? 'あがれないよ' : 'カード+2枚') : `${nm(p)}に落ちる！ カード+2枚`));
-    } else say((drew ? '引いたカード: ' : '') + TIP[c.k]);
-    acts(c.k === 'niji' ? Game.COLORS.map(k => [JA[k], () => play(c, k), k]).concat(drew ? no : []) : [['出す', () => play(c), 'go'], ...no]);
+    if (busy || s.turn !== ME) return; Snd.unlock(); const mates = Game.mates(s, c), join = sel.length && Game.isNum(c) && sel[0].k === c.k, in_ = sel.some(x => x.id === c.id);
+    if (in_ && !mates.length && c.k !== 'niji') return play();
+    if (in_ && mates.length) { const left = sel.filter(x => x.id !== c.id), can = Game.playable(s), f = left.find(x => can.some(y => y.id === x.id)); if (!f) sel = []; else sel = [f, ...left.filter(x => x !== f)]; if (!sel.length) return mine() }
+    else if (join) sel = [...sel, c];
+    else if (!ok) { say(`${label(c)}は今は出せないよ。色か数字を合わせてね`); return }
+    else sel = [c];
+    Snd.play('tap'); chosen();
   }
-  const play = (c, color) => go({ t: 'play', id: c.id, color });
+  // えらんだカードを出すとどうなるか
+  function chosen() {
+    const c = sel[0], n = sel.length; hand(); ghost(); $('deckb').classList.remove('hot');
+    const drew = s.drew !== null, no = drew ? [['出さない', () => go({ t: 'pass' })]] : [['引く', draw]], rest = Game.mates(s, c).filter(x => !sel.some(y => y.id === x.id));
+    if (Game.isNum(c)) {
+      const p = Game.owner(Game.landing(s, c, n)), last = s.hands[ME].length === n;
+      say((drew && n === 1 ? '出せるカードを引いた！ ' : '') + `雲が${n > 1 ? `${c.k}×${n}で` : ''}${+c.k * n}マス進む。` + (p < 0 ? 'だれにも落ちない' : s.shield[p] ? `${nm(p)}に落ちるけど、てるてる坊主が守る` : p === ME ? 'きみに落ちる！' + (last ? 'あがれないよ' : 'カード+2枚') : `${nm(p)}に落ちる！ カード+2枚`) + (n > 1 ? `。次の色は${JA[sel[n - 1].c]}` : rest.length ? `。ほかの${c.k}もいっしょに出せるよ` : ''));
+    } else say((drew ? '引いたカード: ' : '') + TIP[c.k]);
+    acts(c.k === 'niji' ? Game.COLORS.map(k => [JA[k], () => play(k), k]).concat(drew ? no : []) : [[n > 1 ? `${n}枚出す` : '出す', () => play(), 'go'], ...(rest.length ? [[`${c.k}をぜんぶ`, () => { sel = [...sel, ...rest]; Snd.play('tap'); chosen() }]] : []), ...no]);
+  }
+  const play = color => go({ t: 'play', ids: sel.map(c => c.id), color });
   function draw() { if (busy || !s || s.turn !== ME || s.drew !== null) return; Snd.unlock(); go({ t: 'draw' }) }
-  async function go(a) { if (busy) return; busy = true; sel = null; acts(); ghost(); $('deckb').classList.remove('hot'); if (T) { hand(); return T.send(a) } const g = gen; await show(Game.act(s, a), g); if (g === gen) loop(g) }
+  async function go(a) { if (busy) return; busy = true; sel = []; acts(); ghost(); $('deckb').classList.remove('hot'); if (T) { hand(); return T.send(a) } const g = gen; await show(Game.act(s, a), g); if (g === gen) loop(g) }
 
   // ---- 進行 ----
   async function loop(g) {
@@ -104,9 +111,17 @@
   async function show(ev, g) {
     for (const e of ev) {
       if (g !== gen) return;
-      if (e.t === 'play') { view.top = e.card; view.color = e.color; view.n[e.p]--; const from = e.p === ME && document.querySelector(`#hand [data-id="${e.card.id}"]`)?.getBoundingClientRect() || spot(e.p); if (e.p === ME) view.hand = view.hand.filter(c => c.id !== e.card.id); hand(); await flyCard(Art.card(e.card), from, svgBox(207, 159, 60, 86), e.p === ME ? 360 : 352); if (g !== gen) return; Snd.play('card'); topCard(true); who(e.p); hand(); say(`${nm(e.p)}が ${label(e.card)} を出した` + (e.card.k === 'niji' ? `。色は${JA[e.color]}に` : '')); if (e.card.k === 'niji') Snd.play('niji'); await sleep(650) }
+      if (e.t === 'play') {
+        const cs = e.cards || [e.card], many = cs.length > 1;
+        for (const [i, c] of cs.entries()) {
+          const from = e.p === ME && document.querySelector(`#hand [data-id="${c.id}"]`)?.getBoundingClientRect() || spot(e.p); if (e.p === ME) view.hand = view.hand.filter(x => x.id !== c.id); view.n[e.p]--; hand();
+          await flyCard(Art.card(c), from, svgBox(207, 159, 60, 86), e.p === ME ? 360 : 352, many ? 270 : 380); if (g !== gen) return; view.top = c; view.color = c.c || e.color; Snd.play('card'); topCard(true); who(e.p); hand();
+          if (many) { bubble(e.p, `${i + 1}枚！`); await sleep(110) }
+        }
+        const c = e.card; say(many ? `${nm(e.p)}が「${c.k}」を${cs.length}枚まとめて出した！ 色は${JA[e.color]}` : `${nm(e.p)}が ${label(c)} を出した` + (c.k === 'niji' ? `。色は${JA[e.color]}に` : '')); if (c.k === 'niji') Snd.play('niji'); await sleep(many ? 850 : 650);
+      }
       if (e.t === 'draw') { await gain(e.p, e.cards); say(`${nm(e.p)}が1枚引いた`); await sleep(500) }
-      if (e.t === 'move') { for (let i = 0; i < e.path.length; i++) { cloudAt(view.cloud = e.path[i]); { const [x, y] = at(view.cloud); rain(x, y); if (!calm) $('cloud').firstElementChild.animate([{ transform: 'scale(1.12,.84)' }, { transform: 'translateY(-15px) scale(.92,1.12)', offset: .5 }, { transform: 'scale(1.14,.84)', offset: .88 }, { transform: 'none' }], { duration: fast ? 115 : 230 }) } Snd.play('step', i); await sleep(230) } await sleep(150) }
+      if (e.t === 'move') { const ms = Math.max(70, Math.min(230, 2400 / e.path.length)); for (let i = 0; i < e.path.length; i++) { cloudAt(view.cloud = e.path[i], ms * .87); { const [x, y] = at(view.cloud); rain(x, y); if (!calm) $('cloud').firstElementChild.animate([{ transform: 'scale(1.12,.84)' }, { transform: 'translateY(-15px) scale(.92,1.12)', offset: .5 }, { transform: 'scale(1.14,.84)', offset: .88 }, { transform: 'none' }], { duration: fast ? ms / 2 : ms }) } Snd.play('step', i % 12); await sleep(ms) } await sleep(150) }
       if (e.t === 'dice') await roll(e.n);
       if (e.t === 'zap') await zap(e, g);
       if (e.t === 'block') { view.shield[e.p] = false; Snd.play('block'); who(e.p, 'joy'); bubble(e.p, 'セーフ！'); say(`てるてる坊主が${nm(e.p)}を守った！`); await sleep(1100); who(e.p) }
@@ -193,7 +208,7 @@
   async function online() {
     T = HUB.table(RM, RULE); ME = T.me; $('title').hidden = true; $('game').hidden = false; const g = ++gen; let k = 0;
     for (; ;) {
-      const m = await T.next(), my = ++k, first = !view, look = () => { sync(); s.hands.forEach((h, p) => { if (h.length === 1 && s.safe[p]) view.mood[p] = 'hide' }) }; s = m.S; busy = true; sel = null; $('call').hidden = true; acts();
+      const m = await T.next(), my = ++k, first = !view, look = () => { sync(); s.hands.forEach((h, p) => { if (h.length === 1 && s.safe[p]) view.mood[p] = 'hide' }) }; s = m.S; busy = true; sel = []; $('call').hidden = true; acts();
       if (m.jump || first) { look(); drawBoard(); all(); if (first) { Snd.play('deal'); say(`${nm(s.turn)}からスタート。先の人は手札が1枚多いよ`); await sleep(1300) } } else { ghost(); await show(m.ev, g); look(); all() }
       if (s.winner >= 0) return finish(); if (!T.idle()) continue;
       const c = s.call, answer = (a, b) => ok => my === k && T.send({ t: ok ? a : b });
@@ -206,7 +221,7 @@
   // ---- 開始・保存 ----
   const save = () => store('heso-save', s);
   function begin(from) {
-    const g = ++gen; s = from || Game.start(); s.hands.forEach((h, p) => { if (h.length === 1) s.safe[p] = true }); sel = null; busy = true; $('title').hidden = true; $('game').hidden = false; $('call').hidden = true;
+    const g = ++gen; s = from || Game.start(); s.hands.forEach((h, p) => { if (h.length === 1) s.safe[p] = true }); sel = []; busy = true; $('title').hidden = true; $('game').hidden = false; $('call').hidden = true;
     sync(); s.hands.forEach((h, p) => { if (h.length === 1) view.mood[p] = 'hide' }); drawBoard(); all(); acts(); Snd.play('deal'); say(from ? 'つづきから！' : `${nm(s.turn)}からスタート。先の人は手札が1枚多いよ`); scrollTo(0, 0); setTimeout(() => { if (g === gen) loop(g) }, 1300);
   }
   function title() {
@@ -216,7 +231,8 @@
   const sv = c => `<svg viewBox="0 0 60 86" aria-hidden="true">${Art.card(c)}</svg>`, rule = (p, b, t) => `<div class="rule">${p}<div><b>${b}</b><span>${t}</span></div></div>`;
   $('help').innerHTML = `<h2>あそびかた</h2>` +
     rule(`<svg viewBox="0 0 124 86" aria-hidden="true">${Art.card({ c: 'ame', k: '4' })}<g transform="translate(64 0)">${Art.card({ c: 'hi', k: '4' })}</g></svg>`, '色か数字を合わせて出す', '手札を先になくした人の勝ち。出せないときや出したくないときは、山札から1枚引く。') +
-    rule(`<svg viewBox="-39 -34 78 54" aria-hidden="true">${Art.cloud}</svg>`, '出した数字だけ雲が進む', '4を出したら4マス。カードをえらぶと、どこに止まるか先に見えるよ。') +
+    rule(`<svg viewBox="0 0 124 100" aria-hidden="true">${['hi', 'kaze', 'yuki'].map((c, i) => `<g transform="translate(${i * 32} ${i * 7})">${Art.card({ c, k: '3' })}</g>`).join('')}</svg>`, '同じ数字は、まとめて出せる', '色がちがっても何枚でもOK。はじめの1枚は、場に出せるカードにする。最後に出した色が次の色。雲は合計ぶん進む(3を3枚なら9マス)。') +
+    rule(`<svg viewBox="-39 -34 78 54" aria-hidden="true">${Art.cloud}</svg>`, '出した数字だけ雲が進む', '4を出したら4マス、4を2枚なら8マス。カードをえらぶと、どこに止まるか先に見えるよ。') +
     rule(`<svg viewBox="0 -8 80 100" aria-hidden="true">${Art.animal('kon', 'zap')}</svg>`, 'いなずまマスに止まるとドカン', 'その家の人はカードが2枚ふえる。最後の1枚で自分に落ちると、あがれない。') +
     rule(`<svg viewBox="0 -8 80 100" aria-hidden="true">${Art.animal('pon', 'hide')}</svg>`, 'のこり1枚で「ヘソかくせ！」', '赤いボタンをおし忘れるとカードが2枚ふえる。相手が忘れたら、きみが見つけてふやせる。') +
     `<h2 style="font-size:20px;margin-top:18px">とくべつなカード</h2><div class="kinds">` + rule(sv({ c: 'hi', k: 'dice' }), 'サイコロ雲', 'サイコロの目だけ雲が進む。当たった人は3枚ふえる。') + rule(sv({ c: 'kaze', k: 'turn' }), 'つむじ風', '順番と雲の向きがぎゃくになる。') + rule(sv({ c: 'ame', k: 'teru' }), 'てるてる坊主', '自分の家につける。次のかみなりを1回ふせぐ。') + rule(sv({ c: null, k: 'niji' }), 'にじ', 'いつでも出せて、次の色をえらべる。') + `</div><div class="row" style="margin-top:16px"><button class="btn go" id="close">わかった</button></div>`;
