@@ -60,6 +60,12 @@ const Bgm = (() => {
       A: ['Am Bb Am E7 Dm Am F E7', 'A5 E5 C5 E5 A5 G#5 A5/4 | Bb5 F5 D5 F5 Bb5/6 r | A5 E5 C5 E5 B5 C6 A5/4 | G#5/6 E5 B4/4 r/4 | F5/4 A5 F5 D5/4 r/4 | E5/4 A5 E5 C5/4 r/4 | A4 C5 F5 A5 G#5 A5 F5/4 | E5/8 r/8'],
       B: ['F G C E7 Am Bb Dm E7', 'C5/6 F5 A5/8 | B4/6 D5 G5/8 | E5/4 G5/4 C6/4 B5/4 | G#5/8 E5/4 r/4 | A5/3 G#5/3 A5 E5/8 | Bb5/3 A5/3 Bb5 F5/8 | D5 F5 A5 D6 C6 A5 F5/4 | E5/4 G#5/4 B5/4 r/4']
     },
+    'doron-trump': { // 月夜のいかさま (ジャズ)
+      bpm: 126, vol: 1, swing: .32, lead: 'mallet', lead2: 'reed', comp: 'pluck', bass: '1...3...5...8...', stab: '..x...x...x..x..', order: 'AAB',
+      drum: { k: 'x.......x.....x.', h: 'x...x.x.x...x.x.', r: '....x.......x...', w: '..........x.....' },
+      A: ['Cm Fm Cm G7 Ab Fm G7 Cm', 'G4 C5 Eb5/3 D5/1 C5 r G4 r | Ab4 C5 F5/3 Eb5/1 C5/4 Ab4/4 | G5 r F#5 G5 Eb5 C5 G4/4 | B4/3 D5/1 F5 Eb5 D5/4 r/4 | Eb5 r Ab5 G5 Eb5/4 C5/4 | F5/3 Eb5/1 D5 C5 Ab4/4 C5/4 | B4 D5 G5 F5 D5 B4 G4/4 | C5 r G4 r C5/4 r/4'],
+      B: ['Fm Bb7 Eb Cm Ab Dm7 G7 G7', 'Ab5/6 G5 F5/4 C5/4 | D5 F5 Ab5/4 G5 F5 D5/4 | G5/6 F5 Eb5/4 Bb4/4 | C5 Eb5 G5 C6 Bb5/4 G5/4 | Ab5/3 G5/1 Eb5 C5 Ab4/6 r | A4 C5 F5 D5 A5/4 F5/4 | G5 F5 D5 B4 G4 B4 D5 F5 | G5/4 r/4 G4 r G4 r']
+    },
     'yukemuri-dice-town': { // 湯の町さんぽ
       bpm: 92, vol: 1.1, swing: .12, lead: 'koto', lead2: 'flute', comp: 'pluck', bass: '1.....5.1...5...', stab: '..x.x.x...x.x.x.', order: 'AAB',
       drum: { t: 'x.........x.....', w: '....x.......x...', h: '..x...x...x...x.', c: 'x...............' },
