@@ -9,6 +9,7 @@
 //     cpu(S, 席, 時間切れか),               // コンピューターの操作。通信が切れた人・時間切れの人の代わりもする
 //     limit(S), over(S), fallback,         // 持ち時間(ms、0なら無制限)、決着したか、cpu の操作がだめだったときの操作
 //     mask(S, 席), maskEv(できごと, 席)     // (省略可) その席に見せてはいけないものを隠す(写しが渡される)
+//     maskAct(操作, 席, 動いた席)          // (省略可) ほかの席に配る「操作」から、見せてはいけないものを隠す
 //   });
 //   T.me, T.seats
 //   const m = await T.next()   次の1手 {S, ev, p:動いた席, a:操作, jump:演出なしで今の状態に合わせる}。呼ぶと「前の1手を見終わった」と伝わる
@@ -28,7 +29,7 @@ const Table = (R, o, hub) => {
     const pack = (s, ev, x) => ({ t: 'step', n, S: o.mask ? o.mask(copy(S), s) : S, ev: o.maskEv ? copy(ev).map(e => o.maskEv(e, s)) : ev, ...x });
     const push = (ev, p, a) => {
       n++; at = Date.now(); const w = o.waiting(S); seats.forEach((_, s) => { if (s === p || !before.includes(s) || !w.includes(s)) { since[s] = n; clearTimeout(tm[s]); tm[s] = 0 } }); before = w; acks.length = 0;
-      R.over(!!o.over(S)); hum.forEach(s => away[s] || out(s, pack(s, ev, { p, a }))); clearTimeout(wake); wake = later(() => { hum.forEach(s => acks[s] = true); tick() }, 20000); tick();
+      R.over(!!o.over(S)); hum.forEach(s => away[s] || out(s, pack(s, ev, { p, a: o.maskAct && s !== p ? o.maskAct(a, s, p) : a }))); clearTimeout(wake); wake = later(() => { hum.forEach(s => acks[s] = true); tick() }, 20000); tick();
     };
     const act = (s, a, x) => { let ev = null; try { ev = o.apply(S, s, a, { live: hum.filter(h => !away[h]), auto: auto(s), ...x }) } catch (e) { console.error(e) } if (ev) push(ev, s, a); return !!ev };
     const robot = (s, late) => { slow[s] = late; let a = null; try { a = o.cpu(S, s, late) } catch (e) { console.error(e) } if (!(a && act(s, a)) && !(o.fallback && act(s, o.fallback))) console.error('進められない手', s, JSON.stringify(a)) };

@@ -66,6 +66,12 @@ const Bgm = (() => {
       A: ['Cm Fm Cm G7 Ab Fm G7 Cm', 'G4 C5 Eb5/3 D5/1 C5 r G4 r | Ab4 C5 F5/3 Eb5/1 C5/4 Ab4/4 | G5 r F#5 G5 Eb5 C5 G4/4 | B4/3 D5/1 F5 Eb5 D5/4 r/4 | Eb5 r Ab5 G5 Eb5/4 C5/4 | F5/3 Eb5/1 D5 C5 Ab4/4 C5/4 | B4 D5 G5 F5 D5 B4 G4/4 | C5 r G4 r C5/4 r/4'],
       B: ['Fm Bb7 Eb Cm Ab Dm7 G7 G7', 'Ab5/6 G5 F5/4 C5/4 | D5 F5 Ab5/4 G5 F5 D5/4 | G5/6 F5 Eb5/4 Bb4/4 | C5 Eb5 G5 C6 Bb5/4 G5/4 | Ab5/3 G5/1 Eb5 C5 Ab4/6 r | A4 C5 F5 D5 A5/4 F5/4 | G5 F5 D5 B4 G4 B4 D5 F5 | G5/4 r/4 G4 r G4 r']
     },
+    'ghost-bluff': { // 真夜中の台所のワルツ (4分の3拍子)
+      bpm: 138, bar: 12, vol: 1.2, lead: 'bell', lead2: 'reed', comp: 'pluck', bass: '1.......5...', stab: '....x...x...', order: 'AAB',
+      drum: { k: 'x...........', h: '....x...x...', w: '..........x.' },
+      A: ['Em B7 Em Am Em C B7 Em', 'E5/4 G5/4 B5/4 | A5/3 G5/1 F#5/4 D#5/4 | E5/4 B4/4 G4/4 | C5/3 B4/1 A4/4 r/4 | G5/4 B5/4 E6/4 | D6/3 C6/1 G5/4 E5/4 | F#5/4 A5 G5 F#5 D#5 | E5/8 r/4'],
+      B: ['C G Am Em C G B7 B7', 'C6/3 B5/1 G5/4 E5/4 | B5/3 A5/1 G5/4 D5/4 | A5/3 G5/1 E5/4 C5/4 | G5/8 F#5 E5 | C6/4 G5/4 C6/4 | D6/4 B5/4 G5/4 | D#5 F#5 A5 B5 A5 F#5 | B5/6 r B4/4']
+    },
     'yukemuri-dice-town': { // 湯の町さんぽ
       bpm: 92, vol: 1.1, swing: .12, lead: 'koto', lead2: 'flute', comp: 'pluck', bass: '1.....5.1...5...', stab: '..x.x.x...x.x.x.', order: 'AAB',
       drum: { t: 'x.........x.....', w: '....x.......x...', h: '..x...x...x...x.', c: 'x...............' },
