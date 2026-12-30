@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>どろんトランプ</title>
+<meta name="claude:search" content="トランプのだまし合いゲーム。「13を2枚以上持ってる」と手札を言い合い、自分の手札と捨て札からウソを見ぬく。葉っぱのジョーカーはどの数字にも化ける。コンピューターや友だちと2〜4人で対戦する。ダウトやライアーズダイス系の遊び。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#1d1433;--night:#2a1f63;--felt:#127a63;--cream:#fff6e0;--gold:#ffcb3c;--red:#e23c57;--leaf:#5fb336}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow-x:clip}body{margin:0;min-height:100%;background:var(--night);color:#fff;font:700 16px/1.4 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+h1,h2,.big,.ix{font-family:'Dela Gothic One','Hiragino Kaku Gothic StdN',sans-serif;font-weight:400}.ix{text-anchor:middle}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn{min-height:48px;padding:6px 18px;border-radius:14px;background:var(--cream);color:var(--ink);border:2.500px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-weight:900;line-height:1.2}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.btn.go{background:var(--gold)}.btn.red{background:var(--red);color:#fff}.btn.on{background:var(--gold)}.btn:disabled{opacity:.45}.btn small{display:block;font-size:12.500px;font-weight:700}
+[hidden]{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.ch{display:block;overflow:visible;width:100%;height:auto}.cd{display:block;overflow:visible;width:100%;height:auto}
+
+#title{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:14px;max-width:540px;margin:auto}
+#title h1{font-size:clamp(38px,11.500vw,62px);line-height:1.05;margin:0;text-align:center;color:var(--gold);text-shadow:0 4px 0 var(--ink)}
+#poster{width:min(100%,430px);height:auto;max-height:42dvh;overflow:visible}
+#title p{margin:0;text-align:center;max-width:23em}#title .go{font-size:22px;padding:8px 46px;font-weight:400}
+
+#game{max-width:560px;margin:auto;height:100dvh;min-height:600px;max-height:900px;display:flex;flex-direction:column;padding:0 8px 8px;gap:6px}
+header{flex:none;display:flex;align-items:center;gap:2px;height:42px}header h2{font-size:17px;margin:0;flex:1;white-space:nowrap}#rd{color:var(--gold);padding-left:6px}
+header button{min-width:44px;height:42px;padding:0 7px;font-size:14px;font-weight:900}
+#tbl{flex:1 1 auto;position:relative;display:flex;flex-direction:column;gap:6px;min-height:0}#stage{flex:1 1 auto;min-height:262px;position:relative;border-radius:20px;border:3px solid var(--ink);overflow:hidden;background:radial-gradient(circle at 78% 16%,#ffe9a6 0 34px,#ffe9a62e 35px 58px,#0000 59px),linear-gradient(#40309a,#7a4fb5 130px)}
+#stage::before{content:"";position:absolute;left:-12%;right:-12%;top:96px;bottom:-60px;border-radius:50%/90px 90px 0 0;background:var(--felt);border:9px solid #a45a2c;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 3px var(--ink),inset 0 14px 0 #0c5d4b}
+#ops{position:relative;height:130px;display:flex;justify-content:center;gap:4px;padding:5px 6px 0}
+.op{flex:1 1 0;max-width:150px;position:relative;display:flex;flex-direction:column;align-items:center}
+.op .fc{width:74px;height:83px;margin-top:2px;overflow:hidden;transform-origin:50% 90%}.op .hd{display:flex;margin-top:-17px;position:relative}.op .hd .cd{width:23px;margin:0 -4px;transform-origin:50% 130%}
+.tag{position:relative;z-index:2;margin-top:-1px;background:var(--ink);border-radius:99px;padding:1px 8px 1px 9px;font-size:13px;line-height:21px;display:flex;align-items:center;gap:4px;white-space:nowrap;max-width:100%}.tag b{overflow:hidden;text-overflow:ellipsis;font-weight:900}.tag i{font-style:normal;color:var(--gold);display:flex;align-items:center;gap:2px;font-weight:900}.kb{width:12px;height:16px;flex:none}
+.turn .tag{background:var(--gold);color:var(--ink)}.turn .tag i{color:var(--ink)}.turn .fc{animation:hop .8s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-5px) scale(.98,1.03)}}.out{opacity:.45}
+.ey{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.600s infinite}@keyframes blink{0%,95%,100%{transform:none}97.500%{transform:scaleY(.1)}}
+.bub{position:absolute;z-index:6;left:50%;top:0;transform:translateX(-50%);background:#fff;color:var(--ink);border:2.500px solid var(--ink);border-radius:14px;padding:3px 10px;font-weight:900;font-size:14px;white-space:nowrap;animation:pop .25s}.bub.lie{background:var(--red);color:#fff;font:400 19px/1.3 'Dela Gothic One',sans-serif;top:18px}@keyframes pop{from{transform:translateX(-50%) scale(.3)}70%{transform:translateX(-50%) scale(1.150)}}
+#felt{position:absolute;left:8px;right:8px;top:134px;bottom:5px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:2px}
+#claim{text-align:center;min-height:66px;display:flex;align-items:center;justify-content:center;gap:12px}#claim .fan{display:flex;padding-left:16px}#claim .fan .cd{width:46px;margin-left:-14px}#claim p{margin:0;text-align:left;font-size:14px;line-height:1.3}#claim .big{font-size:clamp(20px,6vw,25px);line-height:1.2;display:block;white-space:nowrap}#claim .fan .cd{animation:up .3s backwards}@keyframes up{from{transform:translateY(30px) rotate(12deg);opacity:0}}
+#clue{background:#0b4d3f;border-radius:14px;padding:3px 10px 4px;text-align:center;font-size:13px;line-height:1.25}#clue .sl{display:flex;gap:5px;justify-content:center;margin:3px 0 0}#clue .sl>div{width:37px;font-size:11.500px;white-space:nowrap}#clue .sl .cd{width:29px;margin:0 auto 1px}#clue .sl .no .cd{opacity:.42;filter:grayscale(.6)}#clue .sl .me{color:var(--gold)}#clue .gap{width:2px!important;background:#ffffff40;border-radius:2px;margin:3px 2px 16px}
+#trash{min-height:20px;display:flex;align-items:center;gap:4px;font-size:12px;line-height:18px}#trash b{background:#fffaf0;border-radius:5px;padding:0 5px 0 4px;display:flex;align-items:center;gap:2px;font-weight:900}#trash svg{width:11px;height:12px}
+#me{flex:none;display:flex;align-items:center;gap:8px;height:96px}#me .op{flex:none;width:80px}#me .tag{padding:1px 7px}#me .op .fc{width:58px;height:66px}#hand{flex:1;display:flex;justify-content:center;gap:5px;align-items:flex-end}
+#hand{gap:4px}.c{flex:0 1 60px;position:relative;transition:transform .16s}.c.up{transform:translateY(-8px)}.c.sel{transform:translateY(-13px) rotate(-3deg)}.c.sel .cd{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 5px var(--red))}.c.sel::after{content:"すてる";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:var(--red);color:#fff;border-radius:8px;font-size:12px;padding:0 6px;white-space:nowrap}
+#msg{flex:none;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--ink);border-radius:12px;padding:4px 12px;font-size:15px;line-height:1.3}
+#acts{flex:none;min-height:158px;display:flex;flex-direction:column;gap:7px;justify-content:center}
+.pk{display:flex;gap:6px;align-items:center}.pk>span{flex:none;width:42px;font-size:13px;text-align:right}.pk button{flex:1;height:43px;border-radius:11px;border:2.500px solid var(--ink);background:#d9d2ee;color:var(--ink);font:400 18px/1 'Dela Gothic One',sans-serif}.pk button small{font:900 12px/1 'Zen Maru Gothic',sans-serif}.pk button[aria-pressed=true]{background:var(--gold);box-shadow:0 0 0 2px #fff}.pk button:disabled{opacity:.3}
+.two{display:flex;gap:8px}.two .btn{flex:1;min-height:52px}.two .btn.m{flex:1.900}.two .btn.big2{min-height:74px;font-size:19px}
+.fly{position:fixed;z-index:30;pointer-events:none;left:0;top:0;filter:drop-shadow(0 5px 4px #0006)}
+#duel{position:absolute;inset:0;z-index:7;background:#1d1433;border:3px solid var(--gold);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:8px 10px;text-align:center}
+#duel p{margin:0}#duel .t{font-size:15px}#duel .big{font-size:clamp(21px,6.200vw,27px);line-height:1.25}#dc{display:flex;gap:6px;justify-content:center;width:100%}#dc .f{flex:0 1 60px;perspective:500px;position:relative}#dc .f.hit .cd{filter:drop-shadow(0 0 7px var(--gold))}#dc .f.miss{opacity:.4;transform:scale(.9)}#dc .f{transition:opacity .2s,transform .2s}
+.pf{position:absolute;inset:-14px -22px;pointer-events:none}.pf svg{width:100%;height:100%}
+#sum{min-height:30px;font-size:18px}#stamp{font:400 clamp(34px,11vw,48px)/1.1 'Dela Gothic One',sans-serif;padding:2px 22px;border:5px solid;border-radius:14px;transform:rotate(-5deg);min-width:4em}#stamp.y{color:#8fe05b}#stamp.n{color:#ff5a72}
+#ev{display:flex;gap:4px;align-items:center;justify-content:center;font-size:13px;min-height:40px}#ev .cd{width:27px}#pay{display:flex;align-items:center;justify-content:center;gap:8px}#pay .fc{width:50px;height:58px;overflow:hidden}
+dialog{border:3px solid var(--ink);border-radius:18px;background:var(--cream);color:var(--ink);width:min(94vw,520px);max-height:90dvh;padding:18px;overflow:auto}dialog::backdrop{background:#1d1433c0}dialog h2{font-size:25px;margin:0 0 10px;line-height:1.25}dialog p{margin:8px 0}
+.rule{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;margin:13px 0}.rule b{display:block;font-weight:900;font-size:17px;line-height:1.3}.rule span{font-weight:500}.rule .pic{display:flex;justify-content:center}.rule .pic .cd{width:44px;margin:0 -7px}.rule .pic .ch{width:74px}.rule .pic .kb{width:26px;height:36px}
+#rank{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}#rank li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:4px 14px 4px 8px;text-align:left}#rank .fc{width:44px;height:48px;overflow:hidden}#rank li:first-child{background:var(--gold)}#rank .kb{width:15px;height:20px;vertical-align:-4px}#end{text-align:center}
+@media(max-height:699px){.op .fc{width:60px;height:66px}#ops{height:112px}#stage::before{top:80px}#felt{top:114px}#clue .sl .cd{width:26px}#clue .gap{margin-bottom:14px}#claim .fan .cd{width:40px}#me{height:88px}#acts{min-height:154px;gap:5px}}
+@media(max-width:359px){.op .fc{width:66px}.pk>span{width:34px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style></head><body>
+<main id="title">
+  <h1>どろんトランプ</h1>
+  <svg id="poster" viewBox="0 0 400 250" role="img" aria-label="月の夜、トランプを持った動物たち"></svg>
+  <p>「13を2枚以上持ってる！」…ほんとかな？ 同じ数字は4枚だけ。自分の手札をヒントに、ウソを見ぬこう。</p>
+  <div class="row" role="group" aria-label="人数"><span>人数</span><button class="btn" data-n="2">2人</button><button class="btn" data-n="3">3人</button><button class="btn" data-n="4">4人</button></div>
+  <div class="row" role="group" aria-label="あいての強さ"><span>あいて</span><button class="btn" data-lv="0">のんびり</button><button class="btn" data-lv="1">ほんき</button></div>
+  <button class="btn go big" id="go">あそぶ</button>
+  <div class="row"><button class="btn" id="cont" hidden>つづきから</button><button class="btn" id="how0">あそびかた</button></div>
+  <p id="rec"></p>
+</main>
+<main id="game" hidden>
+  <header><h2 id="rd"></h2><claude-share></claude-share><button id="spd"></button><button id="snd"></button><button id="how1">あそびかた</button></header>
+  <div id="tbl"><section id="stage"><div id="ops"></div><div id="felt"><div id="claim"></div><div id="clue"></div><div id="trash"></div></div></section>
+  <div id="me"></div><div id="duel" hidden></div></div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div id="acts"></div>
+</main>
+<dialog id="help"></dialog><dialog id="end"></dialog>
+<script src="../common/bgm.js"></script><script src="game.js"></script><script src="sound.js"></script><script src="art.js"></script><script src="ui.js"></script>
+</body></html>

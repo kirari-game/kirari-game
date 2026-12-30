@@ -1,0 +1,51 @@
+// 絵。すべてSVGで描く。
+const Art = (() => {
+  const K = '#1d1433', RED = '#d92f4b', BLK = '#25234d';
+  const st = (w = 3) => `stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const SUIT = {
+    h: 'M0 9C-13 0-10-9-5-9-2-9 0-7 0-4.500 0-7 2-9 5-9 10-9 13 0 0 9Z', d: 'M0-10.500 8 0 0 10.500-8 0Z',
+    s: 'M0-10.500C3-5 10-2.500 10 2.800 10 7 5 8.200 1.600 5.200L3.400 10H-3.400L-1.600 5.200C-5 8.200-10 7-10 2.800-10-2.500-3-5 0-10.500Z',
+    c: 'M0-10A4.700 4.700 0 0 1 4-2.900 4.800 4.800 0 1 1 1.500 4.600L3.400 10H-3.400L-1.500 4.600A4.800 4.800 0 1 1-4-2.900 4.700 4.700 0 0 1 0-10Z'
+  };
+  const MARK = { h: 'ハート', s: 'スペード', c: 'クローバー', d: 'ダイヤ' }, col = s => s === 'h' || s === 'd' ? RED : BLK;
+  const suit = (s, x, y, k = 1, r = 0, f = col(s)) => `<path transform="translate(${x} ${y})${r ? ` rotate(${r})` : ''} scale(${k})" d="${SUIT[s]}" fill="${f}"/>`;
+  const leaf = (x, y, s, r = 0, c = '#5fb336') => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 10C-13 5-12-8 0-14 12-8 13 5 0 10Z" fill="${c}" ${st(2)}/><path d="M0 15V-8M0 4-6-1M0 4 6-1M0-1-4.500-5M0-1 4.500-5" fill="none" stroke="#1f4a17" stroke-width="1.700" stroke-linecap="round"/></g>`;
+
+  /* ---- 動物。m: n=ふつう g=うれしい x=びっくり o=がっかり d=うたがう ---- */
+  function face(m, y, dx, my, w = '#fff') {
+    const L = 50 - dx, R = 50 + dx, eye = (x, f) => m === 'g' ? `<path d="M${x - 7} ${y + 3}q7-11 14 0" fill="none" ${st(3.6)}/>` : m === 'o' ? `<path d="M${x - 6} ${y + 2}h12M${x - 3} ${y + 7}q3 2 6 0" fill="none" ${st(3.2)}/>`
+      : `<circle cx="${x}" cy="${y}" r="${m === 'x' ? 9.5 : 8}" fill="${w}" ${st(2.4)}/><circle cx="${x + (m === 'd' ? 2.5 : .5)}" cy="${y + (m === 'd' ? 1.5 : 0)}" r="${m === 'x' ? 2.8 : 4.6}" fill="${K}"/>${m === 'x' ? '' : `<circle cx="${x + 2.4}" cy="${y - 2}" r="1.700" fill="#fff"/>`}${m === 'd' ? `<path d="M${x - 9} ${y - 6 - f * 3}L${x + 9} ${y - 6 + f * 3}" ${st(4)}/>` : ''}`;
+    const mo = m === 'g' ? `<path d="M40 ${my - 1}q10 15 20 0z" fill="#8c1f35" ${st(2.4)}/>` : m === 'x' ? `<ellipse cx="50" cy="${my + 4}" rx="5" ry="6.500" fill="#8c1f35" ${st(2.2)}/>` : m === 'o' ? `<path d="M42 ${my + 5}q8-8 16 0" fill="none" ${st(2.8)}/>` : m === 'd' ? `<path d="M43 ${my + 2}h13" ${st(2.8)}/>` : `<path d="M41 ${my}q4.500 5 9 0q4.500 5 9 0" fill="none" ${st(2.6)}/>`;
+    return `<g class="ey">${eye(L, 1)}${eye(R, -1)}</g>${mo}`;
+  }
+  const blush = (y, dx, c = '#ff8f9c') => `<ellipse cx="${50 - dx}" cy="${y}" rx="5.500" ry="3.500" fill="${c}" opacity=".75"/><ellipse cx="${50 + dx}" cy="${y}" rx="5.500" ry="3.500" fill="${c}" opacity=".75"/>`;
+  const nose = (y, c = K) => `<ellipse cx="50" cy="${y}" rx="5" ry="3.600" fill="${c}"/>`;
+  const coat = (c, d) => `<path d="M8 116Q9 82 34 77H66Q91 82 92 116Z" fill="${c}" ${st()}/><path d="M35 77 50 98 65 77" fill="${d}" ${st()}/><path d="M50 98V116" ${st(2.4)}/>`;
+  const bow = c => `<path d="M50 86 37 79V94ZM50 86 63 79V94Z" fill="${c}" ${st(2.4)}/><circle cx="50" cy="86.500" r="3.800" fill="${c}" ${st(2.4)}/>`;
+  const CH = {
+    tanuki: { n: 'ポンタ', c: '#e0672f', d: m => `${coat('#e0672f', '#fff2d6')}${bow('#ffd34d')}<circle cx="19" cy="25" r="12" fill="#6a452e" ${st()}/><circle cx="81" cy="25" r="12" fill="#6a452e" ${st()}/><circle cx="20" cy="27" r="5" fill="#e3b185"/><circle cx="80" cy="27" r="5" fill="#e3b185"/><path d="M11 50Q12 19 50 19T89 50Q89 78 50 78T11 50Z" fill="#bd8654" ${st()}/><path d="M14 52Q18 34 34 35 47 38 46 48 43 61 29 62 16 61 14 52ZM86 52Q82 34 66 35 53 38 54 48 57 61 71 62 84 61 86 52Z" fill="#5a3825"/><ellipse cx="50" cy="64" rx="17" ry="12" fill="#fbe7c8"/>${face(m, 48, 18, 66)}${nose(58)}${leaf(50, 12, .95, 12)}` },
+    usagi: { n: 'ミミ', c: '#e94f86', d: m => `${coat('#e94f86', '#ffe3ec')}<path d="M27 32Q12-12 30-16 46-14 43 24Z" fill="#fff8f2" ${st()}/><path d="M73 32Q98 4 84-8 66-14 57 24Z" fill="#fff8f2" ${st()}/><path d="M30 18Q24-6 31-8 39-4 37 20ZM70 20Q84 4 80-1 68-4 63 20Z" fill="#ffb1c2"/><path d="M13 51Q14 21 50 21T87 51Q87 78 50 78T13 51Z" fill="#fff8f2" ${st()}/>${blush(61, 29)}${face(m, 49, 17, 63)}<path d="M45.500 56h9l-4.500 5z" fill="#e94f86" ${st(1.6)}/><path d="M30 80Q50 92 70 80" fill="none" ${st(9)}/><path d="M30 80Q50 92 70 80" fill="none" stroke="#ffd34d" stroke-width="4.500" stroke-linecap="round"/>` },
+    fukurou: { n: 'ホー', c: '#5b57c9', d: m => `${coat('#443fae', '#e9dcc3')}<path d="M16 38 13 8 38 22ZM84 38 87 8 62 22Z" fill="#8d6a4c" ${st()}/><path d="M12 50Q13 18 50 18T88 50Q88 79 50 79T12 50Z" fill="#a98360" ${st()}/><path d="M50 30Q60 21 74 26 86 34 84 50 80 66 64 66 54 64 50 56 46 64 36 66 20 66 16 50 14 34 26 26 40 21 50 30Z" fill="#f6ead2" ${st(2.2)}/>${face(m, 46, 18, 99)}<path d="M43 54h14l-7 13z" fill="#f4a823" ${st(2.6)}/><path d="M40 72q3 4 6 0M47 74q3 4 6 0M54 72q3 4 6 0" fill="none" ${st(2)}/><circle cx="68" cy="46" r="13.500" fill="none" stroke="#ffd34d" stroke-width="3"/><path d="M81 50Q90 66 82 84" fill="none" stroke="#ffd34d" stroke-width="2"/>` },
+    kitsune: { n: 'コン', c: '#1f9c8b', d: m => `${coat('#1f9c8b', '#fff2d6')}<path d="M13 42 12 4 42 24ZM87 42 88 4 58 24Z" fill="#f08a2c" ${st()}/><path d="M19 31 18 14 33 24ZM81 31 82 14 67 24Z" fill="#4c2638"/><path d="M10 45Q16 20 50 20T90 45Q88 62 50 80 12 62 10 45Z" fill="#f59638" ${st()}/><path d="M12.500 52Q30 49 41 60L50 66 59 60Q70 49 87.500 52 78 68 50 78.500 22 68 12.500 52Z" fill="#fff7ea"/>${face(m, 47, 18, 69)}${nose(63)}<path d="M50 25q4.500 6 0 12q-4.500-6 0-12Z" fill="#d92f4b"/>` },
+    kaeru: { n: 'ケロ', c: '#58a83c', d: m => `${coat('#7a3fa6', '#ffe9a8')}<circle cx="29" cy="28" r="15" fill="#7cc653" ${st()}/><circle cx="71" cy="28" r="15" fill="#7cc653" ${st()}/><path d="M10 54Q12 28 50 28T90 54Q90 79 50 79T10 54Z" fill="#7cc653" ${st()}/><path d="M17 37Q50 21 83 37" stroke="#7cc653" stroke-width="8" fill="none"/><ellipse cx="50" cy="68" rx="27" ry="9.500" fill="#e2f3ac"/>${blush(56, 31)}${face(m, 28, 21, 61)}<circle cx="46" cy="50" r="1.500" fill="${K}"/><circle cx="54" cy="50" r="1.500" fill="${K}"/>` }
+  };
+  const chara = (k, m = 'n', cls = '') => `<svg viewBox="0 -18 100 134" class="ch ${cls}" aria-hidden="true">${CH[k].d(m)}</svg>`;
+
+  /* ---- カード (60×86) ---- */
+  const COURT = { 11: 'kaeru', 12: 'kitsune', 13: 'tanuki' }, crown = `<path d="M-13 5-15-8-7-2 0-11 7-2 15-8 13 5Z" fill="#ffd34d" ${st(3)}/>`;
+  const PIP = { 8: [[0, 0], [0, 2], [0, 4], [0, 6], [2, 0], [2, 2], [2, 4], [2, 6]], 9: [[0, 0], [0, 2], [0, 4], [0, 6], [2, 0], [2, 2], [2, 4], [2, 6], [1, 3]], 10: [[0, 0], [0, 2], [0, 4], [0, 6], [2, 0], [2, 2], [2, 4], [2, 6], [1, 1], [1, 5]] };
+  const base = (f = '#fffaf0') => `<rect x="1" y="1" width="58" height="84" rx="7.500" fill="${f}" stroke="${K}" stroke-width="2"/>`;
+  const idx = (r, s) => `<g><text class="ix" x="${r > 9 ? 11 : 10.5}" y="19" fill="${col(s)}" font-size="${r > 9 ? 16 : 18}" ${r > 9 ? 'textLength="17" lengthAdjust="spacingAndGlyphs"' : ''}>${r}</text>${suit(s, 11, 29, .62)}</g>`;
+  function card(c, leafy) { // leafy = 葉っぱが化けた札
+    if (c.r === 0) return `${base('#dff2c4')}<rect x="5" y="5" width="50" height="76" rx="5" fill="none" stroke="#5fb336" stroke-width="1.600" stroke-dasharray="4 3"/><g fill="#fff" stroke="#9ccf7c" stroke-width="1.500"><circle cx="17" cy="52" r="8"/><circle cx="43" cy="52" r="8"/><circle cx="24" cy="57" r="9"/><circle cx="37" cy="57" r="9"/></g>${leaf(30, 37, 1.55, 10)}<text class="ix" x="30" y="77" font-size="11.500" fill="#2f6d1c">葉っぱ</text>`;
+    if (c.r < 0) return back; const i = idx(c.r, c.s), ch = COURT[c.r];
+    const mid = ch ? `<g><rect x="21.500" y="11" width="32" height="64" rx="4" fill="${col(c.s) === RED ? '#ffd9d3' : '#d6daf6'}" stroke="${col(c.s)}" stroke-width="1.400"/><svg x="22.200" y="11.700" width="30.600" height="62.600" viewBox="22.200 11.700 30.600 62.600">${suit(c.s, 47, 19, .4, 0, col(c.s))}<g transform="translate(19.500 33) scale(.36)">${CH[ch].d(c.r === 13 ? 'g' : 'n')}</g></svg><g transform="translate(${c.r === 13 ? 33 : 35} 26) rotate(-8) scale(.52)">${c.r === 13 ? crown : c.r === 12 ? `<circle r="6" fill="#ff8fb0" ${st(3)}/><circle cx="-9" cy="2" r="4" fill="#ffd34d" ${st(3)}/><circle cx="9" cy="2" r="4" fill="#ffd34d" ${st(3)}/>` : `<path d="M-14 4H14L9-6Q0-12-9-6Z" fill="#4b57b8" ${st(3)}/><path d="M9-8Q20-16 18-4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`}</g></g>` : PIP[c.r].map(([x, y]) => suit(c.s, 25 + x * 10.5, 16 + y * 9, .43, y > 3 ? 180 : 0)).join('');
+    return `${base(leafy ? '#eef8dc' : '#fffaf0')}${mid}${i}${leafy ? leaf(49, 74, .62, 24) : ''}`;
+  }
+  const back = `${base('#fffaf0')}<rect x="4.500" y="4.500" width="51" height="77" rx="5" fill="#5b3fa8"/><path d="M4.500 30 30 4.500 55.500 30V56L30 81.500 4.500 56Z" fill="#6f52c4"/><circle cx="30" cy="43" r="15" fill="#ffd34d" stroke="${K}" stroke-width="1.800"/>${leaf(30, 44, .8, 0)}<g fill="#ffd34d"><circle cx="11" cy="11" r="2.500"/><circle cx="49" cy="11" r="2.500"/><circle cx="11" cy="75" r="2.500"/><circle cx="49" cy="75" r="2.500"/></g>`;
+  const svg = (c, cls = '', leafy) => `<svg class="cd ${cls}" viewBox="0 0 60 86" aria-hidden="true">${typeof c === 'string' ? c : card(c, leafy)}</svg>`;
+  const label = c => c.r === 0 ? '葉っぱ' : `${MARK[c.s]}の${c.r}`;
+  const koban = (cls = '') => `<svg class="kb ${cls}" viewBox="0 0 24 32" aria-hidden="true"><ellipse cx="12" cy="16" rx="10" ry="14" fill="#ffcb3c" stroke="${K}" stroke-width="2"/><ellipse cx="12" cy="16" rx="6.500" ry="10.300" fill="none" stroke="#c98a12" stroke-width="1.500"/><path d="M12 11v10M9 13.500 12 11l3 2.500" fill="none" stroke="#a86c08" stroke-width="1.800" stroke-linecap="round"/></svg>`;
+  const puff = `<svg viewBox="-60 -50 120 100" aria-hidden="true"><g fill="#fff" stroke="${K}" stroke-width="3"><circle cx="-30" cy="8" r="19"/><circle cx="30" cy="8" r="19"/><circle cx="-14" cy="-14" r="21"/><circle cx="18" cy="-12" r="20"/><circle cx="0" cy="17" r="22"/></g><circle cx="-14" cy="-11" r="17" fill="#fff"/><circle cx="16" cy="-9" r="17" fill="#fff"/><circle cx="0" cy="12" r="20" fill="#fff"/><circle cx="-27" cy="8" r="14" fill="#fff"/><circle cx="27" cy="8" r="14" fill="#fff"/></svg>`;
+  return { CH, chara, card, back, svg, label, suit, SUIT, MARK, leaf, koban, puff, K, col };
+})();
