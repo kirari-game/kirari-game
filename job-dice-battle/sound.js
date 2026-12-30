@@ -17,6 +17,7 @@ const Snd=(()=>{
   line:t=>{tone(900,t,.16,'triangle',.25,220);hiss(t,.14,.4,5000,1500,'bandpass')},snipe:t=>{tone(180,t,.18,'sawtooth',.12,1300);hiss(t+.16,.35,.8,7000,600,'bandpass')},
   circle:t=>{tone(160,t,.5,'sine',.6,40);hiss(t,.6,.7,2600,150)},meteor:t=>{tone(1500,t,.4,'sine',.18,140);hiss(t+.36,.7,1,1800,80);tone(110,t+.36,.6,'sine',.7,30)},
   dash:t=>{hiss(t,.3,.6,400,3500);tone(110,t+.24,.2,'square',.25,50)},warp:t=>{run(t,[60,67,74,81,88],.045,.12,'sine',.22);hiss(t+.26,.16,.6,5000,900,'bandpass')},
+  ring:t=>{run(t,[84,88,91],.05,.3,'sine',.2);hiss(t+.08,.25,.5,6000,1200,'bandpass')},holy:t=>run(t,[72,79,84,88,91,96],.06,.4,'sine',.18),
   poison:t=>{hiss(t,.08,.6,6000);[0,.09,.16,.25,.31].forEach((d,i)=>tone(200+i*60,t+.08+d,.09,'sine',.28,420+i*70))},
   hurt:t=>{tone(230,t,.16,'square',.2,70);hiss(t,.12,.7,1800)},heal:t=>run(t,[72,76,79,84],.07,.25,'triangle',.22),coin:t=>run(t,[83,88,91],.07,.22,'square',.09),
   lava:t=>{hiss(t,1.5,1,700,70);tone(60,t,1.3,'sawtooth',.2,32)},out:t=>{run(t,[64,60,55,48],.1,.22,'sawtooth',.13);hiss(t+.35,.5,.7,1400,80)},
