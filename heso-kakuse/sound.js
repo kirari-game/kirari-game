@@ -1,6 +1,6 @@
 // 効果音とBGM。すべてその場で合成(音声ファイルなし)。
 const Snd = (() => {
-  let C, out, noise, step = 0, next = 0, on = true;
+  let C, out, noise, on = true;
   try { on = localStorage.getItem('heso-snd') !== '0' } catch { }
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   function tone(f, t, len, type = 'square', v = .12, to) {
@@ -31,27 +31,18 @@ const Snd = (() => {
     win: t => { for (const i of [0, .15, .3, .6]) drum(t + i, .5, 140); run(t, [72, 72, 72, 76, 79, 76, 79, 84], .13, .3, 'square', .1) },
     lose: t => run(t, [67, 65, 64, 60], .2, .35, 'triangle', .2)
   };
-  // 夏まつりのおはやし風(ヨナ抜き、16拍×4小節)
-  const LEAD = [74, 0, 76, 0, 79, 79, 76, 0, 74, 0, 72, 74, 76, 0, 0, 0, 81, 0, 79, 0, 76, 79, 76, 0, 74, 72, 69, 72, 74, 0, 0, 0, 74, 0, 76, 0, 79, 79, 81, 0, 84, 0, 81, 79, 81, 0, 0, 0, 79, 0, 76, 74, 76, 0, 74, 72, 69, 0, 67, 69, 72, 0, 0, 0], BASS = [48, 48, 55, 48, 45, 45, 52, 50, 48, 48, 53, 53, 55, 50, 45, 48];
-  function music() {
-    if (!on || C.state !== 'running') return; if (next < C.currentTime) next = C.currentTime + .05;
-    while (next < C.currentTime + .3) {
-      const i = step++ % 64; if (LEAD[i]) { tone(hz(LEAD[i] + 12), next, .16, 'triangle', .035); tone(hz(LEAD[i]), next, .12, 'square', .008) }
-      if (i % 4 === 0) tone(hz(BASS[i / 4]), next, .26, 'triangle', .08); if ([0, 6, 8, 11].includes(i % 16)) drum(next, .1, 120); if (i % 4 === 2) hiss(next, .03, .035, 7000); next += .14;
-    }
-  }
   function unlock() {
     if (!on) return;
     if (!C) {
       try { C = new (window.AudioContext || window.webkitAudioContext)() } catch { return }
       out = C.createDynamicsCompressor(); out.connect(C.destination); noise = C.createBuffer(1, C.sampleRate * 2, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = Math.random() * 2 - 1;
-      setInterval(music, 100);
+      Bgm.start(C, 'heso-kakuse');
     }
     if (C.state !== 'running') C.resume().catch(() => { });
   }
   document.addEventListener('visibilitychange', () => { if (C) document.hidden ? C.suspend() : on && C.resume().catch(() => { }) });
   return {
-    get on() { return on }, unlock, play(k, a = 0) { if (on && C) try { FX[k](C.currentTime + .01, a) } catch (e) { console.error(e) } },
+    get on() { return on }, unlock, play(k, a = 0) { if (k === 'win' || k === 'lose') Bgm.duck(2800); if (on && C) try { FX[k](C.currentTime + .01, a) } catch (e) { console.error(e) } },
     toggle() { on = !on; try { localStorage.setItem('heso-snd', on ? '1' : '0') } catch { } on ? unlock() : C && C.suspend() }
   };
 })();

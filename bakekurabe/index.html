@@ -33,7 +33,8 @@ button:focus-visible,input:focus-visible,.stn:focus-visible{outline:4px solid #f
 .cp{text-align:center}.cp .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cp .cu{height:50px;display:flex;justify-content:center;align-items:center}.cp .cu>svg{height:46px}
 .lps{display:flex;justify-content:center;gap:1px}.lamp{width:17px;height:22px}.lamp.off{opacity:.6}.lamp.puff{animation:puff .9s}@keyframes puff{0%{transform:scale(1.9);filter:brightness(2)}60%{transform:scale(1.5) rotate(20deg)}}
 .dg{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:82px;animation:pp .25s}.dg .die{width:25px;height:25px}
-.die{overflow:visible;flex:none}.die.hit{animation:hit .3s}.dim{opacity:.38}.die.hit,.die.yes{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 3px #d92f35) drop-shadow(0 0 2px #d92f35)}@keyframes hit{40%{transform:scale(1.6) rotate(-12deg)}}
+.die{position:relative;display:block;overflow:visible;flex:none}.cp .cu{position:relative}.lift{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;pointer-events:none;animation:lf .55s cubic-bezier(.3,0,.7,1) both}.lift svg{height:46px}@keyframes lf{25%{transform:translateY(3px) scale(1.06,.92)}70%{transform:translateY(-44px) rotate(-14deg);opacity:1}100%{transform:translateY(-70px) rotate(-22deg);opacity:0}}
+.die.hit{animation:hit .3s}.dim{opacity:.38}.die.hit,.die.yes{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 3px #d92f35) drop-shadow(0 0 2px #d92f35)}@keyframes hit{40%{transform:scale(1.6) rotate(-12deg)}}
 .shk{animation:shk .14s 7 alternate}@keyframes shk{from{transform:translate(-4px,1px) rotate(-7deg)}to{transform:translate(4px,-3px) rotate(7deg)}}
 #bd{flex:1 1 0;min-height:100px;padding:2px 8px}#bd svg{width:100%;height:100%;overflow:visible}
 .stn{cursor:default}.stn.ok{cursor:pointer}.stn text{font:800 17px "M PLUS Rounded 1c",sans-serif;text-anchor:middle;fill:var(--k)}
@@ -66,6 +67,6 @@ dialog{border:0;border-radius:20px;background:var(--cream);color:var(--k);paddin
 </style></head><body>
 <div id="app"></div>
 <dialog id="rules"><h2>あそびかた</h2><div class="ru" id="ru"></div><button class="b p" id="rx" style="width:100%">わかった!</button><button class="b" id="quit" style="width:100%;margin-top:10px">やめて表紙へ</button></dialog>
-<script src="game.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="net.js"></script>
+<script src="../common/dice3d.js"></script><script src="../common/bgm.js"></script><script src="game.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="net.js"></script>
 <script src="ui.js"></script>
 </body></html>

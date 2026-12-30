@@ -1,6 +1,6 @@
 // 効果音と洞くつの曲。すべてその場で合成(音声ファイルなし)。危険度が上がると曲が速くなり、鼓動が入る。
 const Snd = (() => {
-  let C, out, noise, step = 0, next = 0, on = true, heat = 0;
+  let C, out, noise, on = true;
   try { on = localStorage.getItem('yokubari-snd') !== '0' } catch { }
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   function tone(f, t, len, type = 'square', v = .12, to) {
@@ -24,27 +24,18 @@ const Snd = (() => {
     start: t => run(t, [60, 64, 67, 72], .1, .25, 'square', .1),
     win: t => run(t, [72, 72, 72, 76, 79, 76, 79, 84], .13, .32, 'square', .12), lose: t => run(t, [67, 65, 64, 60], .2, .35, 'triangle', .22)
   };
-  const BASS = [45, 0, 0, 45, 0, 0, 48, 0, 43, 0, 0, 43, 0, 0, 47, 0, 41, 0, 0, 41, 0, 0, 45, 0, 40, 0, 0, 40, 0, 44, 47, 0], TOP = [0, 0, 76, 0, 0, 72, 0, 0, 0, 0, 74, 0, 71, 0, 0, 0, 0, 0, 72, 0, 0, 69, 0, 0, 0, 0, 71, 0, 68, 0, 64, 0];
-  function music() {
-    if (!on || C.state !== 'running') return; if (next < C.currentTime) next = C.currentTime + .05;
-    while (next < C.currentTime + .3) {
-      const i = step++ % 32; if (BASS[i]) tone(hz(BASS[i]), next, .3, 'triangle', .15); if (TOP[i]) { tone(hz(TOP[i]), next, .4, 'sine', .07); tone(hz(TOP[i]), next + .3, .3, 'sine', .025) }
-      if (i % 4 === 2) hiss(next, .03, .06, 6000); if (heat > .08 && i % 8 < 2) tone(68, next, .14, 'sine', .3 + heat, 45);
-      next += .19 - Math.min(.07, heat * .22);
-    }
-  }
   function unlock() {
     if (!on) return;
     if (!C) {
       try { C = new (window.AudioContext || window.webkitAudioContext)() } catch { return }
       out = C.createDynamicsCompressor(); out.connect(C.destination); noise = C.createBuffer(1, C.sampleRate * 2.5, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = Math.random() * 2 - 1;
-      setInterval(music, 100);
+      Bgm.start(C, 'yokubari-doukutsu');
     }
     if (C.state !== 'running') C.resume().catch(() => { });
   }
   document.addEventListener('visibilitychange', () => { if (C) document.hidden ? C.suspend() : on && C.resume().catch(() => { }) });
   return {
-    get on() { return on }, unlock, heat(x) { heat = x }, play(k, a = 0) { if (on && C) try { FX[k](C.currentTime + .01, a) } catch (e) { console.error(e) } },
+    get on() { return on }, unlock, heat(x) { Bgm.heat(x * 2.5) }, play(k, a = 0) { if (k === 'win' || k === 'lose') Bgm.duck(2800); if (on && C) try { FX[k](C.currentTime + .01, a) } catch (e) { console.error(e) } },
     toggle() { on = !on; try { localStorage.setItem('yokubari-snd', on ? '1' : '0') } catch { } on ? unlock() : C && C.suspend() }
   };
 })();

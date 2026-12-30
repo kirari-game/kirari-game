@@ -1,6 +1,6 @@
 // 効果音とお祭りの曲。すべてその場で合成(音声ファイルなし)。
 const Snd = (() => {
-  let C, out, noise, step = 0, next = 0, on = true;
+  let C, out, noise, on = true;
   try { on = localStorage.getItem('dodon-snd') !== '0' } catch { }
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   function tone(f, t, len, type = 'square', v = .12, to) {
@@ -27,28 +27,18 @@ const Snd = (() => {
     warn: t => run(t, [76, 76], .15, .1, 'square', .09),
     win: t => { run(t, [72, 72, 74, 76, 0, 76, 79, 81, 84], .13, .3, 'square', .11); for (let i = 0; i < 9; i++) taiko(t + i * .13, .45) }, lose: t => run(t, [69, 67, 64, 62, 60], .18, .35, 'triangle', .2)
   };
-  // 祭りばやし風(ヨナ抜き音階、16拍×4小節)
-  const LEAD = [81, 0, 79, 81, 84, 0, 81, 0, 79, 0, 76, 79, 81, 0, 0, 0, 76, 0, 74, 76, 79, 0, 76, 0, 74, 0, 72, 74, 76, 0, 0, 0, 81, 0, 84, 86, 88, 0, 86, 84, 81, 0, 79, 81, 84, 0, 0, 0, 79, 81, 79, 76, 74, 0, 76, 0, 72, 0, 74, 72, 69, 0, 0, 0];
-  const DRUM = 'D..dD.d.D..dD.dd';
-  function music() {
-    if (!on || C.state !== 'running') return; if (next < C.currentTime) next = C.currentTime + .05;
-    while (next < C.currentTime + .3) {
-      const i = step++ % 128, n = i < 64 ? LEAD[i] : 0; if (n) { tone(hz(n), next, .16, 'triangle', .05); tone(hz(n) * 2.005, next, .1, 'sine', .015) }
-      const d = DRUM[i % 16]; if (d === 'D') taiko(next, .11); if (d === 'd') tone(900, next, .03, 'square', .012); if (i % 8 === 4) tone(2600, next, .12, 'sine', .015); next += .15;
-    }
-  }
   function unlock() {
     if (!on) return;
     if (!C) {
       try { C = new (window.AudioContext || window.webkitAudioContext)() } catch { return }
       out = C.createDynamicsCompressor(); out.connect(C.destination); noise = C.createBuffer(1, C.sampleRate * 2.5, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = Math.random() * 2 - 1;
-      setInterval(music, 100);
+      Bgm.start(C, 'dodon-dice');
     }
     if (C.state !== 'running') C.resume().catch(() => { });
   }
   document.addEventListener('visibilitychange', () => { if (C) document.hidden ? C.suspend() : on && C.resume().catch(() => { }) });
   return {
-    get on() { return on }, unlock, play(k, a = 0) { if (on && C) try { FX[k](C.currentTime + .01, a) } catch (e) { console.error(e) } },
+    get on() { return on }, unlock, play(k, a = 0) { if (k === 'win' || k === 'lose') Bgm.duck(2800); if (on && C) try { FX[k](C.currentTime + .01, a) } catch (e) { console.error(e) } },
     toggle() { on = !on; try { localStorage.setItem('dodon-snd', on ? '1' : '0') } catch { } on ? unlock() : C && C.suspend() }
   };
 })();

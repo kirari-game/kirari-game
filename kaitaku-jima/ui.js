@@ -33,7 +33,7 @@
   function start(old) {
     if (T && !old) return RM.again(); gen++; asked = {}; mode = sel = draft = null; busy = false; if (old) S = old; else { S = G.create({ names: NAME.slice(0, cfg.cpu + 1), goal: cfg.goal }); S.lv = cfg.lv; S.id = Date.now() }
     const w = Array.from({ length: 26 }, (_, i) => `<path class="wv" d="M${(i * 137) % 900 - 460} ${-330 + i * 27}q9-8 18 0t18 0"/>`).join('');
-    $('#app').innerHTML = `<div id="game"><div id="top"></div><div id="mid"><svg id="bd" viewBox="-270 -243 540 486">${w}${Art.board(S)}<g id="rd"></g><g id="tw"></g><g id="dg">${Art.dragon}</g><g id="sp"></g></svg><div id="dice"><div></div><div></div></div><div id="last"></div><div id="mn"><button class="mn" data-a="rules" aria-label="遊び方と設定"><b>?</b></button><button class="mn" data-a="fast" aria-label="速さを変える"><b>${speed > 1 ? '3倍' : '1倍'}</b></button></div></div><div id="pan"><div id="msg" aria-live="polite"></div><div id="body"></div></div></div>`;
+    $('#app').innerHTML = `<div id="game"><div id="top"></div><div id="mid"><svg id="bd" viewBox="-270 -243 540 486">${w}${Art.board(S)}<g id="rd"></g><g id="tw"></g><g id="dg">${Art.dragon}</g><g id="sp"></g></svg><div id="last"></div><div id="mn"><button class="mn" data-a="rules" aria-label="遊び方と設定"><b>?</b></button><button class="mn" data-a="fast" aria-label="速さを変える"><b>${speed > 1 ? '3倍' : '1倍'}</b></button></div></div><div id="pan"><div id="msg" aria-live="polite"></div><div id="body"></div></div></div>`;
     render(); if (T) return; say(ME, old ? 'つづきから再開!' : '島に着いた!'); loop(gen);
   }
 
@@ -44,7 +44,7 @@
     $('#top').innerHTML = S.order.map(p => { const q = S.P[p], pt = p === ME ? G.points(S, p) : G.shown(S, p), t = (S.road && S.road.p === p ? '長道' : '') + (S.army && S.army.p === p ? ' 竜王' : ''); return `<div class="pl ${p === now ? 'now' : ''}" id="p${p}" style="--c:${Art.COL[p]}" aria-label="${NAME[p]} ${pt}点 手札${sum(q.res)}枚">${Art.face(p)}${T ? `<em>${NAME[p]}</em>` : ''}<b>${pt}点</b><small>手札${sum(q.res)}</small>${t ? `<i>${t}</i>` : ''}</div>` }).join('') ;
     $('#rd').innerHTML = S.es.map((p, e) => p == null ? '' : `<g${fresh === 'e' + e ? ' class="new"' : ''}>${Art.road(p, V[E[e].a], V[E[e].b])}</g>`).join('');
     $('#tw').innerHTML = S.vs.map((x, v) => x ? { x, v } : null).filter(Boolean).sort((a, b) => V[a.v].y - V[b.v].y).map(({ x, v }) => `<g transform="translate(${V[v].x * 50} ${V[v].y * 50})"><g${fresh === 'v' + v ? ' class="new"' : ''}>${x.l === 2 ? Art.castle(x.p) : Art.hut(x.p)}</g></g>`).join('');
-    $('#dg').style.transform = at(S.dragon); $('#last').innerHTML = S.dice ? S.dice.map(n => Art.die(n)).join('') : ''; fresh = null;
+    $('#dg').style.transform = at(S.dragon); $('#last').innerHTML = S.dice ? S.dice.map(n => `<i>${Dice3D.img(n)}</i>`).join('') : ''; fresh = null;
   }
   function msg(face, big, small = '') { $('#msg').innerHTML = `${face == null ? '' : Art.face(face)}<div>${big}${small ? `<small>${small}</small>` : ''}</div>` }
   function hand(flash = []) { const P = S.P[ME]; return `<div class="hand">${five.map(i => `<div class="hc ${P.res[i] ? '' : 'z'} ${flash.includes(i) ? 'up' : ''}" id="r${i}">${Art.res(i)}<b>${P.res[i]}</b><small>${RES[i]}</small></div>`).join('')}<div class="hc coin" title="はずれコイン">${Art.coin}<b>${P.miss}</b><small>はずれ</small></div></div>` }
@@ -132,9 +132,9 @@
         case 'start': await banner('開拓スタート!', '先の番の人ほど、はずれコインを多く持って始めるよ'); break;
         case 'turn': render(); if (e.p !== ME) { msg(e.p, `${who}の番`); body(hand()); await sleep(350) } break;
         case 'roll': {
-          const d = $('#dice'), [a, b] = d.children; msg(e.p, `${e.p === ME ? 'あなた' : who}がサイコロをふった`); d.className = 'on roll'; Snd.play('dice'); $('#last').innerHTML = '';
-          for (let i = 0; i < 8; i++) { a.innerHTML = Art.die(1 + Math.floor(Math.random() * 6)); b.innerHTML = Art.die(1 + Math.floor(Math.random() * 6)); await sleep(100); if (!S) return }
-          a.innerHTML = Art.die(e.d[0]); b.innerHTML = Art.die(e.d[1]); d.className = 'on'; Snd.play('land'); msg(e.p, `合計は <span class="d" style="font-size:26px">${e.n}</span>`); await sleep(600); d.className = ''; break;
+          msg(e.p, `${e.p === ME ? 'あなた' : who}がサイコロをふった`); $('#last').innerHTML = '<i></i><i></i>'; const m = $('#mid').getBoundingClientRect(), T2 = $('#last').children;
+          await Dice3D.throw({ dice: e.d.map((v, i) => ({ v, to: T2[i] })), area: { x: Math.max(m.left, innerWidth / 2 - 300), y: m.top + m.height * .16, w: Math.min(m.width, 600), h: m.height * .68 }, size: 70, speed, rest: 420, style: 'white', from: e.p === ME ? 'bottom' : 'top', onland: i => T2[i] && T2[i].replaceChildren(Dice3D.still(e.d[i])) }); if (!S) return;
+          Snd.play('land'); msg(e.p, `合計は <span class="d" style="font-size:26px">${e.n}</span>`); await sleep(420); break;
         }
         case 'gain': {
           if (!e.got.length && !e.miss) break; const mine = e.got.filter(g => g.p === ME), hs = [...new Set(e.got.map(g => g.h))]; hs.forEach(h => mark(h, true)); let k = 0;

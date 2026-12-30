@@ -42,13 +42,14 @@ dialog{border:3px solid var(--ink);border-radius:18px;background:var(--paper);co
 #bar{flex:none;height:44px;display:flex;align-items:center;background:var(--ink)}
 #back{height:44px;padding:0 16px 0 10px;border:0;background:none;color:var(--y);font:800 16px/1 "M PLUS Rounded 1c",sans-serif;display:flex;align-items:center;gap:4px;touch-action:manipulation}
 #back:focus-visible{outline-offset:-5px}
+.mus{flex:none;height:44px;padding:0 14px 0 6px;border:0;background:none;color:#fff;font:800 14px/1 "M PLUS Rounded 1c",sans-serif;display:flex;align-items:center;gap:5px;cursor:pointer;touch-action:manipulation}.mus svg{width:22px;height:22px}.mus.off{opacity:.65}header{display:flex;align-items:flex-start;justify-content:space-between}header .mus{padding:0 12px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink)}
 #name{flex:1;text-align:right;padding-right:16px;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
 </style></head><body>
-<main id="hub"><h1>ゲーム広場</h1><div class="box" id="fr" hidden><b>友だちと遊ぶ</b><p>部屋に集まってから、みんなでゲームをえらぼう。</p><div class="row"><button class="b y" id="friend">部屋を作る・入る</button></div></div><h2>ひとりで遊ぶ</h2><p>タップすると、コンピューターとすぐ遊べるよ。</p><div id="list"></div></main>
+<main id="hub"><header><h1>ゲーム広場</h1><button class="mus" aria-label="BGM"></button></header><div class="box" id="fr" hidden><b>友だちと遊ぶ</b><p>部屋に集まってから、みんなでゲームをえらぼう。</p><div class="row"><button class="b y" id="friend">部屋を作る・入る</button></div></div><h2>ひとりで遊ぶ</h2><p>タップすると、コンピューターとすぐ遊べるよ。</p><div id="list"></div></main>
 <main id="room" hidden></main><dialog id="ask"></dialog><div id="tip" role="status" hidden></div><div id="off" role="status" hidden>つなぎ直しているよ…</div>
-<div id="play" hidden><div id="bar"><button id="back"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="bt">広場</span></button><div id="name"></div></div><div id="box"></div></div>
-<script src="table.js"></script><script src="room.js"></script>
+<div id="play" hidden><div id="bar"><button id="back"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="bt">広場</span></button><div id="name"></div><button class="mus" aria-label="BGM"></button></div><div id="box"></div></div>
+<script src="common/bgm.js"></script><script src="table.js"></script><script src="room.js"></script>
 <script>{
 // k=つづきの記録が入っている場所。ゲームを足すときはここに1行と art/ の絵を足す。on=友だちの部屋で遊べる最大人数(room.js の説明を見る)。
 const GAMES = [
@@ -62,6 +63,12 @@ const GAMES = [
   { id: 'dodon-dice', n: 'ドドンと|ダイス花火', t: 'サイコロの役で花火を打ち上げる', p: '2〜4人', k: 'dodon-save', on: 4 }
 ];
 const $ = i => document.getElementById(i);
+// ---- BGM ---- 広場にいる間は広場の曲、ゲームを開いたら止めて、ゲームの曲にゆずる。「BGM」ボタンは広場にもゲームにも効く
+let AC = null; const paintMus = () => document.querySelectorAll('.mus').forEach(b => { b.classList.toggle('off', !Bgm.on); b.setAttribute('aria-pressed', Bgm.on); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="6" cy="18" r="3.4" fill="currentColor"/><circle cx="17" cy="16" r="3.4" fill="currentColor"/>${Bgm.on ? '' : '<path d="M3 3l18 18" stroke="#e8385a" stroke-width="3" stroke-linecap="round"/>'}</svg>BGM${Bgm.on ? 'あり' : 'なし'}` });
+function hubMusic() { if (!AC) return; frame || document.hidden ? AC.suspend() : AC.resume().catch(() => { }) }
+document.addEventListener('pointerup', () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); Bgm.start(AC, 'hiroba') } catch { return } hubMusic() }, true);
+document.addEventListener('visibilitychange', hubMusic); Bgm.watch(paintMus);
+document.querySelectorAll('.mus').forEach(b => b.onclick = () => Bgm.toggle());
 let now = null, frame = null, top = 0;
 const saved = g => { try { const d = JSON.parse(localStorage.getItem(g.k)); return !!d && (g.id !== 'job-dice-battle' || !!d.G) } catch { return false } };
 const list = () => $('list').innerHTML = GAMES.map(g => `<a class="card" href="#${g.id}" id="c-${g.id}"><img src="art/${g.id}.jpg" alt="" width="640" height="480">${saved(g) ? '<i>つづきあり</i>' : ''}<span><b>${g.n.replaceAll('|', '<wbr>')}</b>${g.t}<small>${g.p}</small></span></a>`).join('');
@@ -76,10 +83,10 @@ function openGame(g, label) {
   closeGame(); const name = g.n.replaceAll('|', '');
   $('hub').hidden = $('room').hidden = true; $('play').hidden = false; $('bt').textContent = label; $('name').textContent = document.title = name;
   frame = document.createElement('iframe'); frame.title = name; frame.allow = 'autoplay; clipboard-write; fullscreen'; frame.src = g.id + '/index.html';
-  fit(); $('box').append(frame);
+  fit(); $('box').append(frame); hubMusic();
 }
 function closeGame() {
-  if (frame) { try { frame.contentWindow.keepNow?.() } catch { } frame.remove(); frame = null } // 消すと音も止まる
+  if (frame) { try { frame.contentWindow.keepNow?.() } catch { } frame.remove(); frame = null; hubMusic() } // 消すと音も止まる
   $('tip').hidden = true; $('name').classList.remove('t'); $('play').hidden = true; document.title = 'ゲーム広場'; if (room.active) $('room').hidden = false;
 }
 function show() {
@@ -107,5 +114,5 @@ $('fr').hidden = !room.ok; $('friend').onclick = () => { room.form(); scrollTo(0
 $('list').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); location.hash = a.hash; show() });
 $('back').onclick = () => { if (room.inside()) return room.back(); try { history.replaceState(null, '', location.pathname + location.search) } catch { } if (location.hash) location.hash = ''; show() };
 addEventListener('hashchange', show);
-list(); if (!room.boot()) show();
+paintMus(); list(); if (!room.boot()) show();
 }</script></body></html>

@@ -57,7 +57,7 @@
     $('hand').className = mine ? '' : 'wait'; $('hand').replaceChildren(...Array.from({ length: rows }, (_, r) => {
       const d = document.createElement('div'); d.className = 'hr';
       h.slice(r * per, r * per + per).forEach((c, i) => {
-        const b = document.createElement('button'), o = ok.includes(c.id); b.className = 'c' + (o ? ' ok' : '') + (sel && sel.id === c.id ? ' sel' : '') + (fresh.includes(c.id) ? ' new' : ''); b.style.width = cw + 'px'; if (i) b.style.marginLeft = gap + 'px';
+        const b = document.createElement('button'), o = ok.includes(c.id); b.dataset.id = c.id; b.className = 'c' + (o ? ' ok' : '') + (sel && sel.id === c.id ? ' sel' : '') + (fresh.includes(c.id) ? ' new' : ''); b.style.width = cw + 'px'; if (i) b.style.marginLeft = gap + 'px';
         b.innerHTML = `<svg viewBox="0 0 60 86" aria-hidden="true">${Art.card(c)}</svg>`; b.setAttribute('aria-label', label(c) + (mine && !o ? ' 今は出せない' : '')); b.onclick = () => tap(c, o); d.append(b);
       }); return d;
     })); fresh = [];
@@ -104,9 +104,9 @@
   async function show(ev, g) {
     for (const e of ev) {
       if (g !== gen) return;
-      if (e.t === 'play') { view.top = e.card; view.color = e.color; view.n[e.p]--; if (e.p === ME) view.hand = view.hand.filter(c => c.id !== e.card.id); Snd.play('card'); topCard(true); who(e.p); hand(); say(`${nm(e.p)}が ${label(e.card)} を出した` + (e.card.k === 'niji' ? `。色は${JA[e.color]}に` : '')); if (e.card.k === 'niji') Snd.play('niji'); await sleep(650) }
+      if (e.t === 'play') { view.top = e.card; view.color = e.color; view.n[e.p]--; const from = e.p === ME && document.querySelector(`#hand [data-id="${e.card.id}"]`)?.getBoundingClientRect() || spot(e.p); if (e.p === ME) view.hand = view.hand.filter(c => c.id !== e.card.id); hand(); await flyCard(Art.card(e.card), from, svgBox(207, 159, 60, 86), e.p === ME ? 360 : 352); if (g !== gen) return; Snd.play('card'); topCard(true); who(e.p); hand(); say(`${nm(e.p)}が ${label(e.card)} を出した` + (e.card.k === 'niji' ? `。色は${JA[e.color]}に` : '')); if (e.card.k === 'niji') Snd.play('niji'); await sleep(650) }
       if (e.t === 'draw') { await gain(e.p, e.cards); say(`${nm(e.p)}が1枚引いた`); await sleep(500) }
-      if (e.t === 'move') { for (let i = 0; i < e.path.length; i++) { cloudAt(view.cloud = e.path[i]); Snd.play('step', i); await sleep(230) } await sleep(150) }
+      if (e.t === 'move') { for (let i = 0; i < e.path.length; i++) { cloudAt(view.cloud = e.path[i]); { const [x, y] = at(view.cloud); rain(x, y); if (!calm) $('cloud').firstElementChild.animate([{ transform: 'scale(1.12,.84)' }, { transform: 'translateY(-15px) scale(.92,1.12)', offset: .5 }, { transform: 'scale(1.14,.84)', offset: .88 }, { transform: 'none' }], { duration: fast ? 115 : 230 }) } Snd.play('step', i); await sleep(230) } await sleep(150) }
       if (e.t === 'dice') await roll(e.n);
       if (e.t === 'zap') await zap(e, g);
       if (e.t === 'block') { view.shield[e.p] = false; Snd.play('block'); who(e.p, 'joy'); bubble(e.p, 'セーフ！'); say(`てるてる坊主が${nm(e.p)}を守った！`); await sleep(1100); who(e.p) }
@@ -119,17 +119,27 @@
       $('pile').textContent = 'やま' + s.pile.length;
     }
   }
-  async function gain(p, cards) { for (const c of cards) { view.n[p]++; if (p === ME) { view.hand.push(c); fresh.push(c.id) } Snd.play('draw'); who(p); if (p === ME) hand(); await sleep(170) } }
+  async function gain(p, cards) { for (const c of cards) { const h = $('hand').getBoundingClientRect(); await flyCard(Art.back, svgBox(130, 158, 60, 86), p === ME ? { left: h.left + h.width / 2 - 30, top: h.top, width: 60, height: 86 } : spot(p), p === ME ? 0 : 340, 300); view.n[p]++; if (p === ME) { view.hand.push(c); fresh.push(c.id) } Snd.play('draw'); who(p); if (p === ME) hand(); await sleep(60) } }
   async function zap(e, g) {
     const [x, y] = at(view.cloud), [tx, ty] = SPOT[rel(e.p)], mx = (x + tx) / 2, my = (y + ty) / 2;
     $('fx').innerHTML = `<g class="fade"><circle cx="200" cy="198" r="163" fill="#fff" opacity=".45"/><path d="M${x} ${y}L${mx + 13} ${my - 9}L${mx - 11} ${my + 7}L${tx} ${ty}" fill="none" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/><path d="M${x} ${y}L${mx + 13} ${my - 9}L${mx - 11} ${my + 7}L${tx} ${ty}" fill="none" stroke="#ffe14d" stroke-width="7" stroke-linejoin="round"/></g>`;
-    Snd.play('zap'); who(e.p, 'zap'); $('a' + e.p).classList.add('shake'); say(`ドッカーン！ ${nm(e.p)}に落ちた。カード+${e.cards.length}枚`); await sleep(750); if (g !== gen) return;
+    Snd.play('zap'); who(e.p, 'zap'); $('a' + e.p).classList.add('shake'); if (!calm) { $('board').animate([{ transform: 'none' }, { transform: 'translate(-8px,5px)' }, { transform: 'translate(8px,-6px)' }, { transform: 'translate(-5px,-3px)' }, { transform: 'none' }], 340); $('a' + e.p).animate([{ transform: 'none' }, { transform: 'translateY(-34px) scale(.92,1.12)', offset: .3 }, { transform: 'scale(1.2,.78)', offset: .62 }, { transform: 'none' }], 620); const d = document.createElement('i'); d.className = 'flash'; document.body.append(d); d.animate([{ opacity: .9 }, { opacity: 0, offset: .25 }, { opacity: .6, offset: .35 }, { opacity: 0 }], 480).onfinish = () => d.remove() } say(`ドッカーン！ ${nm(e.p)}に落ちた。カード+${e.cards.length}枚`); await sleep(750); if (g !== gen) return;
     $('fx').innerHTML = ''; view.mood[e.p] = 'zap'; await gain(e.p, e.cards); await sleep(450); view.mood[e.p] = ''; who(e.p);
   }
   async function roll(n) {
-    Snd.play('dice'); say('サイコロをふるよ…'); const f = $('fx'); for (let i = 0; i < 9; i++) { f.innerHTML = `<g transform="translate(200 ${200 - Math.abs(4 - i) * -5}) rotate(${i * 47})">${Art.die(1 + Math.floor(Math.random() * 6), 72)}</g>`; await sleep(75) }
-    f.innerHTML = `<g transform="translate(200 200)">${Art.die(n, 84)}</g>`; say(`${n}が出た！ 雲が${n}マス進む`); await sleep(800); f.innerHTML = '';
+    say('サイコロをふるよ…'); const r = $('board').getBoundingClientRect();
+    await Dice3D.throw({ dice: [{ v: n }], size: 84, hold: 700, speed: fast ? 1.8 : 1, area: { x: r.left + r.width * .1, y: r.top + r.height * .12, w: r.width * .8, h: r.height * .74 } });
+    Snd.play('block'); say(`${n}が出た！ 雲が${n}マス進む`); await sleep(380);
   }
+  // カードが手もとから場へ、山札から手もとへ飛ぶ
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, spot = p => { const r = $('board').getBoundingClientRect(), k = r.width / 400, [x, y] = SPOT[rel(p)]; return { left: r.left + (x - 20) * k, top: r.top + (y - 28) * k, width: 40 * k, height: 57 * k } };
+  const svgBox = (x, y, w, h) => { const r = $('board').getBoundingClientRect(), k = r.width / 400; return { left: r.left + x * k, top: r.top + y * k, width: w * k, height: h * k } };
+  function flyCard(html, a, b, spin = 200, ms = 380) {
+    if (calm || !a || !b) return Promise.resolve(); const d = document.createElement('div'); d.className = 'flyc'; d.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`; d.innerHTML = `<svg viewBox="0 0 60 86" aria-hidden="true">${html}</svg>`; document.body.append(d);
+    const dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2, k = a.width / b.width;
+    return new Promise(ok => { const t = fast ? ms * .6 : ms, end = () => { d.remove(); ok() }; d.animate([{ transform: `translate(${dx}px,${dy}px) scale(${k})` }, { transform: `translate(${dx * .42}px,${dy * .42 - 46}px) scale(${Math.max(1, k) * 1.18}) rotate(${spin * .6}deg)`, offset: .5 }, { transform: `translate(0,0) rotate(${spin}deg)` }], { duration: t, easing: 'cubic-bezier(.35,.1,.45,1)' }); setTimeout(end, t) });
+  }
+  function rain(x, y) { if (calm) return; for (let i = 0; i < 5; i++) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', 'M0-7C4-1 5 1 5 3a5 5 0 0 1-10 0c0-2 1-4 5-10z'); e.setAttribute('fill', '#7fc4f0'); e.setAttribute('stroke', INK); e.setAttribute('stroke-width', 1.3); $('ghost').append(e); const dx = (i - 2) * 11; e.animate([{ transform: `translate(${x + dx}px,${y}px) scale(.6)` }, { transform: `translate(${x + dx * 1.2}px,${y + 26}px) scale(.8)`, opacity: .9, offset: .8 }, { transform: `translate(${x + dx * 1.2}px,${y + 28}px) scale(1.2,.2)`, opacity: 0 }], { duration: 420, delay: i % 3 * 60, fill: 'both', easing: 'ease-in' }).onfinish = () => e.remove() } }
   function bubble(p, t) { const [x, y] = SPOT[rel(p)], by = rel(p) === 2 ? y + 62 : y - 58, bx = Math.min(330, Math.max(70, x)), w = t.length * 15 + 22; $('fx').innerHTML = `<g class="fade" style="animation-duration:${fast ? .7 : 1.300}s"><rect x="${bx - w / 2}" y="${by - 17}" width="${w}" height="34" rx="15" fill="#fff" stroke="${INK}" stroke-width="2.500"/><text class="bub" x="${bx}" y="${by + 6}">${t}</text></g>` }
 
   // 残り1枚: きみはボタンで隠す。相手はたまに忘れるので指摘できる。

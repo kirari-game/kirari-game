@@ -15,11 +15,10 @@ function head(k) {
   return `${ears}<ellipse cx="20" cy="22" rx="16" ry="14" fill="${f}" ${s}/>${face}${eyes}`;
 }
 const face = k => `<svg viewBox="0 -5 40 43" aria-hidden="true">${head(k)}</svg>`;
-const token = (k, i) => `<g class="tk" id="tk${i}"><g transform="translate(-11,-30) scale(.56)"><path d="M8 56l4-24h16l4 24z" fill="${LOOK[k].c}" stroke="#33133f" stroke-width="2.500"/><path d="M20 33v22" stroke="#fff" stroke-width="3"/>${head(k)}</g></g>`;
+const token = (k, i) => `<g class="tk" id="tk${i}"><ellipse cy="0" rx="9" ry="3" fill="#33133f" opacity=".3"/><g class="hp"><g transform="translate(-11,-30) scale(.56)"><path d="M8 56l4-24h16l4 24z" fill="${LOOK[k].c}" stroke="#33133f" stroke-width="2.500"/><path d="M20 33v22" stroke="#fff" stroke-width="3"/>${head(k)}</g></g></g>`;
 const PIP = { 1: [[26, 26]], 2: [[15, 15], [37, 37]], 3: [[14, 14], [26, 26], [38, 38]], 4: [[15, 15], [37, 15], [15, 37], [37, 37]], 5: [[14, 14], [38, 14], [26, 26], [14, 38], [38, 38]], 6: [[15, 13], [37, 13], [15, 26], [37, 26], [15, 39], [37, 39]] };
 const pip = (n, st = '') => `<svg viewBox="0 0 52 52" style="${st}" aria-hidden="true"><rect x="1.500" y="1.500" width="49" height="49" rx="10" fill="#fff" stroke="#33133f" stroke-width="3"/>${PIP[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n === 1 ? 8 : 4.800}" fill="${n === 1 ? '#e33d2e' : '#33133f'}"/>`).join('')}</svg>`;
-const TURN = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
-const SIDE = { 1: '', 6: 'rotateY(180deg)', 3: 'rotateY(90deg)', 4: 'rotateY(-90deg)', 2: 'rotateX(90deg)', 5: 'rotateX(-90deg)' };
+Dice3D.style('gold', { body: [255, 214, 74], ink: '#33133f', pip: '#33133f' });
 
 // 石段: ジグザグの道に26マス(0〜250点)
 const PATH = (() => {
@@ -27,35 +26,53 @@ const PATH = (() => {
   return [...Array(CELLS + 1).keys()].map(k => { let d = T * k / CELLS, i = 0; while (i < L.length - 1 && d > L[i]) d -= L[i++]; const t = Math.min(1, d / L[i]); return [p[i][0] + (p[i + 1][0] - p[i][0]) * t, p[i][1] + (p[i + 1][1] - p[i][1]) * t] });
 })();
 function board() {
-  const lamp = (x, y) => `<path d="M${x} ${y}v-20" stroke="#33133f" stroke-width="2"/><ellipse cx="${x}" cy="${y - 22}" rx="6" ry="7.500" fill="#ff5a3c" stroke="#33133f" stroke-width="1.500"/><path d="M${x - 5} ${y - 22}h10" stroke="#ffd13b" stroke-width="2"/>`;
-  const tree = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#0b5a55"/><circle cx="${x + r * .8}" cy="${y + r * .4}" r="${r * .8}" fill="#0b5a55"/>`;
+  const lamp = (x, y) => `<path d="M${x} ${y}v-31h7" fill="none" stroke="#33133f" stroke-width="2.2" stroke-linecap="round"/><g class="lp" style="transform-origin:${x + 6}px ${y - 31}px;animation-delay:${-x % 7 * .4}s"><circle cx="${x + 6}" cy="${y - 20}" r="19" fill="url(#glow)"/><path d="M${x + 6} ${y - 31}v4M${x + 6} ${y - 13}v5" stroke="#33133f" stroke-width="2"/><ellipse cx="${x + 6}" cy="${y - 20}" rx="6.5" ry="7.500" fill="#ff5a3c" stroke="#33133f" stroke-width="1.500"/><path d="M${x + .5} ${y - 22.5}h11M${x + .5} ${y - 17.5}h11" stroke="#ffb38a" stroke-width="1.2"/><path d="M${x + 2.5} ${y - 27}h7M${x + 2.5} ${y - 13}h7" stroke="#33133f" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  const tree = (x, y, r) => `<path d="M${x} ${y + r}v${r * .9}" stroke="#33133f" stroke-width="${r * .35}"/><path d="M${x - r} ${y + r * .8}q-${r * .7}-${r * .8} ${r * .25}-${r * 1.1} 0-${r * 1.1} ${r * .9}-${r * .9} ${r * 1}-${r * .2} ${r * .8} ${r * .9} ${r * .9} ${r * .4} ${r * .1} ${r * 1.1}z" fill="#0b5a55" stroke="#083f46" stroke-width="1.6"/><path d="M${x - r * .5} ${y - r * .1}q${r * .3}-${r * .5} ${r * .8}-${r * .4}" fill="none" stroke="#23827a" stroke-width="2" stroke-linecap="round"/>`;
+  const star = Array.from({ length: 90 }, (_, i) => [(i * 197) % 1100 - 350, -(i * 83 % 400) + 80, i % 9 ? .9 : 1.8]).map(([x, y, r], i) => `<circle class="${i % 5 ? '' : 'tw'}" style="animation-delay:${-i % 7 * .5}s" cx="${x}" cy="${y}" r="${r}"/>`).join('');
+  const stall = (x, y, c) => `<g transform="translate(${x} ${y})"><circle cy="-10" r="26" fill="url(#glow)"/><path d="M-13-16h26v18h-26z" fill="#ffe3a8" stroke="#33133f" stroke-width="1.6"/><path d="M-13-5h26v7h-26z" fill="#7b2d4f" stroke="#33133f" stroke-width="1.6"/><path d="M-17-16l5-9h24l5 9z" fill="#fff" stroke="#33133f" stroke-width="1.6" stroke-linejoin="round"/><path d="M-12-16l3-9h6v9zM0-16v-9h6l2 9z" fill="${c}"/><path d="M-17-16q4 5 8.500 0 4 5 8.500 0 4 5 8.500 0 4 5 8.500 0" fill="${c}" stroke="#33133f" stroke-width="1.400"/></g>`;
   return `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-  <path d="M-900 300V170Q-300 120-60 175 60 120 130 92q70-24 140 0 80 30 190 78 240-50 840 0V300z" fill="#147a72"/><path d="M-900 300V215Q-200 190 0 222 200 250 400 200 700 180 1300 220V300z" fill="#1b9285"/>
+  <defs><radialGradient id="glow"><stop stop-color="#ffcf6b" stop-opacity=".75"/><stop offset=".4" stop-color="#ff9a4a" stop-opacity=".28"/><stop offset="1" stop-color="#ff7a3a" stop-opacity="0"/></radialGradient><radialGradient id="moon"><stop offset=".55" stop-color="#fff3c9" stop-opacity=".35"/><stop offset="1" stop-color="#fff3c9" stop-opacity="0"/></radialGradient><linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1b8a7f"/><stop offset="1" stop-color="#0e6463"/></linearGradient></defs>
+  <g fill="#fff6d8">${star}</g><circle cx="318" cy="-2" r="46" fill="url(#moon)"/><circle cx="318" cy="-2" r="23" fill="#fff3c9"/><circle cx="311" cy="-8" r="4" fill="#f1dca0"/><circle cx="325" cy="4" r="5.500" fill="#f1dca0"/>
+  <g class="cl" fill="#a43d77" opacity=".55"><path d="M-40 60q12-16 32-8 14-16 36-2 22-6 28 10zM420 40q14-14 34-6 18-14 36 0 16-2 20 10z"/></g>
+  <path d="M-900 300V150Q-380 90-250 140-150 90-60 128 20 80 110 128 260 70 330 118 420 84 520 130 700 80 1300 150V300z" fill="#5b2a6b"/>
+  <path d="M-900 300V170Q-300 120-60 175 60 120 130 92q70-24 140 0 80 30 190 78 240-50 840 0V300z" fill="url(#hl)"/><path d="M-900 300V215Q-200 190 0 222 200 250 400 200 700 180 1300 220V300z" fill="#1b9285"/>
   ${tree(20, 176, 13)}${tree(376, 158, 12)}${tree(-60, 190, 20)}${tree(450, 180, 22)}${tree(-190, 180, 26)}${tree(600, 185, 28)}
-  <g stroke="#33133f" stroke-width="2"><path d="M176 84V56h48v28z" fill="#fff3dc"/><path d="M192 84V66h16v18z" fill="#7b2d4f"/><path d="M160 60Q200 48 240 60L222 40H178z" fill="#e33d2e"/></g>
+  <g stroke="#33133f" stroke-width="2"><path d="M176 84V56h48v28z" fill="#fff3dc"/><path d="M192 84V66h16v18z" fill="#ffd98a"/><path d="M200 66v18M192 74h16" stroke-width="1.4"/><path d="M160 60Q200 48 240 60L222 40H178z" fill="#e33d2e"/></g>
   <path d="M${PATH.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="#33133f" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><path d="M${PATH.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="#c98d5c" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
   ${PATH.map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="${i % 5 ? 9 : 12.500}" ry="${i % 5 ? 5.500 : 7.500}" fill="${i % 5 ? '#ffe9c4' : '#ffd13b'}" stroke="#33133f" stroke-width="1.500"/>${i % 5 || !i ? '' : `<text x="${x}" y="${y + 3.500}" text-anchor="middle" font-size="9.500" font-weight="800" fill="#33133f">${i * STEP}</text>`}`).join('')}
-  ${lamp(104, 226)}${lamp(268, 217)}${lamp(200, 172)}${lamp(120, 135)}${lamp(250, 126)}<g id="tks"></g></svg>`;
+  ${lamp(104, 226)}${lamp(268, 217)}${lamp(200, 172)}${lamp(120, 135)}${lamp(250, 126)}${stall(30, 206, '#e33d2e')}${stall(392, 190, '#0f7f8f')}${stall(-90, 232, '#ffb52e')}${stall(490, 226, '#b83280')}<g id="tks"></g></svg>`;
 }
 function place(i, cell) {
   const e = $('#tk' + i); if (!e) return; const [x, y] = PATH[Math.min(CELLS, cell)];
-  e.style.transform = `translate(${x + (i - (G.seats.length - 1) / 2) * 9}px,${y + 1}px)`; e.dataset.c = cell;
+  e.style.transform = `translate(${x + (i - (G.seats.length - 1) / 2) * 9}px,${y + 1}px)`; if (+e.dataset.c < cell && !matchMedia('(prefers-reduced-motion:reduce)').matches) e.querySelector('.hp').animate([{ transform: 'scale(1.16,.8)' }, { transform: 'translateY(-15px) scale(.9,1.14) rotate(4deg)', offset: .45 }, { transform: 'scale(1.14,.84)', offset: .88 }, { transform: 'none' }], { duration: 185 }); e.dataset.c = cell;
 }
 
 // ---- 花火 ----
-let sparks = [], raf = 0;
-function burst(x, y, hue, n, sp) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * .1, v = sp * (i % 3 ? 1 : .6) * (.9 + Math.random() * .2); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, h: hue, l: 1 }) } kick() }
+let sparks = [], raf = 0, flash = 0, fhue = 0, sky = null;
+// kind 0=菊(芯入り) 1=しだれ 2=輪 3=二色
+function burst(x, y, hue, n, sp, kind = Math.floor(Math.random() * 4)) {
+  flash = Math.min(1, .25 + n / 160); fhue = hue; const tilt = Math.random() * 3.14, add = (a, v, h, l, w, g = .025, t = 0) => sparks.push({ x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, h, l, w, g, t });
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 6.283 + Math.random() * .12, v = sp * (.88 + Math.random() * .24);
+    if (kind === 1) add(a, v * (.45 + Math.random() * .6), 44, 1.35, 2, .045, 1); else if (kind === 2) { const c = Math.cos(a) * v, s = Math.sin(a) * v * .38; add(Math.atan2(s, c) + tilt, Math.hypot(c, s) * 1.15, hue, 1, 2.8); if (i % 3 === 0) add(a, v * .3, 50, .8, 2) }
+    else { add(a, v, hue, 1, 2.8, .025, i % 4 === 0); if (i % 2) add(a, v * .62, kind === 3 ? (hue + 150) % 360 : hue + 24, .92, 2.4); if (i % 4 === 0) add(a, v * .28, 50, .75, 2.2) }
+  }
+  kick();
+}
 function kick() { if (!raf) raf = requestAnimationFrame(draw) }
 function draw() {
   raf = 0; const c = $('#fw'); if (!c) { sparks = []; return }
   const w = c.clientWidth, h = c.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(w * r)) c.width = Math.round(w * r); if (c.height !== Math.round(h * r)) c.height = Math.round(h * r);
-  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = 'round';
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.17)'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; // 前のコマを少しずつ消して、光の尾を残す
+  if (flash > .03) { g.fillStyle = `hsla(${fhue},90%,60%,${flash * .1})`; g.fillRect(0, 0, w, h); flash *= .86 }
   for (const s of sparks) {
-    if (s.up) { s.y += s.vy; s.l -= .028; g.strokeStyle = '#ffe9a0'; g.lineWidth = 3; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x, s.y + 16); g.stroke(); continue }
-    s.x += s.vx; s.y += s.vy; s.vx *= .965; s.vy = s.vy * .965 + .025; s.l -= .014;
-    g.globalAlpha = Math.max(0, Math.min(1, s.l * 1.6)); g.strokeStyle = `hsl(${s.h} 100% ${62 + s.l * 20}%)`; g.lineWidth = 2.6; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * 4, s.y - s.vy * 4); g.stroke(); g.globalAlpha = 1;
+    s.px = s.x; s.py = s.y;
+    if (s.up) { s.y += s.vy; s.x += Math.sin(s.l * 26) * .7; s.l -= .028; g.strokeStyle = '#ffd98a'; g.lineWidth = 3; g.beginPath(); g.moveTo(s.px, s.py + 7); g.lineTo(s.x, s.y); g.stroke(); if (Math.random() < .5) sparks.push({ x: s.x, y: s.y + 6, vx: Math.random() - .5, vy: .6, h: 42, l: .35, w: 1.4, g: .02 }); continue }
+    s.x += s.vx; s.y += s.vy; s.vx *= .962; s.vy = s.vy * .962 + s.g; s.l -= .0135;
+    const a = Math.max(0, Math.min(1, s.l * 1.7)) * (s.t && s.l < .55 ? Math.random() : 1); g.strokeStyle = `hsla(${s.h},100%,${58 + s.l * 26}%,${a})`; g.lineWidth = s.w; g.beginPath(); g.moveTo(s.px, s.py); g.lineTo(s.x, s.y); g.stroke();
+    if (s.l > .8) { g.fillStyle = `rgba(255,255,255,${(s.l - .8) * 3})`; g.beginPath(); g.arc(s.x, s.y, s.w * .8, 0, 7); g.fill() }
   }
-  sparks = sparks.filter(s => s.l > 0); if (sparks.length) kick();
+  g.globalCompositeOperation = 'source-over'; sparks = sparks.filter(s => s.l > 0); if (sparks.length) { sky = 0; kick() } else if ((sky = (sky || 0) + 1) < 40) kick(); else g.clearRect(0, 0, w, h);
 }
 const HUE = [12, 190, 325, 95];
 async function launch(i, pts) { // 点が高いほど大きい
@@ -101,13 +118,13 @@ function bindSnd(b) { b.innerHTML = spk(); b.onclick = () => { Snd.toggle(); b.i
 function screenGame() {
   app.innerHTML = `<div id="game"><div id="top"><b class="d" id="rd"></b><span id="tm"></span><button class="q" id="snd" aria-label="音"></button><button class="q" id="help" aria-label="ルール">?</button></div>
   <div id="ppl"></div><div id="sc">${board()}<canvas id="fw"></canvas></div>
-  <div id="pan"><div id="msg" aria-live="polite"></div><div id="dice">${[0, 1, 2, 3, 4].map(i => `<button class="die" data-i="${i}"><i>${[1, 2, 3, 4, 5, 6].map(n => pip(n, `transform:${SIDE[n]} translateZ(26px)`)).join('')}</i></button>`).join('')}</div>
+  <div id="pan"><div id="msg" aria-live="polite"></div><div id="dice">${[0, 1, 2, 3, 4].map(i => `<button class="die" data-i="${i}"></button>`).join('')}</div>
   <div id="cards">${CATS.map((c, i) => `<button class="cd" data-c="${i}"></button>`).join('')}</div><div id="bn"></div><div id="act"><button class="b h" id="hint">おすすめ</button><button class="b" id="roll"></button><button class="b r" id="ok"></button></div></div></div>`;
   $('#tks').innerHTML = G.seats.map((s, i) => token(s.k, i)).join(''); G.seats.forEach((s, i) => place(i, Math.floor(Math.max(0, Rule.total(s)) / STEP)));
   bindSnd($('#snd')); $('#help').onclick = () => rules(true);
   document.querySelectorAll('.die').forEach(b => b.onclick = () => keep(+b.dataset.i)); document.querySelectorAll('.cd').forEach(b => b.onclick = () => choose(+b.dataset.c));
   $('#roll').onclick = roll; $('#ok').onclick = decide; $('#hint').onclick = hint;
-  spin = [0, 0, 0, 0, 0]; people();
+  turnDice(); people();
 }
 function people() {
   const p = $('#ppl'); if (!p) return;
@@ -118,26 +135,27 @@ function beginTurn(saved) {
   G.done = G.picks ? G.picks.map((p, i) => G.seats[i].kind === 'cpu') : G.done || []; G.shown = null; cur = saved || { dice: [1, 2, 3, 4, 5], keep: Array(5).fill(false), left: 3 }; cur.sel = null; cur.open = true; cur.busy = false; G.at = Date.now();
   $('#rd').textContent = `${G.round} / ${ROUNDS}回目`; if (saved) turnDice(); save(); people(); paint();
   clearInterval(clock); $('#tm').textContent = '';
-  if (G.net) clock = setInterval(() => { const s = 80 - Math.floor((Date.now() - G.at) / 1000); if (!cur || !cur.open) return $('#tm') && ($('#tm').textContent = ''); if (s <= 20 && $('#tm')) { $('#tm').textContent = `あと${Math.max(0, s)}秒`; if (s === 20) Snd.play('warn') } if (s <= 0) { if (cur.left === 3) cur.dice = cur.dice.map(Rule.die); cur.sel ??= Rule.bestCat(G.seats[G.me].sheet, cur.dice); cur.left = 0; cur.busy = false; turnDice(); decide() } }, 500);
+  if (G.net) clock = setInterval(() => { const s = 80 - Math.floor((Date.now() - G.at) / 1000); if (!cur || !cur.open) return $('#tm') && ($('#tm').textContent = ''); if (s <= 20 && $('#tm')) { $('#tm').textContent = `あと${Math.max(0, s)}秒`; if (s === 20) Snd.play('warn') } if (s <= 0) { if (cur.left === 3) cur.dice = cur.dice.map(Rule.die); cur.sel ??= Rule.bestCat(G.seats[G.me].sheet, cur.dice); cur.left = 0; cur.busy = false; Dice3D.stop(); turnDice(); decide() } }, 500);
 }
 function save() { if (!G.net) store.set('save', { G: { ...G, picks: null, done: null, shown: null }, cur: { dice: cur.dice, keep: cur.keep, left: cur.left } }) }
-let spin = [0, 0, 0, 0, 0];
-function turnDice() { document.querySelectorAll('.die').forEach((b, i) => { const [x, y] = TURN[cur.dice[i]]; b.firstElementChild.style.transform = `rotateX(${x + spin[i] * 360}deg) rotateY(${y + spin[i] * 360}deg)`; b.setAttribute('aria-label', `サイコロ ${cur.dice[i]}`) }) }
+// 置き場のサイコロをかき直す。hide=いまころがっていて、置き場にはない番号
+function turnDice(hide = []) { document.querySelectorAll('.die').forEach((b, i) => { const v = cur ? cur.dice[i] : i + 1, k = !!cur && cur.left < 3 && cur.keep[i]; b.replaceChildren(...(hide[i] ? [] : [Dice3D.still(v, k ? 'gold' : 'white')])); b.setAttribute('aria-label', `サイコロ ${v}`) }) }
 async function doRoll() {
   if (!cur.open || cur.busy || !cur.left || cur.left < 3 && cur.keep.every(Boolean)) return;
   Snd.unlock(); cur.busy = true; cur.sel = null; const first = cur.left === 3, move = cur.keep.map(k => first || !k); cur.left--; cur.dice = cur.dice.map((d, i) => move[i] ? Rule.die() : d); save();
-  Snd.play('dice', move.filter(Boolean).length); paint();
-  document.querySelectorAll('.die').forEach((b, i) => { if (move[i]) { spin[i] += 1 + i % 2; b.style.setProperty('--x', `${(2 - i) * 30}px`); b.classList.remove('t'); void b.offsetWidth; b.classList.add('t') } }); turnDice();
-  const c = cur; await sl(820); if (c !== cur || !c.open) return; c.busy = false;
+  paint(); turnDice(move); const c = cur, el = [...document.querySelectorAll('.die')], sc = $('#sc').getBoundingClientRect(), pan = $('#dice').getBoundingClientRect(), h = Math.min(300, pan.bottom - sc.top);
+  const set = c.dice.map((v, i) => ({ v, to: el[i], i })).filter(d => move[d.i]);
+  await Dice3D.throw({ dice: set, area: { x: Math.max(sc.left, innerWidth / 2 - 280), y: pan.bottom - h, w: Math.min(innerWidth, 560), h: h - 34 }, size: 62, onland: j => { const d = set[j]; if (c === cur && d.to.isConnected) d.to.replaceChildren(Dice3D.still(d.v)) } });
+  if (c !== cur || !c.open) return; c.busy = false; turnDice();
   if (new Set(c.dice).size === 1) Snd.play('prize'); paint();
 }
 const roll = () => safe(doRoll());
-function keep(i) { if (!cur.open || cur.busy || cur.left === 3 || !cur.left) return; cur.keep[i] = !cur.keep[i]; Snd.play(cur.keep[i] ? 'keep' : 'free'); save(); paint() }
+function keep(i) { if (!cur.open || cur.busy || cur.left === 3 || !cur.left) return; cur.keep[i] = !cur.keep[i]; Snd.play(cur.keep[i] ? 'keep' : 'free'); save(); turnDice(); paint() }
 function choose(c) { if (!cur.open || cur.busy || G.seats[G.me].sheet[c] != null) return; cur.sel = cur.sel === c ? null : c; Snd.play('tap'); paint() }
 function hint() {
   if (!cur.open || cur.busy || cur.left === 3) return; Snd.unlock(); const s = G.seats[G.me].sheet;
   if (cur.left) { cur.keep = Rule.bestKeep(Rule.plan(s), cur.dice, cur.left); if (cur.keep.every(Boolean)) cur.sel = Rule.bestCat(s, cur.dice) } else cur.sel = Rule.bestCat(s, cur.dice);
-  Snd.play('keep'); save(); paint();
+  Snd.play('keep'); save(); turnDice(); paint();
 }
 function decide() {
   if (!cur.open || cur.busy || cur.left === 3 || cur.sel == null) return; cur.open = false; Snd.play('lock');
@@ -167,7 +185,7 @@ function paint() {
 function banner(h, y) { $('#ban')?.remove(); if (h) { const d = document.createElement('div'); d.id = 'ban'; if (y) d.className = 'y'; d.innerHTML = h; $('#sc').append(d) } }
 async function climb(i, to) {
   const e = $('#tk' + i); to = Math.min(CELLS, Math.floor(to / STEP)); let c = +e.dataset.c, n = 0;
-  while (c < to) { place(i, ++c); Snd.play('step', n++); await sl(130) }
+  while (c < to) { place(i, ++c); Snd.play('step', n++); await sl(150) }
 }
 async function reveal(rev) {
   cur.open = false; const old = G.seats.map(s => Rule.total(s)); G.seats = rev.G.seats.map((s, i) => ({ ...G.seats[i], ...s })); G.done = [];

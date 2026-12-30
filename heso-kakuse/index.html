@@ -39,6 +39,9 @@ header button{min-width:44px;height:44px;padding:0 8px;font-size:14px;font-weigh
 .wait .c{filter:none;transform:none}
 .c.new{animation:new .4s}@keyframes new{from{transform:translateY(-60px);opacity:0}}
 
+body::before{content:"";position:fixed;left:50%;top:38%;width:170vmax;height:170vmax;margin:-85vmax;z-index:-1;background:repeating-conic-gradient(#fff4 0 9deg,#0000 9deg 20deg);-webkit-mask:radial-gradient(#0009,#0003 60%,#0000);mask:radial-gradient(#0009,#0003 60%,#0000);animation:ray 90s linear infinite}@keyframes ray{to{transform:rotate(360deg)}}html{overflow-x:clip}
+.flyc{position:fixed;z-index:30;pointer-events:none;filter:drop-shadow(0 6px 5px #0005)}.flyc svg{width:100%;height:100%;display:block}.flash{position:fixed;inset:0;background:#fffbe0;z-index:40;pointer-events:none}
+#w0,#w1,#w2,#w3{pointer-events:none}.who>g{transform-box:fill-box}
 #cloud{transition:transform .2s ease-in-out}#cloud>g{animation:bob 2.200s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
 .who{transition:opacity .2s}.now{animation:hop .7s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-6px)}}
 .shake{animation:shake .5s}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -81,5 +84,5 @@ dialog::backdrop{background:#33213fb8}dialog h2{font-size:26px;margin:0 0 10px;l
 </main>
 <div id="call" hidden><button id="callb"></button></div>
 <dialog id="help"></dialog><dialog id="end"></dialog>
-<script src="game.js"></script><script src="sound.js"></script><script src="art.js"></script><script src="ui.js"></script>
+<script src="../common/dice3d.js"></script><script src="../common/bgm.js"></script><script src="game.js"></script><script src="sound.js"></script><script src="art.js"></script><script src="ui.js"></script>
 </body></html>
