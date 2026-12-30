@@ -79,20 +79,21 @@ const EV = {
   },
   async bid(v) {
     const at = V.bid?.c; V = v; const b = V.bid; sel = null; ops(); mark(); bubs(); Snd.play('say', b.s); if (at !== b.c) setTimeout(() => Snd.play('stone'), 300);
-    say(`${esc(nameOf(V.P[b.s], b.s))}「${die(b.f)}が ${b.c}個 ある!」`); await wait(850);
+    say(`${esc(nameOf(V.P[b.s], b.s))}「${die(b.f)}が ${b.c}個以上 ある!」`); await wait(850);
   },
   async show(v) {
     const L = v.last, was = V, b = L.bid; V = { ...v, P: v.P.map((p, i) => ({ ...p, life: was.P[i] ? was.P[i].life : p.life, dice: p.dice })), phase: 'cut', turn: L.by };
     frame(true); const who = i => esc(nameOf(V.P[i], i)); bubs([L.by, L.t === 'lie' ? 'うそだ!' : 'ぴったり!', L.t === 'lie' ? 'r' : 'g']); Snd.play(L.t); face(b.s, 'x');
-    say(`${who(L.by)}「${L.t === 'lie' ? 'うそだ!' : 'ちょうどぴったり!'}」<small>${who(b.s)}は ${die(b.f)}が ${b.c}個あると言った。数えてみよう!</small>`); await wait(1500);
+    say(`${who(L.by)}「${L.t === 'lie' ? 'うそだ!' : 'ちょうどぴったり!'}」<small>${who(b.s)}は ${die(b.f)}が ${b.c}個以上あると言った。数えてみよう!</small>`); await wait(1500);
     // おわんを開けて、1つずつ数える
-    V.phase = 'open'; Snd.play('lift'); cups(true); await wait(700); let k = 0;
-    for (const e of document.querySelectorAll('.cu .die,#mer .die')) if (+e.dataset.d === b.f || +e.dataset.d === 1) { e.classList.remove('dim'); e.classList.add('yes', 'hit'); k++; walk(k); Snd.play('count', k); say(`${die(b.f)}は… ${k}個!`); await wait(230) }
+    V.phase = 'open'; Snd.play('lift'); cups(true); await wait(700); let k = 0, lf = 0;
+    for (const e of document.querySelectorAll('.cu .die,#mer .die')) if (+e.dataset.d === b.f || +e.dataset.d === 1) { e.classList.remove('dim'); e.classList.add('yes', 'hit'); k++; if (+e.dataset.d === 1) lf++; walk(k); Snd.play('count', k); say(`${die(b.f)}は… ${k}個!`); await wait(230) }
     if (!k) say(`${die(b.f)}は… 0個!`); await wait(700);
     const me = V.me, good = L.lost.includes(me) ? 'bad' : L.by === me || b.s === me || L.lost.length > 1 ? 'good' : L.win ? 'good' : 'bad';
-    const cmp = L.total < b.c ? `言った数より${b.c - L.total}個たりない` : L.total === b.c ? '言った数とぴったり同じ' : `言った数より${L.total - b.c}個多い`;
+    const by = who(L.by), sp = who(b.s), sum = `${die(b.f)}は全部で${L.total}個${lf ? `(葉っぱ${lf}個もふくむ)` : ''}。`;
+    const why = L.t === 'lie' ? L.win ? `${b.c}個より少ないので、${sp}はうそをついていた! うそがバレた${sp}の負け。` : `${b.c}個以上あったので、${sp}は本当のことを言っていた! 疑った${by}の負け。` : L.win ? `ちょうど${b.c}個だったので、${by}の大当たり!` : `ちょうど${b.c}個ではなかったので、${by}の負け。`;
     const h = L.t === 'lie' ? L.win ? 'うそだった!' : '本当だった!' : L.win ? 'ぴったり大当たり!' : 'ぴったりじゃない!';
-    say(`<span class="d big">${h}</span><small>${die(b.f)}は${L.total}個。${cmp}。${L.lost.length > 1 ? `${who(L.by)}以外、全員のちょうちんが消える!` : `${who(L.lost[0])}のちょうちんが消える。`}</small>`); Snd.play(good);
+    say(`<span class="d big">${h}</span><small>${sum}${why}${L.lost.length > 1 ? `${by}以外、全員のちょうちんが消える!` : 'ちょうちんが1つ消える。'}</small>`); Snd.play(good);
     L.lost.forEach(i => face(i, L.out.includes(i) ? 'o' : 'x')); (L.lost.includes(L.by) ? [] : [L.by]).concat(L.t === 'lie' && !L.win ? b.s : []).forEach(i => face(i, 'g')); await wait(900);
     V = v; Snd.play('puff'); L.lost.forEach(i => { const e = document.querySelectorAll(`[data-l="${i}"] .lamp`)[v.P[i].life]; if (e) { e.outerHTML = lamp(false).replace('off', 'off puff') } });
     if (L.out.length) { await wait(600); Snd.play('out'); L.out.forEach(i => bub(i, '退場…', 'r')) } await wait(900);
@@ -134,7 +135,7 @@ function walk(k) { const e = $('lf'), [x, y] = xy(k); e.style.display = ''; e.st
 function bub(i, h, c = '') { const p = i === V.me ? $('mb') : $('o' + i); if (!p) return; p.querySelector('.bub')?.remove(); const e = document.createElement('div'); e.className = 'bub ' + c; e.innerHTML = h; p.append(e); if (i === V.me) return; const o = e.getBoundingClientRect(), g = $('game').getBoundingClientRect(), dx = Math.max(0, g.left + 4 - o.left) - Math.max(0, o.right - g.right + 4); if (dx) e.style.marginLeft = dx * 2 + 'px' }
 function bubs(x) {
   document.querySelectorAll('.bub').forEach(e => e.remove()); const L = {}; V.log.forEach(b => L[b.s] = b);
-  for (const i in L) if (+i !== V.me || L[i] === V.log.at(-1)) bub(+i, `${die(L[i].f)}${L[i].c}個!`, L[i] === V.log.at(-1) ? '' : 'old'); if (x) bub(...x);
+  for (const i in L) if (+i !== V.me || L[i] === V.log.at(-1)) bub(+i, `${die(L[i].f)}<span>${L[i].c}個<small>以上!</small></span>`, L[i] === V.log.at(-1) ? '' : 'old'); if (x) bub(...x);
 }
 function bar() { document.querySelector('.tm')?.remove(); const s = dead - Date.now(); if (s > 0 && $('pan')) $('pan').insertAdjacentHTML('beforeend', `<i class="tm" style="--t:${s}ms;animation-duration:${s}ms"></i>`) }
 // ---- 操作 ----
@@ -144,15 +145,15 @@ function panel() {
   const sk = out && H && !H.net ? '<button class="b" id="skip">結果まで飛ばす</button>' : '';
   if (V.phase === 'show') { $('ctl').innerHTML = `<div class="row">${sk}<button class="b p" id="ok">つぎの回へ</button></div>`; return }
   if (V.phase !== 'bid') return;
-  if (V.turn !== V.me) { const p = V.P[V.turn], b = V.bid; say(`${esc(p.name)}が考え中…${b ? `<small>いまの数: ${die(b.f)}が ${b.c}個</small>` : ''}`); if (sk) $('ctl').innerHTML = sk; return }
+  if (V.turn !== V.me) { const p = V.P[V.turn], b = V.bid; say(`${esc(p.name)}が考え中…${b ? `<small>いまの数: ${die(b.f)}が ${b.c}個以上</small>` : ''}`); if (sk) $('ctl').innerHTML = sk; return }
   Snd.play('turn'); turn();
 }
 async function turn() {
   if (V.phase !== 'bid' || V.turn !== V.me) return; const r = V.round, n = V.P.filter(p => p.dice.length).length;
   if (!busy && H && !H.net) {
     busy = true;
-    if (!SEEN.say) await coach('say', '全員ので何個ある?', `全員のサイコロ${n * 5}個を合わせて、好きな目が<b>何個あるか</b>予想して言おう。うそでもOK! 1つの目は、ふつう${Math.round(n * 5 / 3)}個くらい。`);
-    if (V.bid && !SEEN.lie) await coach('lie', 'あやしいと思ったら…', '「うそだ!」で全員のおわんを開けて勝負。うそなら相手の、本当なら自分のちょうちんが1つ消えるよ。');
+    if (!SEEN.say) await coach('say', '全員ので何個ある?', `全員のサイコロ${n * 5}個を合わせて、好きな目が<b>何個以上あるか</b>予想して言おう。言った数より多くても本当になるよ。うそでもOK! 1つの目は、ふつう${Math.round(n * 5 / 3)}個くらい。`);
+    if (V.bid && !SEEN.lie) await coach('lie', 'あやしいと思ったら…', '「うそだ!」で全員のおわんを開けて勝負。言った数より少なければ相手の、言った数以上あれば自分のちょうちんが1つ消えるよ。');
     busy = false; if (Q.length) return pump(); if (V.round !== r) return;
   }
   if (!sel) { const F = [2, 3, 4, 5, 6].filter(f => Game.least(V, f)); const h = f => Game.count(V.P[V.me].dice, f) - (Game.least(V, f) - V.from) * .8; if (F.length) { const f = F.sort((a, b) => h(b) - h(a))[0]; sel = { f, c: Game.least(V, f) } } }
@@ -160,8 +161,8 @@ async function turn() {
 }
 function ctl() {
   const b = V.bid, mx = Game.maxOf(V.from), dice = V.P[V.me].dice;
-  say(b ? `${b.s === V.me ? 'あなた' : esc(V.P[b.s].name)}「${die(b.f)}が ${b.c}個 ある!」` : `あなたから! 何の目が何個ある?<small>${V.from}個から言えるよ</small>`);
-  const s = sel; $('ctl').innerHTML = (s ? `<div class="fs">${[2, 3, 4, 5, 6].map(f => `<button data-f="${f}" class="${f === s.f ? 's' : ''}" aria-pressed="${f === s.f}" ${Game.least(V, f) ? '' : 'disabled'}>${die(f)}</button>`).join('')}</div><div class="cn"><button class="b pm" id="mi" aria-label="へらす" ${s.c <= Game.least(V, s.f) ? 'disabled' : ''}>−</button><button class="b pm" id="pl" aria-label="ふやす" ${s.c >= mx ? 'disabled' : ''}>＋</button><button class="b p" id="go"><span class="say">${die(s.f)}が ${s.c}個 ある!</span><small>自分のところに${Game.count(dice, s.f)}個</small></button></div>` : '') + (b ? `<div class="row"><button class="b r" id="lie">うそだ!<small>${b.c}個もない</small></button><button class="b g" id="fit">ぴったり!<small>ちょうど${b.c}個!</small></button></div>` : '');
+  say(b ? `${b.s === V.me ? 'あなた' : esc(V.P[b.s].name)}「${die(b.f)}が ${b.c}個以上 ある!」` : `あなたから! 何の目が、少なくとも何個ある?<small>${V.from}個以上から言えるよ</small>`);
+  const s = sel; $('ctl').innerHTML = (s ? `<div class="fs">${[2, 3, 4, 5, 6].map(f => `<button data-f="${f}" class="${f === s.f ? 's' : ''}" aria-pressed="${f === s.f}" ${Game.least(V, f) ? '' : 'disabled'}>${die(f)}</button>`).join('')}</div><div class="cn"><button class="b pm" id="mi" aria-label="へらす" ${s.c <= Game.least(V, s.f) ? 'disabled' : ''}>−</button><button class="b pm" id="pl" aria-label="ふやす" ${s.c >= mx ? 'disabled' : ''}>＋</button><button class="b p" id="go"><span class="say">${die(s.f)}が ${s.c}個以上!</span><small>自分のところに${Game.count(dice, s.f)}個</small></button></div>` : '') + (b ? `<div class="row"><button class="b r" id="lie">うそだ!<small>${b.c}個より少ない</small></button><button class="b g" id="fit">ぴったり!<small>ちょうど${b.c}個!</small></button></div>` : '');
   document.querySelectorAll('.stn').forEach(e => { const c = +e.dataset.c, ok = !!s && c >= Game.least(V, s.f); e.classList.toggle('ok', ok); e.classList.toggle('sel', ok && c === s.c) });
 }
 const act = a => { if (busy) return; $('ctl').innerHTML = ''; document.querySelectorAll('.stn').forEach(e => e.classList.remove('ok', 'sel')); mine({ t: 'act', a, r: V.round }) };
@@ -256,7 +257,7 @@ function home() {
   <div><div class="lb">キャラクター</div>${picks()}</div><div class="row"><div><div class="lb">人数</div><div class="pick">${[2, 3, 4, 5].map(n => `<button data-n="${n}" class="${U.n === n ? 's' : ''}" aria-pressed="${U.n === n}">${n}</button>`).join('')}</div></div><div><div class="lb">相手の強さ</div><div class="pick">${['ふつう', 'つよい'].map((t, i) => `<button data-lv="${i}" class="${U.lv === i ? 's' : ''}" aria-pressed="${U.lv === i}">${t}</button>`).join('')}</div></div></div>
   ${at ? '<button class="b g" id="cont">つづきから</button>' : ''}<div class="row"><button class="b" id="rule">あそびかた</button><button class="b r" id="start">はじめる</button></div>${CANNET ? '<button class="b p" id="net">ともだちとオンラインで遊ぶ</button>' : ''}</div></div>`;
 }
-$('ru').innerHTML = [[cup, '<b>自分のサイコロをこっそり見る</b><br>1人5個。ほかの人のは見えない。'], [die(1), '<b>葉っぱは何にでも化ける</b><br>1の目のかわり。どの目を数えるときも1個に入る。'], [chara('tanuki', 'g'), '<b>順番に「5の目が7個ある!」と言う</b><br>全員のサイコロを合わせた数。うそでもOK。前の人より、個数を増やすか、同じ個数で目を大きくする。'], [chara('kitsune', 'x'), '<b>あやしかったら「うそだ!」</b><br>全員で見せ合って数える。言った数より少なければ言った人の負け、足りていれば疑った人の負け。'], [leaf ? `<svg viewBox="-20 -20 40 40">${leaf(0, 2, 1.4)}</svg>` : '', '<b>「ぴったり!」は大ばくち</b><br>数がちょうど同じなら、自分以外の全員の負け。はずれたら自分の負け。'], [lamp(true), '<b>負けるとちょうちんが1つ消える</b><br>3つ消えたら退場。最後まで残った人の勝ち! 次の回は、負けた人から始める。']].map(([a, t]) => `<div>${a}<span>${t}</span></div>`).join('');
+$('ru').innerHTML = [[cup, '<b>自分のサイコロをこっそり見る</b><br>1人5個。ほかの人のは見えない。'], [die(1), '<b>葉っぱは何にでも化ける</b><br>1の目のかわり。どの目を数えるときも1個に入る。'], [chara('tanuki', 'g'), '<b>順番に「5の目が7個以上ある!」と言う</b><br>全員のサイコロを合わせた数。うそでもOK。前の人より、個数を増やすか、同じ個数で目を大きくする。'], [chara('kitsune', 'x'), '<b>あやしかったら「うそだ!」</b><br>全員で見せ合って数える。言った数より少なければ言った人の負け、同じか多ければ疑った人の負け。'], [leaf ? `<svg viewBox="-20 -20 40 40">${leaf(0, 2, 1.4)}</svg>` : '', '<b>「ぴったり!」は大ばくち</b><br>言った数とちょうど同じなら、自分以外の全員の負け。はずれたら自分の負け。'], [lamp(true), '<b>負けるとちょうちんが1つ消える</b><br>3つ消えたら退場。最後まで残った人の勝ち! 次の回は、負けた人から始める。']].map(([a, t]) => `<div>${a}<span>${t}</span></div>`).join('');
 
 const saveU = () => LS.set('user', U), names = () => { if ($('nm')) { U.name = $('nm').value.trim().slice(0, 8); saveU() } };
 const DO = {
