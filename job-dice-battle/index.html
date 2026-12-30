@@ -35,7 +35,7 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #7fd4ff;outline-offse
 .pop{animation:pop .45s forwards;transform-box:fill-box;transform-origin:center}@keyframes pop{0%{transform:scale(.3);opacity:1}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1.15);opacity:0}}
 .cell rect[fill="#ff3a2a"]{animation-name:gr}@keyframes gr{from{fill-opacity:.6}to{fill-opacity:.95}}
 .warn rect{animation:gl .4s infinite alternate}
-.num{position:absolute;transform:translate(-50%,-100%);font:400 34px/1 "Reggae One",sans-serif;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke;animation:num 1s forwards;z-index:6;pointer-events:none;white-space:nowrap}.num.g{color:#8dff7a}.num.y{color:var(--y);font-size:26px}
+.num{position:absolute;transform:translate(-50%,-100%);font:400 34px/1 "Reggae One",sans-serif;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke;animation:num 1s forwards;z-index:6;pointer-events:none;white-space:nowrap}.num.g{color:#8dff7a}.num.m,.num.y.m{font-size:21px}.num.y{color:var(--y);font-size:26px}
 @keyframes num{0%{margin-top:14px;scale:.4}25%{margin-top:-14px;scale:1.25}70%{opacity:1}100%{margin-top:-30px;opacity:0}}
 .shot{position:absolute;width:26px;height:26px;margin:-13px;z-index:4;pointer-events:none;border:3px solid var(--ink);transform:rotate(45deg)}
 #cut{position:absolute;left:0;right:0;top:40%;background:var(--ink);text-align:center;padding:10px;z-index:7;display:none;border-block:4px solid var(--y)}#cut.on{display:block;animation:cut .25s}@keyframes cut{from{transform:scaleY(0)}}#cut b{font-size:28px}#cut small{display:block;font-size:15px}
@@ -55,11 +55,12 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #7fd4ff;outline-offse
 .job{border:3px solid var(--ink);background:var(--rock2);padding:6px 2px;font-weight:800;font-size:14px;text-align:center}.job svg{width:52px;height:52px;margin:auto}.job.on{background:var(--y);color:var(--ink)}
 .sheet{background:var(--cream);color:var(--ink);border:3px solid var(--ink);padding:12px}.sheet header{display:flex;gap:10px;align-items:center;margin-bottom:8px}.sheet header>svg{width:64px;height:64px;background:#a9c4d8;flex:none}.sheet header h2{font-size:23px}.sheet header p{margin:0;font-size:15px;line-height:1.4}
 .sheet .dl{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:8px;flex-wrap:wrap}
+.tr{background:var(--y);border:3px solid var(--ink);padding:5px 10px;margin-bottom:10px;font-size:15px;line-height:1.4}.tr b{display:block;font-size:16px}
+.up{display:inline-block;background:var(--y);color:var(--ink);padding:0 4px;font-weight:800}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two div>svg{width:100%;max-width:150px;margin:4px auto}.two b{display:block;font-size:17px;line-height:1.3}.two p{margin:0;font-size:14px;line-height:1.4}
 .seg{display:flex;border:3px solid var(--ink)}.seg button{flex:1;border:0;background:var(--rock2);min-height:48px;font-weight:800;font-size:15px;padding:4px;line-height:1.25}.seg button+button{border-left:3px solid var(--ink)}.seg .on{background:var(--y);color:var(--ink)}
 dialog{border:4px solid var(--ink);background:var(--cream);color:var(--ink);padding:14px;width:min(94vw,520px);max-height:90vh;overflow:auto}dialog::backdrop{background:#1d1220c0}dialog h2{font-size:22px;margin-bottom:8px}dialog .sheet{border:0;padding:0;margin-bottom:12px}dialog ul{margin:0 0 14px;padding-left:1.2em;font-size:15px}dialog li{margin-bottom:5px}
 .res{text-align:center}.res>svg{width:120px;height:120px;margin:6px auto;background:var(--c)}.res h1{font-size:36px}
-.pt{background:var(--cream);color:var(--ink);border:3px solid var(--ink);padding:12px;text-align:left}.pt h2{font-size:21px;margin-bottom:6px}.pt p{margin:0 0 8px;font-size:15px}.pt .b{width:100%;margin-bottom:10px;text-align:left}.pt ul{margin:0;padding-left:1.2em}
 @media(max-height:640px){#pan{height:214px;gap:5px}#msg{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.pop,.num{animation-duration:.8s!important}}
 </style></head><body>
@@ -69,7 +70,7 @@ dialog{border:4px solid var(--ink);background:var(--cream);color:var(--ink);padd
 <script src="sound.js"></script>
 <script>{
 const HUB=(() => { try { return window.parent !== window && window.parent.Hiroba || null } catch { return null } })(),RM=HUB&&HUB.enter(window);let T=null; // T=友だちの部屋の卓
-const $=i=>document.getElementById(i),app=$('app'),{JOBS,PATCH,ROCK,W,N,X:GX,Y:GY}=Game,KEYS=Object.keys(JOBS);
+const $=i=>document.getElementById(i),app=$('app'),{JOBS,TRAIT,ROCK,W,N,X:GX,Y:GY}=Game,KEYS=Object.keys(JOBS);
 const SC=['#4aa3ff','#ff6b5e','#ffc93a','#5fd38a'];
 // ドット絵: 1文字=1マス
 const P={k:'#1d1220',w:'#fff6e2',e:'#c3ccd6',E:'#7f8c9b',r:'#e8372a',R:'#a81f1c',y:'#ffc93a',Y:'#d18f12',b:'#8a5430',B:'#5b341d',s:'#f3c497',S:'#d69a68',g:'#4f9e3a',G:'#2f6b2a',v:'#7a48c9',V:'#50298f',l:'#d9c2ff',d:'#2c2f45',D:'#454a6b',t:'#38b6a5',T:'#1c7568',c:'#2f6fd0',o:'#ef7d2b',p:'#b7f04a'};
@@ -85,7 +86,7 @@ const ic=k=>`<svg viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden
 const pip=d=>`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="27" rx="5" fill="#fff" stroke="#1d1220" stroke-width="2.5"/>${[[],[4],[2,6],[2,4,6],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][d].map(i=>`<circle cx="${8+i%3*7}" cy="${8+(i/3|0)*7}" r="${d===1?4:2.7}" fill="${d===1?'#e8372a':'#1d1220'}"/>`).join('')}</svg>`;
 const HEART='<path d="M12 21C2 13 2 4 8 4q3 0 4 3 1-3 4-3c6 0 6 9-4 17Z" fill="#ff5470" stroke="#1d1220" stroke-width="2"/><path d="M6 8q1-2 3-2" stroke="#fff" stroke-width="2" fill="none"/>';
 const SAY={knight:'2・4・6だけ。大きく動いて、近くをまとめてなぐる。',archer:'1〜4だけ。遠くから、まっすぐうちぬく。',mage:'1〜3だけ。足はおそいけど、まるい爆発は逃げにくい。',ninja:'1・3・5だけ。ななめに斬って、好きな場所へワープ。',poison:'2〜4だけ。HPは少ない。毒を置いて足場をうばう。',gambler:'1か6だけ! 攻撃力も運しだい。'};
-const dmgT=a=>Array.isArray(a.dmg)?`${a.dmg[0]}〜${a.dmg[a.dmg.length-1]}ダメージ`:`${a.dmg}ダメージ`;
+const dmgT=(a,u=0)=>Array.isArray(a.dmg)?`${a.dmg[0]+u}〜${a.dmg[a.dmg.length-1]+u}ダメージ`:`${a.dmg+u}ダメージ`;
 const HOW={near:a=>`まわり8マス全部に${dmgT(a)}`,line:a=>`たてよこ${a.len}マス先まで。${dmgT(a)}。岩で止まる`,circle:a=>`自分のまわりを円形に爆破。${dmgT(a)}`,slash:a=>`ななめ${a.len}マス先まで。${dmgT(a)}`,snipe:a=>`8方向にどこまでも。岩も人もつらぬく。${dmgT(a)}`,
  dash:a=>`まっすぐ突進して1マス押しとばす。${dmgT(a)}。後ろが壁なら+2`,meteor:a=>`${a.len}マス先までの好きな所に十字の爆発。${dmgT(a)}`,warp:a=>`好きなマスへワープして、まわり8マスに${dmgT(a)}`,
  poison:a=>`${a.len}マス先まで投げる。${a.size?'3×3マス':'十字5マス'}に${dmgT(a)}、毒が${a.turns}ラウンド残る`,heal:a=>`HPを${a.heal}回復`};
@@ -95,7 +96,8 @@ function shape(a){ // 攻撃範囲の小さい絵
    if(['meteor','poison','warp'].includes(a.kind)){const tx=x-2,ty=y+1,hit=a.kind==='warp'?Math.max(Math.abs(tx),Math.abs(ty))===1:a.size?Math.max(Math.abs(tx),Math.abs(ty))<=1:Math.abs(tx)+Math.abs(ty)<=1;h=hit?1:(a.kind==='warp'||z<=L)?2:0;if(a.kind==='warp'&&!tx&&!ty)h=3}}
   s+=`<rect x="${(x+4)*10+.5}" y="${(y+4)*10+.5}" width="9" height="9" fill="${!z?'#2f6fd0':h===true||h===1?(a.kind==='poison'?'#8a4fd0':'#e8372a'):h===2?'#f3c0a0':h===3?'#8fb8ee':'#dccfb8'}"/>`}
  return `<svg viewBox="0 0 90 90" role="img" aria-label="攻撃範囲">${s}${a.kind==='heal'?'<g transform="translate(33 33)">'+HEART+'</g>':''}</svg>`}
-const sheet=k=>{const J=JOBS[k];return `<div class="sheet"><header>${ic(k)}<div><h2>${J.name}</h2><p>${SAY[k]}</p></div></header><div class="dl">サイコロ <span class="dc">${J.dice.map(pip).join('')}</span> HP ${J.hp+(U.mode==='3'?J.many:0)}</div>
+const trait=k=>{const t=TRAIT[k];return `<div class="tr"><b>特性 ${t.n}</b>${t.t.replace('{u}',(t.up||0)+(U.mode==='3'?t.many||0:0))}</div>`};
+const sheet=k=>{const J=JOBS[k];return `<div class="sheet"><header>${ic(k)}<div><h2>${J.name}</h2><p>${SAY[k]}</p></div></header><div class="dl">サイコロ <span class="dc">${J.dice.map(pip).join('')}</span> HP ${J.hp+(U.mode==='3'?J.many:0)}</div>${trait(k)}
 <div class="two"><div><b>こうげき<br>${J.atk.n}</b>${shape(J.atk)}<p>${HOW[J.atk.kind](J.atk)}</p></div><div><b>スキル<br>${J.skl.n}</b>${shape(J.skl)}<p>${HOW[J.skl.kind](J.skl)}。使うと${J.skl.cd}回休み</p></div></div></div>`};
 
 let G=null,D=[],U={mode:'1',lv:1,job:'knight',job2:'archer',edit:0},M=null,RUN=0;const KEY='jobdice-1';
@@ -134,20 +136,22 @@ function frame(){
  D=G.p.map(p=>({at:p.at,hp:p.hp,max:p.max}));
  app.innerHTML=`<div id="game" class="${G.n>2?'four':''}"><div id="top"></div><div id="ppl"></div><div id="mid"><div id="bd"><svg viewBox="0 0 440 440"><g id="tl"></g><g id="po"></g><g id="hl"></g><g id="ht"></g><g id="ps">${G.p.map((_,s)=>`<g class="pc" id="pc${s}"></g>`).join('')}</g><g id="fx"></g></svg><div id="cube"><div></div></div></div><div id="cut"></div></div><div id="pan" aria-live="polite"></div></div>`;
  tiles();cards();G.p.forEach((p,s)=>{paint(s);put(s,p.at);if(p.hp<=0)$('pc'+s).classList.add('dead')})}
+// 番の前から効いていると分かる特性 (ど根性・魔力ため)
+const hot=s=>{const p=G.p[s],d=D[s];return d.hp>0&&(p.job==='knight'&&d.hp<=d.max/2||p.job==='mage'&&!!p.charge)};
 function cards(){
  const r=Game.RING.find(r=>r>G.round);
  $('top').innerHTML=`<b>ラウンド${G.round}</b><span>${r?`あと${r-G.round}ラウンドで外側がマグマに`:'もう逃げ場は少ない!'}</span><button class="q" id="snd" aria-label="音">${Snd.on?'音♪':'音×'}</button><button class="q" id="rule" aria-label="ルール" style="font-size:20px">?</button>`;
- $('ppl').innerHTML=G.p.map((p,s)=>{const d=D[s],l=d.hp/d.max;return `<button class="card ${G.turn===s&&!G.over?'on':''} ${d.hp<=0?'out':''}" data-j="${s}" style="--c:${SC[s]}" aria-label="${nm(s)} HP${d.hp} くわしく見る">${ic(p.job)}<div><b>${nm(s)}</b>HP ${d.hp}/${d.max}<div class="hp ${l<.35?'lo':''}"><i style="width:${100*l}%"></i></div></div></button>`}).join('')}
+ $('ppl').innerHTML=G.p.map((p,s)=>{const d=D[s],l=d.hp/d.max;return `<button class="card ${G.turn===s&&!G.over?'on':''} ${d.hp<=0?'out':''}" data-j="${s}" style="--c:${SC[s]}" aria-label="${nm(s)} HP${d.hp} くわしく見る">${ic(p.job)}<div><b>${nm(s)}</b>HP ${d.hp}/${d.max}${hot(s)?' <span class="up">攻↑</span>':''}<div class="hp ${l<.35?'lo':''}"><i style="width:${100*l}%"></i></div></div></button>`}).join('')}
 const steps=i=>`<div class="st">${['振る','歩く','攻撃'].map((t,k)=>`<span class="${k===i?'on':k<i?'ok':''}">${k+1} ${t}</span>`).join('')}</div>`;
 const pan=(i,msg,ctl='')=>$('pan').innerHTML=steps(i)+`<h2 id="msg">${msg}</h2>${ctl}`;
 const B=(v,t,c='',dis)=>`<button class="b ${c}" data-v="${v}" ${dis?'disabled':''}>${t}</button>`;
 const SWORD='<path d="M20 4L36 4 36 9 24 25 28 29 24 33 18 27 13 32 9 28 14 23 8 17 12 13 16 17Z" fill="#fff" stroke="#1d1220" stroke-width="2.5" transform="translate(9 4)"/>';
 const cell=(c,col,inner='',v=c)=>`<g class="cell" data-v="${v}" tabindex="0" role="button" aria-label="${GX(c)+1}列${GY(c)+1}行"><rect x="${PX(c)+2}" y="${PY(c)+2}" width="56" height="45" fill="${col}" stroke="#fff" stroke-width="3"/><g transform="translate(${PX(c)} ${PY(c)})">${inner}</g></g>`;
 const hl=h=>$('hl').innerHTML=h||'';
-function num(c,t,k=''){const e=document.createElement('div');e.className='num '+k;e.textContent=t;const [x,y]=mid(c);[e.style.left,e.style.top]=pct([x,y-18]);$('bd').append(e);setTimeout(()=>e.remove(),1050)}
+function num(c,t,k=''){const e=document.createElement('div');e.className='num '+k;e.textContent=t;const [x,y]=mid(c);[e.style.left,e.style.top]=pct([k.includes('m')?Math.max(110,Math.min(330,x)):x,y-18]);$('bd').append(e);setTimeout(()=>e.remove(),1050)}
 async function cut(t,sub='',ms=1100){const e=$('cut');e.innerHTML=`<b class="d">${t}</b>${sub?`<small>${sub}</small>`:''}`;e.className='on';await wait(ms);e.className=''}
 async function dice(s){
- const c=$('cube'),k=c.firstElementChild,F=Game.dice(G.p[s].job,G.p[s].patch),d=G.die;
+ const c=$('cube'),k=c.firstElementChild,F=Game.dice(G.p[s].job),d=G.die;
  k.innerHTML=[d,...Array.from({length:5},(_,i)=>F[(F.indexOf(d)+1+i)%F.length])].map((v,i)=>pip(v).replace('<svg',`<svg style="transform:${['','rotateY(180deg) ','rotateY(90deg) ','rotateY(-90deg) ','rotateX(90deg) ','rotateX(-90deg) '][i]}translateZ(39px)"`)).join('');
  k.style.transition='none';k.style.transform='rotateX(50deg) rotateY(30deg)';k.offsetWidth;k.style.transition='';c.className='on';k.style.transform='rotateX(720deg) rotateY(1080deg)';
  Snd.play('dice');await wait(950,1);Snd.play('land');await wait(550);c.className=''}
@@ -172,8 +176,9 @@ async function show(ev){ // できごとを順番に見せる
   if(e.t==='hurt'){const p=$('pc'+e.i);D[e.i].hp=Math.max(0,D[e.i].hp-e.n);paint(e.i);cards();p.classList.remove('hit');p.getBoundingClientRect();p.classList.add('hit');Snd.play('hurt');
    num(D[e.i].at,`-${e.n}`);if(e.why!=='hit')num(D[e.i].at-7>=0?D[e.i].at-7:D[e.i].at+7,{poison:'毒!',lava:'マグマ!',wall:'ドンッ!'}[e.why],'y');
    if(!shook++){const b=$('bd');b.classList.remove('shake');b.offsetWidth;b.classList.add('shake')}await wait(e.why==='hit'?300:650)}
-  if(e.t==='heal'){D[e.i].hp+=e.n;paint(e.i);cards();if(e.heart)tiles();Snd.play('heal');num(D[e.i].at,`+${e.n}`,'g');await wait(600)}
-  if(e.t==='ward'){num(D[e.i].at,'むこう!','y');Snd.play('patch');await wait(600)}
+  if(e.t==='heal'){D[e.i].hp+=e.n;paint(e.i);cards();if(e.heart)tiles();Snd.play('heal');num(D[e.i].at,e.trait?`毒で回復 +${e.n}`:`+${e.n}`,'g'+(e.trait?' m':''));await wait(600)}
+  if(e.t==='trait'){num(D[e.i].at,`${TRAIT[G.p[e.i].job].n}! +${e.n}`,'y m');Snd.play('patch');await wait(650)}
+  if(e.t==='charge'){num(D[e.i].at,'魔力がたまった!','y m');cards();Snd.play('patch');await wait(650)}
   if(e.t==='out'){Snd.play('out');$('pc'+e.i).classList.add('dead');await cut(`${full(e.i)}、ダウン!`,'',900)}
   if(e.t==='lava'){tiles();Snd.play('lava');Snd.hot=true;await cut('外側がマグマになった!',`マグマの上で番を終えると${Game.TICK}ダメージ`,1500)}
  }
@@ -182,7 +187,7 @@ let G2=0,FIRST=true;try{FIRST=!localStorage.getItem(KEY+'-seen')}catch{}
 // 相手がいまの場所からあと何歩でも届くマスを、色の濃さで見せる
 const danger=s=>{const T=Array(N).fill(0);Game.alive(G).filter(i=>i!==s).forEach(i=>Game.threat(G,i).forEach((v,c)=>T[c]=Math.max(T[c],v)));return T};
 async function turnHuman(s){
- const p=G.p[s],J=JOBS[p.job],F=Game.dice(p.job,p.patch);
+ const p=G.p[s],J=JOBS[p.job],F=Game.dice(p.job);
  Snd.play('turn');if(U.mode==='2p')await cut(`${nm(s)}の番`,J.name,700);
  pan(0,`${U.mode==='2p'?nm(s)+'の番! ':'きみの番! '}サイコロを振ろう<small>${J.name}のサイコロ <span class="dc">${F.map(pip).join('')}</span></small>`,`<div class="row">${B('go','振る!','p')}</div>`);
  await ask();if(T){pan(0,'コロコロ…');return T.send({t:'roll'})}Game.roll(G);pan(0,'コロコロ…');await dice(s);await moveHuman(s)}
@@ -190,22 +195,23 @@ async function moveHuman(s){
  const p=G.p[s],J=JOBS[p.job];
  let see=false;
  for(;;){
-  const R=Game.reach(G,s,G.die),T=see?danger(s):null;let any=false;
-  hl(Object.keys(R).map(Number).map(c=>{const can=['atk','skl'].some(w=>(w==='atk'||!p.cd)&&JOBS[p.job][w].dmg&&JOBS[p.job][w].kind!=='warp'&&Game.aims(G,s,J[w],c).some(o=>Game.hits(G,s,o).length));any=any||can;
-   return cell(c,see?`rgb(255,${Math.round(255-T[c]*32)},${Math.round(230-T[c]*36)})`:'#fff',can?SWORD:'')}).join(''));
-  pan(1,`${G.die}マスまで歩ける。光るマスをタップ!<small>${see?'赤いほど、次に攻撃されやすいマス。':any?'剣のマークからは、すぐ攻撃が当たる。':'今回は届かない。次に備えていい場所へ。'}</small>`,`<div class="row">${B('stay','動かない')}${B('see',see?'あぶない所を消す':'あぶない所を見る',see?'on':'')}</div>`);
+  const R=Game.reach(G,s,G.die),T=see?danger(s):null;let any=false,boost=false;
+  hl(Object.keys(R).map(Number).map(c=>{const can=['atk','skl'].some(w=>(w==='atk'||!p.cd)&&JOBS[p.job][w].dmg&&JOBS[p.job][w].kind!=='warp'&&Game.aims(G,s,J[w],c).some(o=>Game.hits(G,s,o).length));any=any||can;const b=can&&Game.bonus(G,s,R[c].length-1)>0;boost=boost||b;
+   return cell(c,see?`rgb(255,${Math.round(255-T[c]*32)},${Math.round(230-T[c]*36)})`:'#fff',can?(b?SWORD.replace('#fff','#ffd034'):SWORD):'')}).join(''));
+  const onP=TRAIT[p.job].heal&&p.hp<p.max&&Object.keys(R).some(c=>G.tiles.some(t=>t.c===+c));
+  pan(1,`${G.die}マスまで歩ける。光るマスをタップ!<small>${see?'赤いほど、次に攻撃されやすいマス。':onP?'毒の上で番を終えるとHPが回復。剣からは攻撃が当たる。':boost?'剣から攻撃が当たる。黄色い剣は特性でダメージアップ!':any?'剣のマークからは、すぐ攻撃が当たる。':p.job==='mage'?'今回は届かない。攻撃しないと魔力がたまる!':'今回は届かない。次に備えていい場所へ。'}</small>`,`<div class="row">${B('stay','動かない')}${B('see',see?'あぶない所を消す':'あぶない所を見る',see?'on':'')}</div>`);
   const v=await ask();if(v==='see'){see=!see;continue}
   const to=v==='stay'?p.at:+v;hl();const home=p.at;await walk(s,R[to]);Game.move(G,to);
-  let w=null,done=false;
+  let w=null,done=false;const up=Game.bonus(G,s,G.steps);
   while(!done){
    const O={};['atk','skl'].forEach(k=>{const a=J[k];O[k]=Game.aims(G,s,a).filter(o=>['poison','warp'].includes(a.kind)||(a.kind==='heal'?p.hp<p.max:Game.hits(G,s,o).length))});
-   const btn=(k,cl)=>{const a=J[k],off=k==='skl'&&p.cd>0,no=!O[k].length;return B(k,`${a.n}<small>${off?`あと${p.cd}回休み`:no?(a.kind==='heal'?'HPは満タン':'とどかない'):a.heal?`HP+${a.heal}`:dmgT(a)}</small>`,cl+(w===k?' on':''),off||no)};
+   const btn=(k,cl)=>{const a=J[k],off=k==='skl'&&p.cd>0,no=!O[k].length;return B(k,`${a.n}<small>${off?`あと${p.cd}回休み`:no?(a.kind==='heal'?'HPは満タン':'とどかない'):a.heal?`HP+${a.heal}`:dmgT(a,up)+(up?` <span class="up">特性+${up}</span>`:'')}</small>`,cl+(w===k?' on':''),off||no)};
    const list=w?O[w]:[],kind=w&&J[w].kind;let aim=null;
    if(w){const free=['poison','meteor','warp'].includes(kind),K=new Map();
     if(free)list.forEach(o=>K.set(o.t,o));else list.forEach(o=>o.cells.forEach(c=>K.set(c,o)));
     aim=K;hl([...K].map(([c,o])=>{const foe=Game.who(G,c)>=0&&Game.who(G,c)!==s,h=Game.hits(G,s,o).length;return cell(c,free?(h?'#ff3a2a':kind==='poison'?'#b88cff':'#ffe27a'):'#ff3a2a',foe||(free&&h)?SWORD:'')}).join(''))}else hl();
    const nothing=!O.atk.length&&(p.cd>0||!O.skl.length);
-   pan(2,w?`どこをねらう?<small>${['poison','meteor'].includes(kind)?'タップで発射。剣なら命中!':kind==='warp'?'ワープ先をタップ。剣なら命中!':'赤いマスをタップ!'}</small>`:nothing?'ここからは攻撃できない':'どうする?',
+   pan(2,w?`どこをねらう?<small>${['poison','meteor'].includes(kind)?'タップで発射。剣なら命中!':kind==='warp'?'ワープ先をタップ。剣なら命中!':'赤いマスをタップ!'}</small>`:nothing?'ここからは攻撃できない'+(p.job==='mage'?'<small>なにもしないと、次の攻撃がパワーアップ。</small>':''):'どうする?',
     `<div class="row">${btn('atk','r')}${btn('skl','v')}</div><div class="row">${B('back','歩き直す')}${B('end','なにもしない')}</div>`);
    const v=await ask();
    if(v==='back'){Game.back(G);put(s,home);hl();break}
@@ -229,29 +235,27 @@ async function loop(){const r=++RUN;try{
  while(!G.over){save();cards();quick=human(G.turn)||D.some((d,i)=>human(i)&&d.hp>0)?1:.35;await (human(G.turn)?turnHuman:turnCpu)(G.turn)}
  quick=1;M.win[G.win]++;const g=G;G=null;save();G=g;await result()}catch(e){if(e!==STOP)throw e}}
 // ---- 友だちの部屋 ----
-// ph: job=全員がジョブを選ぶ → fight=戦い → patch=負けた人が強化を選ぶ → end=次の戦いを待つ → fight…
+// ph: job=全員がジョブを選ぶ → fight=戦い → end=次の戦いを待つ → fight…
 const RULE={
- create:seats=>({ph:'job',G:null,M:{jobs:seats.map(()=>null),win:seats.map(()=>0),patch:seats.map(()=>Game.noPatch()),first:Math.random()*seats.length|0},hum:seats.map(s=>!s.cpu),opts:{},notes:[]}),
- over:S=>S.ph==='patch'||S.ph==='end',limit:S=>({job:60000,fight:60000,patch:30000,end:0})[S.ph],
- waiting:S=>S.ph==='job'?S.hum.map((h,i)=>h&&!S.M.jobs[i]?i:-1).filter(i=>i>=0):S.ph==='fight'?[S.G.turn]:S.ph==='patch'?Object.keys(S.opts).map(Number):[0],
- fight(S){S.G=Game.create(S.M.jobs.map((j,i)=>({job:j,patch:S.M.patch[i]})),Math.random()*2**31,S.M.first);S.ph='fight';S.notes=[];return [{t:'new'}]},
- patch(S,i,k){PATCH[k].f(S.M.patch[i]);S.M.patch[i].log.push(k);S.notes.push({i,k})},
+ create:seats=>({ph:'job',G:null,M:{jobs:seats.map(()=>null),win:seats.map(()=>0),first:Math.random()*seats.length|0},hum:seats.map(s=>!s.cpu)}),
+ over:S=>S.ph==='end',limit:S=>({job:60000,fight:60000,end:0})[S.ph],
+ waiting:S=>S.ph==='job'?S.hum.map((h,i)=>h&&!S.M.jobs[i]?i:-1).filter(i=>i>=0):S.ph==='fight'?[S.G.turn]:[0],
+ fight(S){S.G=Game.create(S.M.jobs.map(j=>({job:j})),Math.random()*2**31,S.M.first);S.ph='fight';return [{t:'new'}]},
  apply(S,p,a){
   const {G,M}=S;
   if(S.ph==='job'){if(a.t!=='job'||!KEYS.includes(a.k))return null;M.jobs[p]=a.k;if(this.waiting(S).length)return [];
    const rest=KEYS.filter(k=>!M.jobs.includes(k)).sort(()=>Math.random()-.5);M.jobs=M.jobs.map(j=>j||rest.pop());return this.fight(S)}
-  if(S.ph==='patch'){if(a.t!=='patch'||!S.opts[p].includes(a.k))return null;this.patch(S,p,a.k);delete S.opts[p];if(!this.waiting(S).length)S.ph='end';return []}
   if(S.ph==='end'){if(a.t!=='again')return null;M.first=(M.first+1)%M.jobs.length;return this.fight(S)}
   if(a.t==='roll'){if(G.phase!=='roll')return null;Game.roll(G);return [{t:'die',s:p}]}
   if(a.t!=='go'||G.phase!=='move'||a.w!=null&&!['atk','skl'].includes(a.w)||a.w==='skl'&&G.p[p].cd)return null;
   const path=Game.reach(G,p,G.die)[a.to];if(!path)return null;Game.move(G,+a.to);
   const o=a.w?Game.aims(G,p,JOBS[G.p[p].job][a.w]).find(o=>o.t===a.at):null;if(a.w&&!o){Game.back(G);return null}
   const ev=[{t:'walk',s:p,path,w:a.w,cells:o&&o.cells},...Game.act(G,a.w||null,o)];
-  if(G.over){M.win[G.win]++;S.opts={};G.p.forEach((_,i)=>{if(i===G.win)return;const o=Object.keys(PATCH).filter(k=>!PATCH[k].ok||PATCH[k].ok(M.patch[i])).sort(()=>Math.random()-.5).slice(0,3);if(S.hum[i])S.opts[i]=o;else this.patch(S,i,o[0])});S.ph=Object.keys(S.opts).length?'patch':'end'}
+  if(G.over){M.win[G.win]++;S.ph='end'}
   return ev},
  cpu(S,p){
   if(S.ph==='job')return {t:'job',k:KEYS.filter(k=>!S.M.jobs.includes(k))[Math.random()*2|0]};
-  if(S.ph==='patch')return {t:'patch',k:S.opts[p][0]};if(S.ph==='end')return {t:'again'};
+  if(S.ph==='end')return {t:'again'};
   if(S.G.phase==='roll')return {t:'roll'};const b=Game.think(S.G,.9);return {t:'go',to:b.to,w:b.w,at:b.o?b.o.t:null}},
  mask(S){if(S.G)S.G.seed=0;return S}
 };
@@ -262,7 +266,6 @@ async function online(){
  for(;;){
   const m=await T.next(),was=S&&S.ph;S=m.S;const keepUI=m.ev.length===0&&!m.jump&&was===S.ph&&T.idle(),mineNow=RULE.waiting(S).includes(T.me);
   if(keepUI&&S.ph==='job'&&mineNow){sub(S);continue} // ほかの人が決めただけ。自分の選びかけは残す
-  if(keepUI&&S.ph==='patch'&&mineNow)continue;
   RUN++;answer=null;wake=null;k++;quick=1;G=S.G;M=S.M;
   if(S.ph==='job'){if(mineNow)mineDo(()=>pickJob(S));else{home2(S,true)}continue}
   try{
@@ -270,7 +273,7 @@ async function online(){
    else for(let i=0;i<m.ev.length;i++){const e=m.ev[i];
     if(e.t==='die'){if(!human(e.s))pan(0,`${full(e.s)}の番`);await dice(e.s);if(!human(e.s))pan(1,`${full(e.s)}は${G.die}`)}
     else if(e.t==='walk'){hl();if(!human(e.s)||D[e.s].at!==e.path.at(-1)){if(D[e.s].at!==e.path[0])put(e.s,e.path[0]);await walk(e.s,e.path)}if(!human(e.s)){await wait(200);if(e.w){hl(e.cells.map(c=>cell(c,'#ff3a2a')).join(''));await wait(520)}}G2=e.s;await attack(e.s,e.w);await show(m.ev.slice(i+1));break}}
-   if(S.ph!=='fight'){await end2(S,mineNow);continue}
+   if(S.ph!=='fight'){await end2(S);continue}
    cards();if(!T.idle())continue;
    if(G.turn!==T.me)pan(G.phase==='roll'?0:1,`${full(G.turn)}の番`+(G.p[T.me].hp<=0?'<small>やられちゃった。さいごまで見守ろう。</small>':''));
    else mineDo(()=>G.phase==='roll'?turnHuman(T.me):moveHuman(T.me));
@@ -281,27 +284,20 @@ function home2(S,done){
  const y=document.querySelector('.home')?.scrollTop||0;
  app.innerHTML=`<div class="wrap"><div class="home"><div class="in"><h2>${done?'みんながえらぶのを待っているよ…':'ジョブをえらぶ'}</h2><p id="sub"></p>${done?'':`<div class="jobs">${KEYS.map(k=>`<button class="job ${k===U.job?'on':''}" data-v="${k}" aria-pressed="${k===U.job}">${ic(k)}${JOBS[k].name}</button>`).join('')}</div>`}${sheet(done?S.M.jobs[T.me]:U.job)}</div></div><div class="row foot"><button class="b s" id="rule">遊びかた</button>${done?'':B('ok','これで戦う!','p')}</div></div>`;sub(S);document.querySelector('.home').scrollTop=y}
 async function pickJob(S){for(;;){home2(S);const v=await ask();if(v==='ok')return T.send({t:'job',k:U.job});if(JOBS[v])U.job=v}}
-async function end2(S,mine){
+async function end2(S){
  const w=G.win,won=w===T.me;if(D.length&&$('game')){Snd.hot=false;Snd.play(won?'win':'lose')}
- const opts=S.ph==='patch'&&mine?S.opts[T.me]:null;
- app.innerHTML=`<div class="home"><div class="hero" style="padding-bottom:16px"><div class="res" style="--c:${SC[w]}"><h1>${won?'きみの勝ち!':nm(w)+'の勝ち!'}</h1>${ic(G.p[w].job)}<b>${M.win.map((n,i)=>`${nm(i)} ${n}勝`).join(' / ')}</b></div></div><div class="in"><div class="pt"><h2>パッチノート</h2>${opts?`<p>次の戦いのために1つ強化できる。どれにする?</p>${opts.map(k=>B(k,PATCH[k].n,'p')).join('')}`:`<ul>${S.notes.map(n=>`<li>${full(n.i)}: ${PATCH[n.k].n}</li>`).join('')}</ul>${S.ph==='patch'?'<p>負けた人が強化をえらんでいるよ…</p>':''}`}</div>${opts||S.ph==='patch'?'':`${RM.host?'':'<p>部屋を作った人が次をはじめるのを待っているよ</p>'}<div class="row"><button class="b" id="out">${RM.host?'ほかのゲーム':'部屋にもどる'}</button>${RM.host?B('again','もう1回戦う','r'):''}</div>`}</div></div>`;
- if(opts){ask().then(k=>{Snd.play('patch');T.send({t:'patch',k})},()=>{})}else if(S.ph==='end'&&RM.host)ask().then(()=>T.send({t:'again'}),()=>{})}
+ app.innerHTML=`<div class="home"><div class="hero" style="padding-bottom:16px"><div class="res" style="--c:${SC[w]}"><h1>${won?'きみの勝ち!':nm(w)+'の勝ち!'}</h1>${ic(G.p[w].job)}<b>${M.win.map((n,i)=>`${nm(i)} ${n}勝`).join(' / ')}</b></div></div><div class="in">${RM.host?'':'<p>部屋を作った人が次をはじめるのを待っているよ</p>'}<div class="row"><button class="b" id="out">${RM.host?'ほかのゲーム':'部屋にもどる'}</button>${RM.host?B('again','もう1回戦う','r'):''}</div></div></div>`;
+ if(RM.host)ask().then(()=>T.send({t:'again'}),()=>{})}
 async function result(){
  const w=G.win,mine=human(w);Snd.hot=false;Snd.play(mine?'win':'lose');cards();
- const losers=G.p.map((_,i)=>i).filter(i=>i!==w),notes=[];
- const pick=i=>Object.keys(PATCH).filter(k=>!PATCH[k].ok||PATCH[k].ok(M.patch[i])).sort(()=>Math.random()-.5).slice(0,3);
- const apply=(i,k)=>{PATCH[k].f(M.patch[i]);M.patch[i].log.push(k);notes.push(`${full(i)}: ${PATCH[k].n}`)};
- losers.filter(i=>!human(i)).forEach(i=>apply(i,pick(i)[0]));
- const you=losers.find(human);
- const draw=opts=>{app.innerHTML=`<div class="home"><div class="hero" style="padding-bottom:16px"><div class="res" style="--c:${SC[w]}"><h1>${U.mode==='2p'?nm(w)+'の勝ち!':w?'負けた…':'きみの勝ち!'}</h1>${ic(G.p[w].job)}<b>${M.win.map((n,i)=>`${nm(i)} ${n}勝`).join(' / ')}</b></div></div><div class="in"><div class="pt"><h2>パッチノート</h2>${opts?`<p>${full(you)}は、次の戦いのために1つ強化できる。どれにする?</p>${opts.map(k=>B(k,PATCH[k].n,'p')).join('')}`:`<ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`}</div>${opts?'':`<div class="row">${B('home','ジョブを変える')}${B('again','もう1回戦う','r')}</div>`}</div></div>`};
- if(you!=null){const o=pick(you);draw(o);const k=await ask();apply(you,k);Snd.play('patch')}
- save();draw();const v=await ask();if(v==='again'){newGame()}else{G=null;home()}}
+ app.innerHTML=`<div class="home"><div class="hero" style="padding-bottom:16px"><div class="res" style="--c:${SC[w]}"><h1>${U.mode==='2p'?nm(w)+'の勝ち!':w?'負けた…':'きみの勝ち!'}</h1>${ic(G.p[w].job)}<b>${M.win.map((n,i)=>`${nm(i)} ${n}勝`).join(' / ')}</b></div></div><div class="in"><div class="row">${B('home','ジョブを変える')}${B('again','もう1回戦う','r')}</div></div></div>`;
+ save();const v=await ask();if(v==='again'){newGame()}else{G=null;home()}}
 function newGame(keep=true){
  if(!keep||!M){const n=U.mode==='3'?4:2,js=[U.job];if(U.mode==='2p')js.push(U.job2);else{const r=KEYS.filter(k=>k!==U.job).sort(()=>Math.random()-.5);js.push(...r.slice(0,n-1))}
-  M={two:U.mode==='2p',jobs:js,win:Array(n).fill(0),patch:js.map(()=>Game.noPatch()),first:Math.random()*n|0}}else M.first=(M.first+1)%M.jobs.length;
- G=Game.create(M.jobs.map((j,i)=>({job:j,patch:M.patch[i]})),Math.random()*2**31,M.first);loop()}
+  M={two:U.mode==='2p',jobs:js,win:Array(n).fill(0),first:Math.random()*n|0}}else M.first=(M.first+1)%M.jobs.length;
+ G=Game.create(M.jobs.map(j=>({job:j})),Math.random()*2**31,M.first);loop()}
 // ---- 最初の画面 ----
-const rules=`<h2>遊びかた</h2><ul><li>相手のHPを0にして、最後まで残った人の勝ち。</li><li>自分の番は「サイコロを振る → 出た目まで歩く → 攻撃かスキルを1回」。</li><li>ジョブごとに、サイコロの目・攻撃の形・スキルが違う。上のカードをタップすると、いつでも見られる。</li><li>岩は通れない。まっすぐ飛ぶ攻撃も止める。</li><li>毒やマグマの上で番を終えると${Game.TICK}ダメージ。自分の毒は平気。</li><li>3ラウンドごとに、まん中にハートが出る。止まると${Game.HEART}回復。</li><li>${Game.RING[0]}ラウンドで外側1列、${Game.RING[1]}ラウンドで2列目までマグマになる。</li><li>戦いのあと、負けた人は「パッチノート」で1つ強化できる。</li></ul>`;
+const rules=`<h2>遊びかた</h2><ul><li>相手のHPを0にして、最後まで残った人の勝ち。</li><li>自分の番は「サイコロを振る → 出た目まで歩く → 攻撃かスキルを1回」。</li><li>ジョブごとに、サイコロの目・攻撃の形・スキルが違う。上のカードをタップすると、いつでも見られる。</li><li>岩は通れない。まっすぐ飛ぶ攻撃も止める。</li><li>毒やマグマの上で番を終えると${Game.TICK}ダメージ。自分の毒は平気。</li><li>ジョブごとに、いつも効く「特性」がある。効いている時は黄色く出る。</li><li>3ラウンドごとに、まん中にハートが出る。止まると${Game.HEART}回復。</li><li>${Game.RING[0]}ラウンドで外側1列、${Game.RING[1]}ラウンドで2列目までマグマになる。</li></ul>`;
 function home(){
  ++RUN;answer=null;wake=null;const two=U.mode==='2p',cur=two&&U.edit?U.job2:U.job,seg=(id,a,v)=>`<div class="seg" role="group">${a.map(([k,t])=>`<button data-s="${id}" data-k="${k}" class="${String(v)===k?'on':''}" aria-pressed="${String(v)===k}">${t}</button>`).join('')}</div>`;
  const y=document.querySelector('.home')?.scrollTop||0;
@@ -316,7 +312,7 @@ const dlg=$('dlg'),open=(h,q)=>{$('dl').innerHTML=h;$('quit').hidden=!q;dlg.show
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.s){Snd.play('tap');const k=t.dataset.k;if(t.dataset.s==='job')U[U.mode==='2p'&&U.edit?'job2':'job']=k;else U[t.dataset.s]=t.dataset.s==='mode'?k:+k;save();home()}
- if(t.dataset.j)open(sheet(G.p[t.dataset.j].job)+(G.p[t.dataset.j].patch.log.length?`<p><b>パッチ:</b> ${G.p[t.dataset.j].patch.log.map(k=>PATCH[k].n).join('、')}</p>`:''));
+ if(t.dataset.j)open(sheet(G.p[t.dataset.j].job));
  if(t.id==='start'){G=null;newGame(false)}
  if(t.id==='cont'){U.mode=G.n>2?'3':M.two?'2p':'1';loop()}
  if(t.id==='rule')open(rules,!!$('game'));if(t.id==='dx')dlg.close();if(t.id==='quit'){dlg.close();T?RM.exit():home()}if(t.id==='out')RM.exit();
