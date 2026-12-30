@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>ヘソかくせ！</title>
-<meta name="claude:search" content="色か数字を合わせて手札をなくすカードゲーム。出した数字のぶんだけ盤の上のかみなり雲が進み、家に落ちた人はカードが増える。動物のコマとサイコロつきで、コンピューター3人と対戦する。UNOやクレイジーエイト系の遊び。">
+<meta name="claude:search" content="色か数字を合わせて手札をなくすカードゲーム。出した数字のぶんだけ盤の上のかみなり雲が進み、家に落ちた人はカードが増える。動物のコマとサイコロつきで、同じ数字は色ちがいでもまとめて出せる。コンピューター3人と対戦する。UNOやクレイジーエイト系の遊び。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -26,8 +26,8 @@ button:focus-visible{outline:3px solid #1f6fc4;outline-offset:2px}
 #game{display:grid;grid-template-columns:minmax(0,1fr);max-width:600px;margin:auto;padding:0 8px 12px;gap:4px}
 header{display:flex;align-items:center;gap:4px;height:46px}header h2{font-size:19px;margin:0;flex:1;white-space:nowrap}
 header button{min-width:44px;height:44px;padding:0 8px;font-size:14px;font-weight:900;border-radius:10px}
-#board{display:block;width:min(100%,calc(100dvh - 326px));min-width:min(100%,290px);margin:0 auto;overflow:visible}
-#msg{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--ink);color:#fff;border-radius:12px;padding:5px 12px;line-height:1.35}
+#board{display:block;width:min(100%,calc(100dvh - 336px));min-width:min(100%,290px);margin:0 auto;overflow:visible}
+#msg{min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--ink);color:#fff;border-radius:12px;padding:5px 12px;line-height:1.35}
 #acts{min-height:56px;display:flex;gap:8px;justify-content:center;align-items:center;padding:4px 0}
 #acts .btn{min-height:46px;padding:6px 16px}
 .pick{width:62px;height:50px;border-radius:12px;border:2.500px solid var(--ink);box-shadow:0 3px 0 var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;line-height:1}
@@ -36,6 +36,7 @@ header button{min-width:44px;height:44px;padding:0 8px;font-size:14px;font-weigh
 .hr{display:flex;justify-content:center;width:100%}.hr+.hr{margin-top:-26px}
 .c{flex:0 0 auto;position:relative;transition:transform .14s;filter:brightness(.62) saturate(.7)}
 .c svg{display:block;width:100%;height:auto}.c.ok{filter:none}.c.ok{transform:translateY(-6px)}.c.sel{transform:translateY(-16px) scale(1.080);z-index:5}.c.sel svg{border-radius:9px;box-shadow:0 0 0 4px #fff}
+.c.add{transform:translateY(-6px)}.c.add svg{border-radius:9px;outline:3px dashed #fff;outline-offset:-1px}.c i{position:absolute;left:50%;top:-13px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--ink);color:#fff;border:2px solid #fff;font:900 14px/22px 'Zen Maru Gothic',sans-serif;text-align:center}
 .wait .c{filter:none;transform:none}
 .c.new{animation:new .4s}@keyframes new{from{transform:translateY(-60px);opacity:0}}
 
@@ -69,7 +70,7 @@ dialog::backdrop{background:#33213fb8}dialog h2{font-size:26px;margin:0 0 10px;l
 <main id="title">
   <h1>ヘソかくせ！</h1>
   <svg id="poster" viewBox="0 0 400 250" role="img" aria-label="かみなり雲の下で、おなかをかくす動物たち"></svg>
-  <p>色か数字を合わせて手札をなくそう。出した数字のぶん、かみなり雲が進むよ。家に落ちた人はカードが2枚ふえる！</p>
+  <p>色か数字を合わせて手札をなくそう。同じ数字はまとめて出せる！ 出した数字のぶん、かみなり雲が進むよ。家に落ちた人はカードが2枚ふえる！</p>
   <div class="row" role="group" aria-label="あいての強さ"><span>あいて</span><button class="btn" data-lv="0.55" id="lv0">のんびり</button><button class="btn" data-lv="1" id="lv1">ほんき</button></div>
   <button class="btn go big" id="go">あそぶ</button>
   <div class="row"><button class="btn" id="cont" hidden>つづきから</button><button class="btn" id="how0">あそびかた</button></div>
