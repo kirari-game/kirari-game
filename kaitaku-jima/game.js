@@ -3,7 +3,9 @@
 const Game = (() => {
   const RES = ['木', '石', '綿', '果実', '水晶'];
   const COST = { road: [1, 1, 0, 0, 0], hut: [1, 1, 1, 1, 0], castle: [0, 0, 0, 2, 3], card: [0, 0, 1, 1, 1] };
-  const LIMIT = { road: 15, hut: 5, castle: 4 }, MISS = 4, BONUS = 3; // はずれコイン4枚で好きな素材1つ。手番が1つ先なら3枚多く持って始める
+  const LIMIT = { road: 15, hut: 5, castle: 4 }, MISS = 4, START = { 3: { 7: [8, 4, 0], 10: [9, 4, 0] }, 4: { 7: [14, 8, 4, 0], 10: [18, 10, 5, 0] } }; // はずれコイン4枚で好きな素材1つ。START=手番順の始めの枚数(先の番ほど不利なぶんを自動対戦で合わせた)
+  // 出目の袋: 36回分の合計の枚数。素材の出る数字は36回に3〜5回にそろえ、2と12は土地に使わず大当たりにする
+  const BAG = { 2: 1, 3: 3, 4: 3, 5: 4, 6: 5, 7: 4, 8: 5, 9: 4, 10: 3, 11: 3, 12: 1 }, LUCKY = 4; // 大当たりは全員にはずれコイン4枚(=好きな素材1つ)
   const DECK = { tamer: 14, star: 5, roads: 2, gift: 2, call: 2 };
 
   // ---- 盤面の形 (六角19枚・角54・辺72) ----
@@ -28,19 +30,25 @@ const Game = (() => {
   const NEAR = H.map(h => H.map((g, j) => j).filter(j => { const d = Math.hypot(H[j].x - h.x, H[j].y - h.y); return d > .1 && d < 1.8 }));
   const COAST = E.map((e, i) => i).filter(i => E[i].h.length === 1).sort((a, b) => Math.atan2(E[a].y, E[a].x) - Math.atan2(E[b].y, E[b].x));
 
-  const pips = n => n ? 6 - Math.abs(7 - n) : 0, sum = a => a.reduce((x, y) => x + y, 0), rnd = n => Math.floor(Math.random() * n);
+  const pips = n => n ? BAG[n] : 0, sum = a => a.reduce((x, y) => x + y, 0), rnd = n => Math.floor(Math.random() * n);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1);[a[i], a[j]] = [a[j], a[i]] } return a };
   const can = (P, c) => c.every((n, i) => P.res[i] >= n), pay = (P, c) => c.forEach((n, i) => P.res[i] -= n), gain = (P, c) => c.forEach((n, i) => P.res[i] += n);
 
+  // 袋の中身を作る。同じ数字がかたまらないよう、36回の中へ散らしてから並べる(後ろから引く)
+  const fillBag = () => Object.entries(BAG).flatMap(([n, c]) => { const s = Math.random(); return Array.from({ length: c }, (_, i) => [((i + s + (Math.random() - .5) * .9) / c + 1) % 1, +n]) }).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  function throwDice(S) { if (!S.bag || !S.bag.length) S.bag = fillBag(); const n = S.bag.pop(), a = Math.max(1, n - 6) + rnd(Math.min(6, n - 1) - Math.max(1, n - 6) + 1); return [a, n - a] }
+  // 前の版のセーブの2と12の土地を、今の数字に置きかえる
+  const upgrade = S => { S.tiles.forEach(t => { if (t.n === 2) t.n = 3; if (t.n === 12) t.n = 11 }); return S };
+
   function makeBoard() {
     for (; ;) {
-      const t = shuffle([0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5]), nums = shuffle([2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12]);
+      const t = shuffle([0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5]), nums = shuffle([3, 3, 4, 4, 5, 5, 5, 6, 6, 8, 8, 9, 9, 9, 10, 10, 11, 11]);
       const tiles = t.map(t => ({ t, n: t === 5 ? 0 : nums.pop() }));
       // 6と8、同じ数字、同じ地形3枚のかたまりを避け、どの素材も出やすさをそろえる
       const bad = tiles.some((a, i) => NEAR[i].some(j => (pips(a.n) === 5 && pips(tiles[j].n) === 5) || (a.n && a.n === tiles[j].n)) || NEAR[i].filter(j => tiles[j].t === a.t).length > 1);
       const by = [0, 0, 0, 0, 0]; tiles.forEach(a => a.t < 5 && (by[a.t] += pips(a.n)));
       const top = V.some(v => sum(v.h.map(i => pips(tiles[i].n))) > 12);
-      if (!bad && !top && by[1] >= 9 && by[4] >= 9 && Math.min(...by) >= 9 && Math.max(...by) <= 15) return tiles;
+      if (!bad && !top && Math.min(...by) >= 10 && Math.max(...by) <= 17) return tiles;
     }
   }
   function create({ names, goal = 10 }) {
@@ -50,11 +58,11 @@ const Game = (() => {
     const S = {
       n, goal, tiles, ports, dragon: tiles.findIndex(t => t.t === 5), vs: V.map(() => null), es: E.map(() => null), order,
       P: names.map(name => ({ name, res: [0, 0, 0, 0, 0], cards: [], tamer: 0, miss: 0 })), deck: shuffle(Object.entries(DECK).flatMap(([k, c]) => Array(c).fill(k))),
-      phase: 'setup', draft: [...order, ...[...order].reverse()], step: 0, from: null, turn: 0, round: 1, dice: null, played: false, free: 0, wait: [], offer: null, asks: 0,
+      phase: 'setup', draft: [...order, ...[...order].reverse()], step: 0, from: null, turn: 0, round: 1, dice: null, bag: fillBag(), played: false, free: 0, wait: [], offer: null, asks: 0,
       road: null, army: null, final: false, extra: 0, winner: null
     };
     // 後の人ほど始めの場所選びが有利なので、先の人ほどはずれコインを多く持って始める
-    order.forEach((p, i) => S.P[p].miss = BONUS * (n - 1 - i));
+    order.forEach((p, i) => S.P[p].miss = START[n][goal <= 7 ? 7 : 10][i]);
     return S;
   }
   const cur = S => S.phase === 'setup' ? S.draft[S.step] : S.order[S.turn];
@@ -155,8 +163,9 @@ const Game = (() => {
       }
       case 'roll': {
         if (S.phase !== 'roll') return null;
-        S.dice = [1 + rnd(6), 1 + rnd(6)]; const n = sum(S.dice), got = []; ev.push({ e: 'roll', p, d: [...S.dice], n });
+        S.dice = throwDice(S); const n = sum(S.dice), got = []; ev.push({ e: 'roll', p, d: [...S.dice], n });
         if (n === 7) { S.wait = S.P.map((_, i) => i).filter(i => sum(S.P[i].res) > 7); S.phase = S.wait.length ? 'discard' : 'dragon'; ev.push({ e: 'seven', wait: [...S.wait] }); return ev }
+        if (n === 2 || n === 12) { S.P.forEach(q => q.miss += LUCKY); S.phase = 'main'; ev.push({ e: 'lucky' }); return ev }
         S.tiles.forEach((t, h) => { if (t.n === n && h !== S.dragon) H[h].v.forEach(v => { const x = S.vs[v]; if (x) { S.P[x.p].res[t.t] += x.l; got.push({ p: x.p, h, t: t.t, n: x.l }) } }) });
         const miss = S.P.map((_, i) => i).filter(i => !got.some(g => g.p === i)); miss.forEach(i => S.P[i].miss++);
         S.phase = 'main'; ev.push({ e: 'gain', got, miss }); return ev;
@@ -197,6 +206,6 @@ const Game = (() => {
     }
     titles(S, ev); return ev;
   }
-  return { RES, COST, LIMIT, MISS, H, V, E, pips, sum, can, create, apply, waiting, cur, count, hutSpots, roadSpots, castleSpots, shown, points, rate, longest, dragonSpots, victims, edgeOk, open };
+  return { RES, COST, LIMIT, MISS, BAG, LUCKY, upgrade, H, V, E, pips, sum, can, create, apply, waiting, cur, count, hutSpots, roadSpots, castleSpots, shown, points, rate, longest, dragonSpots, victims, edgeOk, open };
 })();
 if (typeof module !== 'undefined') module.exports = Game;
