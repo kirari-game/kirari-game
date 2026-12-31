@@ -102,6 +102,12 @@ const Bgm = (() => {
       A: ['D D G D A7 A7 D A7 D D G D Em A7 D D', 'A4/4 D5/4 F#5/4 | A5/8 F#5/4 | B5/4 G5/4 B5/4 | A5/8 r/4 | G5/4 E5/4 C#5/4 | B5 A5 G5/4 E5/4 | F#5 G5 F#5 E5 D5/4 | E5/8 A4/4 | A4/4 D5/4 F#5/4 | A5/8 D6/4 | B5/4 G5/4 D6/4 | A5/8 r/4 | G5 F#5 E5/4 B5/4 | A5 G5 E5/4 C#5/4 | D5/4 F#5/4 D5/4 | D5/8 r/4'],
       B: ['G G D D A7 A7 D D7 G G D D Em A7 D D', 'B5/4 D5/4 D6/4 | B5/8 G5/4 | A5/4 D5/4 D6/4 | A5/8 F#5/4 | G5/4 A4/4 E6/4 | C#6/8 A5/4 | D6 C#6 D6 A5 F#5/4 | D5/8 r/4 | B5/4 D5/4 D6/4 | B5/8 G5/4 | A5/4 D5/4 D6/4 | A5/8 F#5/4 | E5 F#5 G5/4 B5/4 | C#6 B5 A5/4 G5/4 | F#5 A5 D6/4 A5/4 | D6/8 r/4']
     },
+    'one-card': { // おばけたちのワルツ (4分の3拍子)
+      bpm: 144, bar: 12, vol: 1.1, lead: 'mallet', lead2: 'reed', comp: 'pluck', bass: '1...........', stab: '....x...x...', order: 'AAB',
+      drum: { k: 'x...........', r: '....x...x...', w: '..........x.', h: '......x.....' },
+      A: ['Dm Dm Gm A7 Dm Bb A7 Dm', 'D5/4 A4 D5 F5 A5 | G#5/4 A5/4 F5/4 | Bb5/4 A5 G5 D5/4 | C#5/4 E5 G5 A4/4 | D5/4 A4 D5 F5 A5 | Bb5/4 F5/4 D5/4 | C#5 E5 G5 Bb5 A5/4 | D5/4 A4/4 D4/4'],
+      B: ['F C Gm Dm Bb Gm A7 A7', 'A5/8 F5/4 | G5/8 E5/4 | F5/4 D5/4 Bb4/4 | A4/8 r/4 | D5/4 F5/4 Bb5/4 | A5/4 G5/4 D5/4 | C#5/4 E5/4 G5/4 | A5/4 A4/4 r/4']
+    },
     'yukemuri-dice-town': { // 湯の町さんぽ
       bpm: 92, vol: 1.1, swing: .12, lead: 'koto', lead2: 'flute', comp: 'pluck', bass: '1.....5.1...5...', stab: '..x.x.x...x.x.x.', order: 'AAB',
       drum: { t: 'x.........x.....', w: '....x.......x...', h: '..x...x...x...x.', c: 'x...............' },

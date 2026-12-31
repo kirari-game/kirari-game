@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ゲーム広場</title>
-<meta name="claude:search" content="いろいろなゲームをひとつにまとめた遊び場。絵のカードをタップするとそのゲームがすぐ始まり、上の「広場」ボタンで戻って別のゲームを選べる。うそつきサイコロ、トランプのだまし合い、ペンギンの同時出しカード、サイコロの役づくり、色と数字のカード、マス目バトル、怪獣バトル、島の開拓、洞くつ探検、温泉町づくり、ブロックの陣取り、お菓子の町のタイルつなぎ、動物レースの予想、ヤギのがけ登りが入っている。青い地に絵の箱が並ぶ見た目。ゲーム集、ボードゲームアーケード。">
+<meta name="claude:search" content="いろいろなゲームをひとつにまとめた遊び場。絵のカードをタップするとそのゲームがすぐ始まり、上の「広場」ボタンで戻って別のゲームを選べる。うそつきサイコロ、トランプのだまし合い、シーツおばけの正体あて、ペンギンの同時出しカード、サイコロの役づくり、色と数字のカード、マス目バトル、怪獣バトル、島の開拓、洞くつ探検、温泉町づくり、ブロックの陣取り、お菓子の町のタイルつなぎ、動物レースの予想、ヤギのがけ登りが入っている。青い地に絵の箱が並ぶ見た目。ゲーム集、ボードゲームアーケード。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
 :root{--blue:#2459d6;--ink:#1b1730;--y:#ffd13b;--paper:#fffaf0}
@@ -55,6 +55,7 @@ iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
 const GAMES = [
   { id: 'bakekurabe', n: 'ばけくらべ', t: 'うそをついて、見破るサイコロ勝負', p: '2〜5人', k: 'bakekurabe-solo', on: 5 },
   { id: 'doron-trump', n: 'どろん|トランプ', t: '手札をヒントに、ウソを見ぬくトランプ', p: '2〜4人', k: 'doron-save', on: 4 },
+  { id: 'one-card', n: 'だれだ？|シーツ|おばけ', t: '手札は1枚。シーツの中の正体を見やぶる', p: '2〜5人', k: 'onecard-save', on: 5 },
   { id: 'ghost-bluff', n: 'あまから|オバケ', t: '正体をかくして、だまし合う盤ゲーム', p: '2人・3人以上は交代で', k: 'ghost-save', on: 6 },
   { id: 'block-land', n: 'カドピタ|王国', t: 'ブロックの角をつなげて、国を広げる', p: '2〜4人', k: 'block-save', on: 4 },
   { id: 'row-cards', n: '6ぴき目で|ドボン！', t: 'みんな同時に出す、ペンギンの読み合い', p: '4〜6人', k: 'dobon-save', on: 6, lo: 4 },
