@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>だれだ？シーツおばけ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Potta+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#22173d;--bg:#2b1d58;--paper:#fffaf0;--y:#ffd84a;--red:#e23c57}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow-x:clip}body{margin:0;min-height:100%;background:var(--bg);color:#fff;font:700 16px/1.4 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+h1,h2,.big,.ix{font-family:'Potta One','Hiragino Maru Gothic ProN',sans-serif;font-weight:400}.ix{text-anchor:middle}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn{min-height:48px;padding:6px 18px;border-radius:14px;background:var(--paper);color:var(--ink);border:2.500px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-weight:900;line-height:1.2}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.btn.go,.btn.on{background:var(--y)}.btn:disabled{opacity:.5}.btn small{display:block;font-size:12.500px;font-weight:700}
+[hidden]{display:none!important}svg{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.cd,.gh,.wh{width:100%;height:auto;overflow:visible}.cy{width:21px;height:14px;flex:none}.cp{width:18px;height:18px;flex:none}
+.ey{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.600s infinite}@keyframes blink{0%,95%,100%{transform:none}97.500%{transform:scaleY(.1)}}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:fl .5s ease-in-out infinite alternate}@keyframes fl{to{transform:scale(.86,1.12) skewX(5deg)}}
+
+#title{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;max-width:540px;margin:auto}
+#title h1{font-size:clamp(34px,10.500vw,58px);line-height:1.1;margin:0;text-align:center;color:var(--y);text-shadow:0 4px 0 var(--ink)}
+#poster{width:min(100%,430px);height:auto;max-height:40dvh;border-radius:20px;border:3px solid var(--ink)}
+#title p{margin:0;text-align:center;max-width:23em}#title .go{font-size:22px;padding:8px 46px}#title .row{gap:7px}#title .row .btn{padding:6px 14px}
+
+#game{max-width:560px;margin:auto;height:100dvh;min-height:640px;max-height:900px;display:flex;flex-direction:column;padding:0 8px 8px;gap:6px}
+header{flex:none;display:flex;align-items:center;gap:2px;height:40px}header h2{font-size:17px;margin:0;flex:1;white-space:nowrap}#rd{color:var(--y);padding-left:4px}#rd small{font:700 12.500px/1 'Zen Maru Gothic',sans-serif;color:#fff;margin-left:8px}
+header button{min-width:44px;height:40px;padding:0 6px;font-size:14px;font-weight:900}
+#stage{flex:1 1 auto;min-height:292px;position:relative;border-radius:20px;border:3px solid var(--ink);overflow:hidden;background:#7a4632}#bg{position:absolute;inset:0;width:100%;height:100%}
+#ops{position:absolute;left:4px;right:4px;top:5px;display:flex;justify-content:space-evenly}
+.op{flex:0 1 116px;position:relative;display:flex;flex-direction:column;align-items:center}.op .gw{width:min(100%,72px);aspect-ratio:108/136;position:relative}.gw>svg{position:absolute;inset:0;width:100%;height:100%}.gw .wh{top:8%;height:92%}
+.gh{transform-origin:50% 95%;animation:float 2.600s ease-in-out infinite}.op:nth-child(2n) .gh{animation-delay:-1.100s}@keyframes float{50%{transform:translateY(-4px) skewX(1.500deg)}}
+.tag{position:relative;z-index:2;margin-top:-4px;background:var(--ink);border-radius:99px;padding:1px 6px 1px 8px;font-size:12.500px;line-height:20px;display:flex;align-items:center;gap:4px;white-space:nowrap;max-width:100%}.tag b{overflow:hidden;text-overflow:ellipsis;font-weight:900}.tag i{font-style:normal;color:var(--y);display:flex;align-items:center;gap:2px;font-weight:900}
+.turn .tag{background:var(--y);color:var(--ink)}.turn .tag i{color:var(--ink)}.turn .gh{animation:hop .7s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-8px) scale(.97,1.04)}}
+.op.out .gw .wh{filter:saturate(.35) brightness(.78)}.op .us{display:flex;gap:1px;flex-wrap:wrap;justify-content:center;min-height:19px;margin-top:2px;max-width:100%}.op .us .cp{width:17px;height:17px}
+.kn{position:absolute;z-index:3;right:-9px;bottom:12px;width:31px;filter:drop-shadow(0 2px 2px #0008)}.kn::after{content:"見た";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#fff;color:var(--ink);font-size:10px;line-height:13px;border-radius:5px;padding:0 3px;white-space:nowrap}.wrap{z-index:2;pointer-events:none}
+.zz{position:absolute;right:-6px;top:-1px;z-index:3;font:400 17px/1 'Potta One',sans-serif;color:#fff;text-shadow:0 2px 0 var(--ink);animation:zz 1.800s infinite}@keyframes zz{from{transform:translate(-6px,8px) scale(.6);opacity:0}40%{opacity:1}to{transform:translate(5px,-7px) scale(1.150);opacity:0}}
+.fg{position:absolute;z-index:4;left:50%;bottom:4px;transform:translateX(-50%);background:var(--red);color:#fff;font-size:11.500px;line-height:17px;border-radius:7px;padding:0 6px;white-space:nowrap;border:1.500px solid #fff}
+.op.can{cursor:pointer}.op.can .gw::after{content:"";position:absolute;left:50%;top:-6px;margin-left:-10px;border:10px solid #0000;border-top:14px solid var(--y);filter:drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink));animation:arr .6s ease-in-out infinite alternate;z-index:5}@keyframes arr{to{transform:translateY(7px)}}
+.op.sel .gw{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 7px var(--y)) drop-shadow(0 0 3px #fff)}.op.sel .tag{background:#fff;color:var(--ink)}.op.sel .tag i{color:var(--ink)}.op.dim .gw{opacity:.5}
+#me{position:absolute;left:6px;bottom:5px;width:92px}#me .op{flex:none}#me .gw{width:66px}
+#deck{position:absolute;right:16px;bottom:8px;width:50px;text-align:center;font-size:12px;line-height:15px;font-weight:900;white-space:nowrap}#deck .pile{position:relative;height:64px;margin-bottom:3px}#deck .pile .cd{position:absolute;left:4px;top:0;width:42px}
+#open{position:absolute;right:10px;top:10px;display:flex;font-size:11px;font-weight:900}#open .cd{width:30px;margin-left:-6px}#open span{position:absolute;bottom:-18px;right:0;white-space:nowrap}
+#act{position:absolute;left:98px;right:66px;top:146px;bottom:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;pointer-events:none}
+#act .cd{width:clamp(62px,19vw,84px);filter:drop-shadow(0 5px 5px #0007)}#act p{margin:0;background:#22173de8;border-radius:11px;padding:3px 10px;font-size:14px;line-height:1.3}#act p b{color:var(--y)}
+.bub{position:absolute;z-index:6;left:50%;top:-2px;transform:translateX(-50%);background:#fff;color:var(--ink);border:2.500px solid var(--ink);border-radius:12px;padding:2px 9px;font-weight:900;font-size:14px;line-height:1.35;white-space:nowrap;animation:pop .25s}@keyframes pop{from{transform:translateX(-50%) scale(.3)}70%{transform:translateX(-50%) scale(1.150)}}
+#big{position:absolute;inset:0;z-index:7;background:#22173df2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:9px;text-align:center}#big p{margin:0;font-size:15px}#big .big{font-size:clamp(23px,7vw,31px);line-height:1.2;color:var(--y)}
+.vs{display:flex;gap:14px;align-items:center;justify-content:center}.vs>div{width:clamp(84px,27vw,118px)}.vs .big{flex:none}.vs p{margin-bottom:4px!important}.vs .lo{opacity:.45;filter:grayscale(.6)}
+.lens{position:absolute;width:64px;left:50%;top:50%}
+#res{list-style:none;margin:0;padding:0;display:grid;gap:4px;width:100%;max-width:370px}#res li{display:grid;grid-template-columns:38px minmax(0,1fr) auto 62px;align-items:center;gap:8px;background:#ffffff1c;border-radius:11px;padding:2px 10px 2px 6px;text-align:left;font-size:14px;line-height:1.2}#res .pc{width:38px;height:42px;overflow:hidden}#res li.w{background:var(--y);color:var(--ink)}#res small{display:block;font-size:12px}#res .g{display:flex;align-items:center;justify-content:flex-end;gap:3px;font-weight:900;font-size:16px}
+#track{flex:none;background:#1f1445;border-radius:13px;padding:2px 5px 4px}#track p{margin:0;font-size:12px;line-height:17px;text-align:center}#tr{display:flex;gap:3px}#tr button{flex:1;position:relative;border-radius:9px;background:var(--b);color:var(--ink);height:52px;overflow:hidden;border:2px solid var(--ink)}#tr .wh{position:absolute;left:8%;top:2px;width:84%;height:auto}#tr .n{position:absolute;left:0;top:0;background:var(--c);color:#fff;font:400 13px/15px 'Potta One',sans-serif;width:15px;border-radius:0 0 7px 0;text-align:center}#tr .q{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#fff;font-size:12px;line-height:15px;font-weight:900}#tr .zero{opacity:.33}#tr .pick{box-shadow:0 0 0 2px var(--y)}#tr .sel{border-color:#fff;box-shadow:0 0 0 3px var(--y);z-index:1}#tr .sel .q{background:var(--y);color:var(--ink)}
+#track.on{background:#5b3fa8}
+#msg{text-wrap:balance;flex:none;min-height:43px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--ink);border-radius:12px;padding:3px 12px;font-size:15px;line-height:1.3}
+#hand{flex:none;display:flex;gap:7px;height:114px}.hc{flex:1;display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:14px;background:#432f82;border:2.500px solid var(--ink);text-align:left;font-size:13px;line-height:1.32;transition:transform .15s,background .15s}.hc .cd{width:70px;flex:none}.hc b{display:block;font:400 17px/1.2 'Potta One',sans-serif;color:var(--y);margin-bottom:2px}.hc.sel{background:var(--y);color:var(--ink);transform:translateY(-6px)}.hc.sel b{color:#a3203c}button.hc:not(:disabled):not(.sel){box-shadow:0 0 0 2px var(--y)}.hc:disabled{opacity:.62;cursor:default}.hc.note{background:#ffffff14;border-style:dashed;border-color:#ffffff50}
+#acts{flex:none;min-height:56px;display:flex}#acts .btn{flex:1;min-height:54px;font-size:17px}
+.fly{position:fixed;z-index:30;pointer-events:none;left:0;top:0;filter:drop-shadow(0 5px 4px #0006)}
+dialog{border:3px solid var(--ink);border-radius:18px;background:var(--paper);color:var(--ink);width:min(94vw,520px);max-height:90dvh;padding:18px;overflow:auto}dialog::backdrop{background:#22173dc8}dialog h2{font-size:25px;margin:0 0 10px;line-height:1.25}dialog h3{font-size:18px;margin:18px 0 6px}dialog p{margin:8px 0}
+.rule{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;margin:12px 0}.rule b{display:block;font-weight:900;font-size:17px;line-height:1.3}.rule span{font-weight:500}.rule .pic{display:flex;justify-content:center;align-items:center}.rule .pic .cd{width:46px;margin:0 -3px}.rule .pic .gh{width:66px;height:84px}.rule .pic .cy{width:54px;height:36px}
+.cl{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;align-items:center;margin:6px 0;font-weight:500;line-height:1.35}.cl b{font-weight:900}
+#rank{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}#rank li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:4px 14px 4px 8px;text-align:left}#rank .pc{width:40px}#rank .pc .gh{height:50px}#rank li:first-child{background:var(--y)}#rank span:last-child{display:flex;align-items:center;gap:4px}#end{text-align:center}
+@media(max-height:719px){.op .gw{width:min(100%,60px)}#act{top:126px}#me .gw{width:54px}#hand{height:104px}.hc .cd{width:63px}#tr button{height:48px}#act .cd{width:64px}}
+@media(max-width:369px){.hc{font-size:12px;gap:6px;padding:4px}.hc .cd{width:60px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.zz{opacity:1!important}}
+</style></head><body>
+<main id="title">
+  <h1>だれだ？<br>シーツおばけ</h1>
+  <svg id="poster" viewBox="0 0 400 250" role="img" aria-label="シーツをかぶったおばけたち。1まいめくれて、中のオオカミが見えている"></svg>
+  <p>シーツの中の正体は、手札の1枚だけ。バレたら脱落！ さいごまで残って、アメを集めよう。</p>
+  <div class="row" role="group" aria-label="人数"><span>人数</span><button class="btn" data-n="2">2人</button><button class="btn" data-n="3">3人</button><button class="btn" data-n="4">4人</button><button class="btn" data-n="5">5人</button></div>
+  <div class="row" role="group" aria-label="あいての強さ"><span>あいて</span><button class="btn" data-lv="0">のんびり</button><button class="btn" data-lv="1">ほんき</button></div>
+  <button class="btn go big" id="go">あそぶ</button>
+  <div class="row"><button class="btn" id="cont" hidden>つづきから</button><button class="btn" id="how0">あそびかた</button></div>
+  <p id="rec"></p>
+</main>
+<main id="game" hidden>
+  <header><h2 id="rd"></h2><button id="spd"></button><button id="snd"></button><button id="how1">あそびかた</button></header>
+  <section id="stage"><div id="room"></div><div id="ops"></div><div id="me"></div><div id="open"></div><div id="deck"></div><div id="act"></div><div id="big" hidden></div></section>
+  <div id="track"><p id="trt"></p><div id="tr"></div></div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div id="hand" aria-label="きみの手札"></div>
+  <div id="acts"></div>
+</main>
+<dialog id="help"></dialog><dialog id="end"></dialog>
+<script src="../common/bgm.js"></script><script src="game.js"></script><script src="sound.js"></script><script src="art.js"></script><script src="ui.js"></script>
+</body></html>
