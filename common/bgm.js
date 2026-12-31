@@ -84,6 +84,12 @@ const Bgm = (() => {
       A: ['F C Dm Bb F C Bb,C F', 'F5 A5 C6 A5 F5/4 C5/4 | E5 G5 C6 G5 E5/4 C5/4 | D5 F5 A5 F5 D5/3 E5/1 F5/4 | D5/4 Bb4/4 D5/4 r/4 | F5 A5 C6 A5 D6/4 C6/4 | G5 r E5 r G5 A5 G5/4 | F5 D5 Bb4 D5 E5 G5 Bb5/4 | A5 r F5 r F5/4 r/4'],
       B: ['Bb F Gm7 C Bb Am Gm7 C7', 'D6/6 Bb5 F5/4 Bb5/4 | C6/6 A5 F5/8 | Bb5/4 G5/4 D5/4 G5/4 | G5/6 A5 C6/4 r/4 | D6/4 C6 Bb5 F5/4 Bb5/4 | C6/4 A5 E5 A5/8 | Bb5 A5 G5 F5 D5/4 F5/4 | E5/4 G5/4 C5/4 r/4']
     },
+    'tile-town': { // お菓子の町のパレード
+      bpm: 118, vol: 1.1, swing: .16, lead: 'bell', lead2: 'accordion', comp: 'pluck', bass: '1...5...1...5.3.', stab: '..x...x...x.x...', order: 'AAB',
+      drum: { k: 'x.......x.......', r: '....x.......x...', h: '..x.x.x...x.x.x.', w: '..............x.' },
+      A: ['C F C G7 Am Dm7 G7 C', 'E5 G5 C6/3 B5/1 A5 G5 E5/4 | F5/3 G5/1 A5 F5 C5/4 r/4 | E5 r E5 G5 D5 E5 C5/4 | D5/3 E5/1 F5 D5 B4/4 G4/4 | C6 r/1 B5/1 A5 E5 A5/4 C6/4 | A5 F5 D5 F5 A5 G5 F5/4 | G5/3 F5/1 D5 B4 D5 F5 A5 G5 | C6/4 G5 E5 C5/4 r/4'],
+      B: ['F G Em Am Dm7 G7 C G7', 'A5/3 C6/1 A5 F5 A5/4 C6/4 | B5/3 D6/1 B5 G5 D5/4 r/4 | G5 B5 E6 B5 G5 F#5 G5/4 | E5/3 A5/1 C6 B5 A5/4 E5/4 | F5 A5 D6 C6 A5 F5 D5/4 | G5 r G5 A5 B5 C6 D6/4 | E6/4 C6 G5 E5/4 C5/4 | D5 r F5 r B5/4 r/4']
+    },
     'keep-race': { // かけっこ (おんぶダービー)
       bpm: 150, vol: .9, lead: 'brass', lead2: 'flute', comp: 'pluck', bass: '1.115.111.115.35', stab: '..x...x...x...x.', order: 'AAB',
       drum: { k: 'x...x...x...x...', w: 'x.xxx.xxx.xxx.xx', s: '....x.......x...', h: '..x...x...x...x.' },
