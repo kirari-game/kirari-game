@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>6ぴき目でドボン！</title>
+<meta name="claude:search" content="全員が同時にペンギンを1ぴき出し、数字の小さい順に4つの氷へ乗せていくカードゲーム。1つの氷は5ひきまで。6ぴき目を乗せた人が、落ちたペンギンの水しぶきをかぶる。コンピューターや友だちと4〜6人で対戦する。数字の読み合い、パーティーゲーム。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#12263f;--sea:#1f86cf;--deep:#1668ad;--ice:#eefaff;--gold:#ffd23f;--red:#e2333f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow-x:clip}body{margin:0;min-height:100%;background:#0f4f8c;color:var(--ink);font:700 16px/1.4 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+h1,h2,.big,.ix{font-family:'Dela Gothic One','Hiragino Kaku Gothic StdN',sans-serif;font-weight:400}.ix{text-anchor:middle}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:48px;padding:6px 18px;border-radius:14px;background:#fff;color:var(--ink);border:2.500px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-weight:900;line-height:1.2}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.btn.go,.btn.on{background:var(--gold)}.btn:disabled{background:#c9dcea;color:#4a6078;box-shadow:none}
+[hidden]{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.pg,.ch{display:block;overflow:visible;width:100%;height:auto}.dp{width:12px;height:15px;flex:none;vertical-align:-2px}
+
+#title{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:14px;max-width:540px;margin:auto;color:#fff}
+#title h1{word-break:keep-all;font-size:clamp(34px,10.500vw,58px);line-height:1.08;margin:0;text-align:center;color:var(--gold);text-shadow:0 4px 0 var(--ink)}
+#poster{width:min(100%,430px);height:auto;max-height:42dvh;border-radius:20px;border:3px solid var(--ink)}
+#title p{margin:0;text-align:center;max-width:23em}#title .go.big{font-size:22px;padding:8px 46px;font-weight:400}
+
+#game{max-width:560px;margin:auto;height:100dvh;min-height:600px;max-height:920px;display:flex;flex-direction:column;padding:0 8px 8px;gap:6px}
+header{flex:none;display:flex;align-items:center;gap:2px;height:40px;color:#fff}header h2{font-size:16px;margin:0;flex:1;white-space:nowrap;padding-left:4px}
+header button{min-width:44px;height:40px;padding:0 7px;font-size:14px;font-weight:900}
+#sea{flex:1 1 auto;position:relative;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:linear-gradient(#bfe9fb,#e8f8ff 84px,var(--sea) 85px,var(--deep));display:flex;flex-direction:column;min-height:330px}
+#wv{position:absolute;left:0;top:68px;width:480px;height:400px;max-width:none}#wv g{animation:wv 5s linear infinite}#wv g+g{animation-duration:8s;animation-direction:reverse}@keyframes wv{to{transform:translateX(-40px)}}
+#ops{flex:none;position:relative;height:92px;display:flex;justify-content:space-around;padding:4px 4px 0}
+.op{flex:1 1 0;max-width:104px;position:relative;display:flex;flex-direction:column;align-items:center}
+.op .fc{width:52px;height:60px;overflow:hidden;position:relative}.op .ch{position:absolute;left:0;top:0}
+.tag{margin-top:-2px;position:relative;z-index:2;color:#fff;background:var(--c);border:2px solid var(--ink);border-radius:99px;padding:0 7px;font-size:12.500px;line-height:19px;display:flex;align-items:center;gap:3px;white-space:nowrap;max-width:100%;font-weight:900}.tag b{overflow:hidden;text-overflow:ellipsis;font-weight:900}.tag i{font-style:normal;background:#fff;color:var(--ink);border-radius:99px;padding:0 5px 0 3px;margin-right:-5px;display:flex;align-items:center;gap:1px;line-height:17px}.tag .dp{width:10px;height:12px}
+.pk{position:absolute;right:calc(50% - 40px);top:22px;width:25px;z-index:1;animation:pk .3s}@keyframes pk{from{transform:translateY(18px) scale(.3)}60%{transform:translateY(-6px) scale(1.1)}}
+.brr{animation:brr .09s 14}@keyframes brr{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.ey{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.600s infinite}@keyframes blink{0%,95%,100%{transform:none}97.500%{transform:scaleY(.1)}}
+#ice{flex:1;position:relative;display:flex;flex-direction:column;padding:2px 6px 8px;gap:2px}
+.fl{isolation:isolate;flex:1 1 0;min-height:56px;position:relative;display:flex;text-align:left;width:100%;border-radius:14px;cursor:default}
+.bob{flex:1;position:relative;animation:bob 3.400s ease-in-out infinite}.fl:nth-child(2) .bob{animation-delay:-1.1s}.fl:nth-child(3) .bob{animation-delay:-2s}.fl:nth-child(4) .bob{animation-delay:-2.700s}@keyframes bob{50%{transform:translateY(2.500px) rotate(.25deg)}}
+.hf{position:absolute;left:0;bottom:0;width:100%;height:32px;overflow:visible}.brk .hf.l{clip-path:polygon(-5% -20%,51% -20%,49% 25%,52.500% 45%,49.500% 70%,51.500% 120%,-5% 120%)}.brk .hf.r{clip-path:polygon(105% -20%,51% -20%,49% 25%,52.500% 45%,49.500% 70%,51.500% 120%,105% 120%)}
+.ck{position:absolute;left:40%;bottom:0;width:20%;height:32px;opacity:0}.full .ck,.hit .ck{opacity:1}
+.sl{position:absolute;left:3%;right:3%;top:0;bottom:9px;display:grid;grid-template-columns:repeat(5,1fr)}.sl>div{height:100%;display:flex;align-items:flex-end;justify-content:center;min-height:0}.sl .pg{height:100%;width:auto;max-width:100%;transform-origin:50% 100%}
+.sl .last .pg{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 4px #fff)}.ghost .pg{opacity:.55;animation:gh .8s ease-in-out infinite}@keyframes gh{50%{transform:translateY(-5px)}}
+.end{flex:none;width:58px;margin-left:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff;font-size:11.500px;line-height:1.2;text-align:center;font-weight:900}.end b{display:flex;align-items:center;gap:3px;font-size:19px;font-family:'Dela Gothic One',sans-serif;font-weight:400}.end .dp{width:15px;height:19px}
+.end u{text-decoration:none;border-radius:9px;padding:2px 0;width:100%;white-space:nowrap}.full .end u{background:var(--red);animation:wn .9s ease-in-out infinite}@keyframes wn{50%{transform:scale(1.07)}}
+.aim .end{outline:0}.aim::before{content:"";position:absolute;inset:0 -3px 0;border:3px dashed var(--gold);border-radius:14px;pointer-events:none}.aim.full::before{border-color:#ff6a73;border-style:solid}
+.ask .fl{cursor:pointer}.ask .fl::before{content:"";z-index:-1;position:absolute;inset:0 -3px 0;border:3px solid var(--gold);border-radius:14px;background:#ffd23f26;animation:ask 1s ease-in-out infinite}@keyframes ask{50%{opacity:.35}}.ask .fl:active{transform:scale(.98)}
+#my{flex:none;display:flex;align-items:center;gap:8px;height:54px;color:#fff}#my .op{flex:none;width:76px}#my .op .fc{width:42px;height:39px}#my .op .ch{top:-3px}#my .op .pk{right:-6px;top:8px;width:23px}
+#msg{flex:1;min-height:50px;display:flex;align-items:center;justify-content:center;text-align:center;background:#fff;color:var(--ink);border:2.500px solid var(--ink);border-radius:14px;padding:3px 10px;font-size:15px;line-height:1.3}
+#pad{flex:none;position:relative;height:226px;background:#d5effb;border:3px solid var(--ink);border-radius:18px;padding:5px 6px 7px;display:flex;flex-direction:column;gap:5px}
+#hand{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:3px 2px;min-height:0}
+.c{display:flex;align-items:flex-end;justify-content:center;min-height:0;border-radius:12px;transition:transform .15s,background .15s;transform-origin:50% 100%}.c .pg{height:100%;width:auto;max-width:100%}.c.sel{background:var(--gold);box-shadow:0 0 0 2.500px var(--ink);transform:translateY(-3px)}.c.sel .pg{animation:hp .5s ease-in-out infinite}@keyframes hp{50%{transform:translateY(-4px) scale(.97,1.03)}}#pad.off .c{opacity:.55}
+#send{flex:none;min-height:46px;font-size:18px;font-weight:400}
+#que{position:absolute;inset:0;background:#d5effb;border-radius:14px;padding:6px 6px;display:flex;flex-direction:column;gap:4px;align-items:center;z-index:2}#que p{margin:0;font-size:14px}
+#qs{flex:1;width:100%;display:flex;justify-content:center;align-items:center;gap:3px}.q{flex:1 1 0;max-width:84px;display:flex;flex-direction:column;align-items:center;gap:3px}.q .w{width:100%;padding:0 3px}.q .tag{border-width:2px;padding:0 6px;font-size:12px}.q.now .w{animation:hp .5s ease-in-out infinite}.q.done .w{visibility:hidden}.q.done .tag{opacity:.35}
+.fly{position:fixed;z-index:30;pointer-events:none;left:0;top:0}
+#stamp{position:fixed;z-index:40;left:0;top:0;pointer-events:none;font:400 40px/1 'Dela Gothic One',sans-serif;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;white-space:nowrap}
+dialog{border:3px solid var(--ink);border-radius:18px;background:#f3fbff;color:var(--ink);width:min(94vw,520px);max-height:90dvh;padding:18px;overflow:auto}dialog::backdrop{background:#0a2340c0}dialog h2{font-size:25px;margin:0 0 10px;line-height:1.25}dialog p{margin:8px 0}
+.rule{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;margin:14px 0}.rule b{display:block;font-weight:900;font-size:17px;line-height:1.3}.rule span{font-weight:500}.rule .pic{display:flex;justify-content:center;align-items:flex-end}.rule .pic .pg{width:40px;margin:0 -3px}.rule .pic .ch{width:78px}
+#rank{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}#rank li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;background:#fff;border:2px solid #b9d8e8;border-radius:12px;padding:3px 14px 3px 8px;text-align:left}#rank .fc{width:44px;height:46px;overflow:hidden}#rank li.w{background:var(--gold);border-color:var(--ink)}#rank .dp{width:14px;height:17px}#end{text-align:center}
+@media(max-height:719px){#poster{max-height:33dvh}#title{gap:9px;padding:8px 14px}#title p{font-size:15px}#game{gap:4px;padding-bottom:5px}#ops{height:80px}.op .fc{width:44px;height:50px}#sea{background:linear-gradient(#bfe9fb,#e8f8ff 72px,var(--sea) 73px,var(--deep));min-height:310px}#wv{top:56px}.pk{top:16px;width:22px}#my{height:50px}#pad{height:200px}#send{min-height:43px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style></head><body>
+<main id="title">
+  <h1>6ぴき目で<wbr>ドボン！</h1>
+  <svg id="poster" viewBox="0 0 400 260" role="img" aria-label="5ひき乗った氷に、6ぴき目のペンギンが飛びこむ"></svg>
+  <p>みんな同時にペンギンを1ぴき出す。氷に乗れるのは5ひきまで。6ぴき目を乗せた人が、水しぶきをかぶる！</p>
+  <div class="row" role="group" aria-label="人数"><span>人数</span><button class="btn" data-n="4">4人</button><button class="btn" data-n="5">5人</button><button class="btn" data-n="6">6人</button></div>
+  <div class="row" role="group" aria-label="あいての強さ"><span>あいて</span><button class="btn" data-lv="0">のんびり</button><button class="btn" data-lv="1">ほんき</button></div>
+  <button class="btn go big" id="go">あそぶ</button>
+  <div class="row"><button class="btn" id="cont" hidden>つづきから</button><button class="btn" id="how0">あそびかた</button></div>
+  <p id="rec"></p>
+</main>
+<main id="game" hidden>
+  <header><h2 id="rd"></h2><button id="spd"></button><button id="snd"></button><button id="how1">あそびかた</button></header>
+  <section id="sea"><svg id="wv" viewBox="0 0 480 400" preserveAspectRatio="none" aria-hidden="true"></svg><div id="ops"></div><div id="ice"></div></section>
+  <div id="my"><div id="me"></div><div id="msg" role="status" aria-live="polite"></div></div>
+  <section id="pad"><div id="hand" aria-label="きみのペンギン"></div><button class="btn go big" id="send"></button><div id="que" hidden><p id="qt"></p><div id="qs"></div></div></section>
+</main>
+<dialog id="help"></dialog><dialog id="half"></dialog><dialog id="end"></dialog>
+<script src="../common/bgm.js"></script><script src="game.js"></script><script src="sound.js"></script><script src="art.js"></script><script src="ui.js"></script>
+</body></html>
