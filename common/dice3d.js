@@ -5,7 +5,7 @@
 //   Dice3D.throw({ dice: [{ v: 3, to: 要素 }...], area: 要素か{x,y,w,h}, style: 'white', size: 60, speed: 1 }) → 止まって置き場に収まったら終わるPromise
 //     v=出目(1〜6)  faces=[2,4,6]のように出る目が決まっているサイコロの面  to=止まったあと滑りこむ置き場 (なければその場に残り、hold ミリ秒後に消える)
 //   Dice3D.still(v, style) → 止まったサイコロの絵 <canvas>。置き場に入れておくと、ころがった絵とぴったり入れかわる
-//   Dice3D.style(名前, { body, ink, pip, one, draw(ctx, 面1〜6) }) → 見た目を足す。draw は (-50,-50)〜(50,50) に面の絵をかく
+//   Dice3D.style(名前, { body, ink, pip, one, draw(ctx, 面1〜6) }) → 見た目を足す。draw は (-50,-50)〜(50,50) に面の絵をかく。lab(目) → 目が特別なサイコロの、置き場での6面の並び (省略可)
 const Dice3D = (() => {
   const R = .13, H = .5, IN = H - R, SLOT = .24, AIR = .56; // 角の丸み / 置き場の見下ろし角 / ころがっている間の見下ろし角
   const styles = {
@@ -66,7 +66,7 @@ const Dice3D = (() => {
   const HOLD = [1, 0, 0, 0], NAT = v => { const l = [v, 7 - v], r = [1, 2, 3].filter(n => n !== v && n !== 7 - v); return [l[0], l[1], r[0], 7 - r[0], r[1], 7 - r[1]] };
   // 置き場の中での大きさ: 箱の幅の .8 が1辺。影や縁がはみ出すぶん、絵は箱より3割大きい
   const FIT = .8, PAD = .15;
-  function slotDraw(c, x, y, w, v, st) { const s = w * FIT, b = y + w * .5 - s * .17; shadow(c, x, b - s * .36, s, null, 0, SLOT); cube(c, x, b - s * .36 - s * .5 * Math.sin(SLOT), s, HOLD, SLOT, lab4(v), st) }
+  function slotDraw(c, x, y, w, v, st) { const s = w * FIT, b = y + w * .5 - s * .17; shadow(c, x, b - s * .36, s, null, 0, SLOT); cube(c, x, b - s * .36 - s * .5 * Math.sin(SLOT), s, HOLD, SLOT, st.lab ? st.lab(v) : lab4(v), st) }
   const lab4 = v => NAT(v);
   function paint(cv, v, st) { const c = cv.getContext('2d'), w = cv.width; c.clearRect(0, 0, w, w); const b = w / (1 + 2 * PAD); slotDraw(c, w / 2, w / 2, b, v, st) }
   function still(v, name = 'white', cls = '') {

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>おかしな町つなぎ</title>
+<meta name="claude:search" content="お菓子の町をつくるタイルゲーム。3枚のお皿から1枚えらび、チョコの道やケーキの町の絵が合うようにつなぐ。グミの動物を置いて、完成させると点になる。コンピューターや友だちと2〜4人で対戦する。カルカソンヌ系の遊び。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#4a2412;--sky:#8fd0ea;--sky2:#a9def2;--cream:#fff8e8;--red:#e8274a;--y:#ffd447}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow-x:clip}body{margin:0;min-height:100%;color:var(--ink);font:500 16px/1.4 'M PLUS Rounded 1c','Hiragino Maru Gothic ProN',sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none;background:var(--sky) conic-gradient(var(--sky2) 25%,#0000 0 50%,var(--sky2) 0 75%,#0000 0) 0 0/56px 56px}
+h1,h2,.big{font-family:'Dela Gothic One','Hiragino Kaku Gothic StdN',sans-serif;font-weight:400}b{font-weight:800}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{min-height:46px;padding:5px 16px;border-radius:14px;background:#fff;border:2.500px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-weight:800;line-height:1.2}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.btn.go{background:var(--red);color:#fff}.btn.on{background:var(--y)}.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+svg{display:block}.tl{width:100%;height:auto;overflow:visible}.gm{width:100%;height:auto;overflow:visible}.ic{overflow:visible;flex:none}
+
+#title{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:14px;max-width:540px;margin:auto}
+#title h1{font-size:clamp(32px,10.700vw,56px);line-height:1.1;margin:0;text-align:center;color:var(--red);-webkit-text-stroke:9px #fff;paint-order:stroke fill;filter:drop-shadow(0 4px 0 var(--ink))}
+#poster{width:min(100%,440px);height:auto;max-height:40dvh;overflow:visible}
+#title p{margin:0;text-align:center;max-width:23em;background:var(--cream);border-radius:14px;padding:8px 14px}#title p:empty{display:none}#title .go{font-size:23px;padding:8px 52px;font-weight:400}#title .row>span{font-weight:800}
+
+#game{max-width:640px;margin:auto;height:100dvh;min-height:600px;display:flex;flex-direction:column;padding:0 8px 8px;gap:6px}
+header{flex:none;display:flex;align-items:center;height:38px}header h2{font-size:17px;margin:0;flex:1;white-space:nowrap}header button{min-width:44px;height:38px;padding:0 8px;font-size:14px;font-weight:800}
+#pl{flex:none;display:flex;gap:6px}
+.p{flex:1;height:56px;position:relative;display:flex;align-items:center;gap:4px;background:var(--cream);border:2.500px solid var(--ink);border-radius:14px;padding:2px 6px 2px 3px;transition:transform .2s,background .2s}
+.p .gm{width:32px;flex:none;margin-top:-5px}.p>div{flex:1;line-height:1.1}.p .n{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p .s small{font-size:12px}.p .s{white-space:nowrap;font:400 20px/1.15 'Dela Gothic One',sans-serif;display:block}.p .g{display:flex;gap:2px;margin-top:1px}.p .g i{width:8px;height:8px;border-radius:50%;background:var(--c);border:1px solid var(--ink)}.p .g i.x{background:#0000;opacity:.35}
+.p.t{background:var(--y);box-shadow:0 0 0 3px #fff}.p.t .gm{animation:hop .7s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-5px) scale(.96,1.05)}}
+.p em{position:absolute;right:2px;top:-10px;z-index:4;background:var(--red);color:#fff;border:2px solid #fff;border-radius:99px;font:400 17px/1.3 'Dela Gothic One',sans-serif;padding:0 8px;animation:up 1.300s forwards}@keyframes up{0%{transform:scale(.3)}15%{transform:scale(1.250)}30%,80%{transform:none;opacity:1}100%{transform:translateY(-12px);opacity:0}}
+#view{flex:1;min-height:230px;position:relative;margin:0 -8px;overflow:hidden;border-block:3px solid var(--ink);touch-action:none;cursor:grab}
+#bd{position:absolute;inset:0;width:100%;height:100%}
+#cam{will-change:transform}
+.sp rect{fill:#fff;fill-opacity:.78;stroke:var(--red);stroke-width:5;stroke-dasharray:13 9;animation:gl 1s ease-in-out infinite alternate}.sp path{stroke:var(--red);stroke-width:9;stroke-linecap:round}@keyframes gl{to{fill-opacity:.4}}.sp.dim{opacity:.5}
+.hl{fill:#fff36b;fill-opacity:.55;stroke:#fff;stroke-width:4;pointer-events:none}.hl.w{fill-opacity:.32;stroke:var(--red);stroke-width:4;stroke-dasharray:10 7}
+.gh{filter:drop-shadow(0 9px 0 #4a241266)}.gp{transform-box:fill-box;transform-origin:50% 100%}
+#zm{position:absolute;right:8px;top:8px;display:grid;gap:6px}#zm button{width:44px;height:44px;border-radius:12px;background:#fffffff0;border:2.500px solid var(--ink);display:grid;place-items:center}
+#pop{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:center;pointer-events:none;padding:0 58px}#pop div{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:4px 14px 5px;text-align:center;font-weight:800;font-size:15px;line-height:1.25;box-shadow:0 4px 0 var(--ink)}#pop .big{display:flex;align-items:center;justify-content:center;gap:4px;font-size:25px;color:var(--red);line-height:1.2}#pop .gm{width:26px}
+.bit{position:absolute;left:0;top:0;width:11px;height:5px;border-radius:3px;pointer-events:none}
+.fly{position:fixed;left:0;top:0;z-index:20;pointer-events:none}
+#msg{flex:none;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--ink);color:#fff;border-radius:12px;padding:3px 10px;font-size:15px;line-height:1.25;font-weight:800}
+#pan{flex:none;height:204px;display:flex;flex-direction:column;gap:7px}
+.tray{flex:1;display:flex;gap:6px;background:#c98a4b;border:3px solid var(--ink);border-radius:18px;padding:6px 8px 4px;box-shadow:inset 0 5px 0 #dda668}
+.pt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;border-radius:14px}.pt .pl{width:min(94px,86%);position:relative;transition:transform .18s}.pt .pl::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-9%;height:44%;background:#fff;border:2.500px solid var(--ink);border-radius:50%;box-shadow:0 4px 0 #8a5a2c,inset 0 0 0 5px #ffd9e3}.pt .tl{position:relative}
+.pt.on{background:#fff6}.pt.on .pl{transform:translateY(-7px) scale(1.060)}.pt.no .tl{filter:grayscale(.9);opacity:.55}.pt>span{min-height:27px;margin-top:9px;display:flex;align-items:center;gap:3px;font-weight:800;font-size:14px;color:#fff;white-space:nowrap}.pt .cn{background:#fff;color:var(--ink);border-radius:99px;padding:0 9px 0 5px;line-height:23px;display:flex;align-items:center;gap:2px}.cn .ic{width:16px;height:16px}
+.tray+p{margin:0;text-align:center;font-size:13px;font-weight:800;background:#fffc;border-radius:9px;line-height:22px}
+.set{flex:1;display:flex;gap:9px;min-height:0}.set .L{flex:none;width:106px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}.set .L .tl{width:86px;margin-top:-4px;cursor:pointer}.set .L .btn{min-height:38px;width:100%;padding:2px;box-shadow:0 3px 0 var(--ink)}
+.op{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:stretch}.op button{border:2.500px solid var(--ink);border-radius:12px;background:#fff;display:flex;align-items:center;gap:4px;padding:1px 5px;text-align:left;font-size:13px;line-height:1.15;font-weight:800;min-height:43px}.op button .ic{width:25px;height:25px}.op small{display:block;font-size:12px;font-weight:800;color:#a3152f}.op button[aria-pressed=true]{background:var(--y);box-shadow:0 0 0 2.500px var(--red)}.op button:disabled{background:#efe3d3}.op button:disabled small{color:var(--ink)}.op .z{justify-content:center}.op .z:first-child:last-child,.op .w{grid-column:1/-1}
+.dc{flex:none;display:flex;gap:8px;padding-bottom:4px}.dc .btn{min-height:44px;flex:1;padding:3px 8px}.dc .go{flex:2.200;font-size:17px}
+dialog{border:3px solid var(--ink);border-radius:18px;background:var(--cream);color:var(--ink);width:min(94vw,520px);max-height:90dvh;padding:18px;overflow:auto}dialog::backdrop{background:#4a2412b0}dialog h2{font-size:25px;margin:0 0 10px;line-height:1.25}dialog p{margin:8px 0}
+.rule{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin:15px 0}.rule b{display:block;font-size:17px;line-height:1.3}.pic{display:flex;justify-content:center;align-items:center}.pic .tl{width:84px}.pic .gm{width:56px}.pic .ic{width:54px;height:54px}.pic.d{gap:0}.pic.d .tl{width:47px}.pic .ic.k{width:44px}
+table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:5px 2px;text-align:center;font-weight:800;font-size:15px}tr+tr{border-top:2px solid #4a241230}th .gm{width:34px;margin:auto}th span{display:block;font-size:12px;line-height:1.2}td:first-child{text-align:left;font-size:13px;white-space:nowrap}td.big{font-size:23px}.win{background:var(--y)}
+@media(max-width:400px){.p:nth-child(4),.p:has(~.p:nth-child(4)){gap:2px;padding-right:3px}.p:nth-child(4) .gm,.p:has(~.p:nth-child(4)) .gm{width:27px}.p:nth-child(4) .g i,.p:has(~.p:nth-child(4)) .g i{width:7px;height:7px}.p:nth-child(4) .s,.p:has(~.p:nth-child(4)) .s{font-size:18px}}
+@media(max-height:680px){header{height:34px}header button{height:34px}#game{gap:5px}#pan{height:196px}.pt .pl{width:min(84px,82%)}.p{height:52px}}
+@media(min-width:700px){.pt .pl{width:94px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style></head><body>
+<main id="title">
+  <h1>おかしな町つなぎ</h1>
+  <svg id="poster" viewBox="-4 -20 508 330" role="img" aria-label="お菓子のタイルでできた町に、グミの動物たちが立っている"></svg>
+  <p>絵が合うようにタイルをつないで、お菓子の町を広げよう。自分のグミを置いた場所が完成したら、点になるよ。</p>
+  <div class="row" role="group" aria-label="人数"><span>人数</span><button class="btn" data-n="2">2人</button><button class="btn" data-n="3">3人</button><button class="btn" data-n="4">4人</button></div>
+  <div class="row" role="group" aria-label="あいての強さ"><span>あいて</span><button class="btn" data-lv="0">のんびり</button><button class="btn" data-lv="1">ほんき</button></div>
+  <button class="btn go big" id="go">あそぶ</button>
+  <div class="row"><button class="btn" id="cont" hidden>つづきから</button><button class="btn" id="how0">あそびかた</button></div>
+  <p id="rec"></p>
+</main>
+<main id="game" hidden>
+  <header><h2 id="rd"></h2><claude-share></claude-share><button id="spd"></button><button id="snd"></button><button id="how1">あそびかた</button></header>
+  <div id="pl"></div>
+  <div id="view"><svg id="bd" role="img" aria-label="町の盤"><g id="cam"><g id="gr"></g><g id="hi"></g><g id="st"></g><g id="sp"></g><g id="gh"></g></g></svg><div id="zm"><button id="z1" aria-label="大きく"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 3v16M3 11h16" stroke="#4a2412" stroke-width="4" stroke-linecap="round"/></svg></button><button id="z0" aria-label="ぜんぶ見る"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" fill="none" stroke="#4a2412" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="pop"></div></div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div id="pan"></div>
+</main>
+<dialog id="help"></dialog><dialog id="end"></dialog>
+<script src="../common/bgm.js"></script><script src="game.js"></script><script src="sound.js"></script><script src="art.js"></script><script src="ui.js"></script>
+</body></html>
