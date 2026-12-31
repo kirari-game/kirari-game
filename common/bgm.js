@@ -18,6 +18,12 @@ const Bgm = (() => {
       A: ['C Am7 Dm7 G7 C Am7 Dm7,G7 C', 'E5/3 G5/3 E5 C5/4 D5 E5 | A4/3 C5/3 E5 D5/4 C5/4 | F5/3 A5/3 F5 D5/4 E5 F5 | G5/6 F5 D5/4 B4/4 | E5/3 G5/3 E5 C5/4 D5 E5 | A4/3 C5/3 E5 D5/4 C5/4 | F5/3 E5/3 D5 B4/4 D5 F5 | E5/3 D5/3 C5 C5/6 r'],
       B: ['F G Em Am Dm G C C', 'A5/4 F5 A5 C6/4 A5/4 | B5/3 A5/3 G5 D5/6 r | G5/3 F5/3 E5 B4/6 r | C5 D5 E5 A5/4 G5 E5/4 | F5/3 E5/3 F5 A5/4 F5/4 | G5/3 F5/3 D5 B4/4 D5/4 | C5/8 r/4 G4 B4 | C5/4 E5/4 G5/4 r/4']
     },
+    'row-cards': { // 氷の上のペンギン行進
+      bpm: 120, vol: 1.05, swing: .16, lead: 'mallet', lead2: 'flute', comp: 'pluck', bass: '1...5...1...5.3.', stab: '..x...x...x...x.', order: 'AAB',
+      drum: { k: 'x.......x.......', r: '....x.......x...', h: '..x...x...x...x.', w: 'x..x......x..x..' },
+      A: ['D Bm G A D Bm Em,A D', 'F#5/3 A5/1 F#5 D5 A4/4 D5/4 | B4 D5 F#5 D5 B4/4 r/4 | G5/3 B5/1 G5 D5 B4/4 D5/4 | E5 C#5 E5 A5 G5/4 E5/4 | F#5/3 A5/1 F#5 D5 A4/4 D5/4 | F#5 B5 A5 F#5 D5/4 B4/4 | E5 G5 B5 G5 A5 G5 E5 C#5 | D5/4 A4 D5 D5/4 r/4'],
+      B: ['G A F#m Bm G A D A7', 'B5/6 A5 G5/4 D5/4 | A5/6 G5 E5/4 C#5/4 | F#5 A5 C#6/4 A5/4 F#5/4 | D5 F#5 B5/4 F#5/6 r | B5 r B5 A5 G5 A5 B5/4 | C#6 r C#6 B5 A5 B5 C#6/4 | D6/4 A5 F#5 D5/4 F#5/4 | E5/4 G5/4 A5/4 r/4']
+    },
     'kaiju-gabugabu': { // 怪獣の行進
       bpm: 126, vol: 0.86, lead: 'brass', lead2: 'square', comp: 'brassy', bass: '1...5...1...5.3.', stab: '....x.......x...', order: 'AAB',
       drum: { t: 'X.......X.....x.', k: 'x.......x.......', s: '....x.......x.xx', h: '..x...x...x...x.' },
