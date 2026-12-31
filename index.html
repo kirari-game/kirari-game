@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ゲーム広場</title>
-<meta name="claude:search" content="いろいろなゲームをひとつにまとめた遊び場。絵のカードをタップするとそのゲームがすぐ始まり、上の「広場」ボタンで戻って別のゲームを選べる。うそつきサイコロ、トランプのだまし合い、ペンギンの同時出しカード、サイコロの役づくり、色と数字のカード、マス目バトル、怪獣バトル、島の開拓、洞くつ探検、温泉町づくり、ブロックの陣取り、お菓子の町のタイルつなぎが入っている。青い地に絵の箱が並ぶ見た目。ゲーム集、ボードゲームアーケード。">
+<meta name="claude:search" content="いろいろなゲームをひとつにまとめた遊び場。絵のカードをタップするとそのゲームがすぐ始まり、上の「広場」ボタンで戻って別のゲームを選べる。うそつきサイコロ、トランプのだまし合い、ペンギンの同時出しカード、サイコロの役づくり、色と数字のカード、マス目バトル、怪獣バトル、島の開拓、洞くつ探検、温泉町づくり、ブロックの陣取り、お菓子の町のタイルつなぎ、動物レースの予想が入っている。青い地に絵の箱が並ぶ見た目。ゲーム集、ボードゲームアーケード。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
 :root{--blue:#2459d6;--ink:#1b1730;--y:#ffd13b;--paper:#fffaf0}
@@ -58,6 +58,7 @@ const GAMES = [
   { id: 'ghost-bluff', n: 'あまから|オバケ', t: '正体をかくして、だまし合う盤ゲーム', p: '2人・3人以上は交代で', k: 'ghost-save', on: 6 },
   { id: 'block-land', n: 'カドピタ|王国', t: 'ブロックの角をつなげて、国を広げる', p: '2〜4人', k: 'block-save', on: 4 },
   { id: 'row-cards', n: '6ぴき目で|ドボン！', t: 'みんな同時に出す、ペンギンの読み合い', p: '4〜6人', k: 'dobon-save', on: 6, lo: 4 },
+  { id: 'keep-race', n: 'おんぶ|ダービー', t: '重なって走る動物の、勝者を当てるレース', p: '2〜6人', k: 'keeprace-save', on: 6 },
   { id: 'kaitaku-jima', n: 'ころころ|開拓島', t: '素材を集めて、道と城で島を広げる', p: '3〜4人', k: 'kaitaku-save1', on: 4, lo: 3 },
   { id: 'tile-town', n: 'おかしな|町つなぎ', t: 'タイルをつないで、お菓子の町を広げる', p: '2〜4人', k: 'tile-town-save', on: 4 },
   { id: 'kaiju-gabugabu', n: '怪獣|ガブガブ島', t: '怪獣になって街をうばい合う', p: '2〜4人・1台でもOK', k: 'gabu-save', on: 4 },
